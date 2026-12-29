@@ -15,11 +15,11 @@
 <a class="skip" href="#main">跳到正文</a>
 <header><div class="wrap head">
 <a href="index.html" class="brand"><img src="assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
-<nav><a href="index.html#course" ><span>课程</span><span>课程</span></a><a href="lab.html" ><span>交互实验</span><span>实验</span></a><a href="compare.html" ><span>模型对比</span><span>对比</span></a><a href="research.html" aria-current="page"><span>研究笔记</span><span>研究</span></a><a href="frontier.html" ><span>数学前沿</span><span>前沿</span></a><a href="sources.html" ><span>参考文献</span><span>文献</span></a></nav>
+<nav><a href="index.html#course" ><span>课程</span><span>课程</span></a><a href="lab.html" ><span>交互实验</span><span>实验</span></a><a href="experiments.html" ><span>机器学习</span><span>模型</span></a><a href="research.html" aria-current="page"><span>研究笔记</span><span>研究</span></a><a href="frontier.html" ><span>数学前沿</span><span>前沿</span></a><a href="sources.html" ><span>参考文献</span><span>文献</span></a></nav>
 <div class="actions"><a id="language" lang="en" href="en/research.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> English</a>
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
-<main id="main" class="wrap"><div class="page-top"><div class="eyebrow">研究笔记 · 组合泛化</div>
+<main id="main" class="wrap"><div class="page-top"><a class="eyebrow" href="experiments.html">机器学习实验 / 05</a>
   <h1>见过每个数字，就会算新的组合吗？</h1></div>
   <div class="study">
   <p>一层 Transformer 在熟悉的查询组合上答对 99.46%，换成训练中没有出现过的组合，只答对 25.71%。把正确的加法关系放进候选特征后，四个可训练系数就能把两个测试集全部答对。这个实验检验模型能否利用给定的规则。</p>
@@ -66,8 +66,9 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <p>每次查询从八条记录中选一个值。模型都用 Adam 更新 200 步，每批 64 条，学习率 0.01。每组测试含五个随机种子，每个种子独立抽取 2,048 条。表中的波动是五次准确率的样本标准差。</p>
   <div class="scroll"><table><thead><tr><th>模型</th><th>可训练参数</th><th>已见准确率</th><th>预留准确率 ± 标准差</th><th>预留答对 / 10,240</th></tr></thead><tbody><tr><th>四张表</th><td>256</td><td>84.27%</td><td>0.00% ± 0.00%</td><td>0</td></tr><tr><th>Transformer</th><td>2768</td><td>99.46%</td><td>25.71% ± 4.30%</td><td>2,633</td></tr><tr><th>加法与第二字段</th><td>2</td><td>100.00%</td><td>100.00% ± 0.00%</td><td>10,240</td></tr><tr><th>减法与第二字段</th><td>2</td><td>67.45%</td><td>67.92% ± 1.44%</td><td>6,955</td></tr><tr><th>四种候选特征</th><td>4</td><td>100.00%</td><td>100.00% ± 0.00%</td><td>10,240</td></tr></tbody></table></div>
   <p>为什么四张表一次也没答对？在种子 0 上，查询 (5, 5) 的目标键 (2, 5) 排第 52。七个干扰键必须全部落在剩下 12 个不比它强的键里，它才可能获胜。预留目标从未作为正例，四张表中的三处对应单元只在负例中得到更新。</p>
-  <p>限制也很明确。加法特征预先编码了答案的结构，甚至直接设 a = b = 1、u = v = 0 就能全对。这里既没有发现新的加法定律，也没有比较同参数量的通用模型。下一步可以固定特征与训练预算，只对字段的数字标签做随机置换，检查圆周结构不再匹配时还能否泛化。</p>
+  <p>限制也很明确。加法特征预先编码了答案的结构，甚至直接设 a = b = 1、u = v = 0 就能全对。这里既没有发现新的加法定律，也没有比较同参数量的通用模型。下一组实验打乱数字标签，比较固定角度和从数据学到的角度。</p>
   <div class="downloads"><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/transfer.zh.md">实验报告与复现 ↗</a><a download href="data/transfer_runs.csv">逐次结果 CSV ↓</a><a download href="data/transfer_ranks.csv">排名诊断 CSV ↓</a></div>
+  <p><a href="discovery.html">实验 06 · 学出藏在编号里的圆 →</a></p>
   <a href="frontier.html">数学前沿 · 算术张量几何与猜想 →</a>
   </div></main>
 <footer class="wrap"><span>Tensor Lab <span class="muted">/</span> 开放学习与研究项目</span>

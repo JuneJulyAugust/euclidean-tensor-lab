@@ -303,3 +303,51 @@ nav a span+span{display:none}
   #curves{font-size:20px}
   .report .chart-box{margin-inline:-10px}
 }
+
+/* Machine learning experiments */
+.experiment .duo{grid-template-columns:1fr 1fr;gap:6%}
+.experiment .duo>div{min-width:0}
+.experiment label{font:500 15px/1.6 DM,'PingFang SC',sans-serif;gap:10px}
+.experiment label+label{margin-top:14px}
+.experiment .study-tools,.edit{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.experiment .study-tools{margin-bottom:22px;gap:18px}
+.experiment .study-tools label{margin:0}
+.experiment select{min-height:40px;background:#f6f8fc}
+.experiment .numbers{gap:8px}
+.experiment .numbers output{font-size:clamp(16px,1.45vw,21px);color:var(--blue)}
+.experiment .numbers div{flex:1 1 auto}
+.experiment .note{font-size:14px;line-height:1.65}
+.edit{font-size:14px;margin-top:18px}
+#probabilities{margin-top:15px}
+#probabilities>div{display:grid;grid-template-columns:14px auto 62px;gap:13px;align-items:center;font:14px/2.15 var(--mono);color:var(--muted)}
+#probabilities>div.best{color:var(--blue)}
+#probabilities span:last-child{text-align:right}
+#probabilities div div{background:#eef2f8;border-radius:2px}
+#probabilities i{height:9px;display:block;background:#829ff5;border-radius:2px}
+#probabilities .best i{background:var(--blue)}
+#path,#circle{display:block;color:var(--blue);width:min(100%,380px);margin:auto}
+.coordinates{text-align:center;font:14px/1.7 var(--mono);white-space:pre-wrap;color:var(--muted)}
+.experiment label.mirror{justify-content:center}
+.mirror input{width:18px;height:18px;accent-color:var(--blue)}
+.score-list{margin-top:18px;font-size:15px}
+.score-list div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
+.score-list output{font-family:var(--mono);color:var(--blue)}
+.score-list output.incorrect{color:#b64911}
+#slice .train{background:#2661d9}
+#slice .unused{background:#8a9bb7}
+#slice .test{background:#d46029}
+#slice [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+#position{margin:34px 0 0;font-size:18px;color:var(--ink)}
+#symbols{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:14px}
+#symbols button{font:16px var(--mono);padding:9px 0}
+#symbols [aria-pressed=true]{color:white;background:#bb4714;border-color:#bb4714}
+@media(max-width:850px){
+  .experiment .duo{grid-template-columns:100%;gap:24px}
+  .experiment .duo>div{width:min(100%,470px);margin:auto}
+  .experiment{padding:18px}
+  .experiment .study-tools{gap:12px}
+  .experiment label{gap:7px;font-size:14px}
+  .experiment select{font-size:14px;padding-inline:8px}
+  .coordinates{font-size:12px}
+  .experiment .numbers output{font-size:16px}
+}
