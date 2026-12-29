@@ -14,6 +14,11 @@ export async function checkMatrixFocus(page, base) {
     const selected = await cells.evaluateAll(list => list.findIndex(b => b.getAttribute('aria-pressed') === 'true'))
     assert.deepEqual(await stops(), [Math.max(0, selected)], path)
 
+    if (path === 'joint.html') {
+      await page.goto(new URL('joint.html#i=0&j=1',base).href)
+      await matrix.locator('button:nth-child(2)[aria-pressed=true][tabindex="0"]').waitFor()
+      assert.deepEqual(await stops(), [1], path)
+    }
     await cells.first().click()
     assert.deepEqual(await stops(), [0], path)
     // Test both inner row boundaries as well as the top and bottom of the board.

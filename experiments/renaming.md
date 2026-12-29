@@ -25,6 +25,10 @@ $$
 Each slot carries a different, randomly assigned value. The [decoder](retrieval.py#L40-L43) picks the smallest value among tied winners. When $t$ rivals tie the target and the rest are weaker, the target has probability $1/(t+1)$ of carrying that value. [The code](renaming.py#L30-L38) adds these cases.
 
 ~~~python
+from math import comb
+
+FIELD_SIZE = SLOTS = 8
+
 def ordinary_win_rates(lower, ties, rivals=FIELD_SIZE**2 - 1, draws=SLOTS - 1):
     """Uniformly draw distinct rivals. Random value labels break top-score ties."""
     total = comb(rivals, draws)

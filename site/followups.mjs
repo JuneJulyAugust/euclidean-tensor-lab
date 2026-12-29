@@ -15,7 +15,7 @@ export function joint(t,{config,records,fits,coverage}) {
   }]
   return {
     demo:{fits,coverage},
-    intro:t('模型读过 200 次查询 (5,5)，这次它答对了。如果训练时从没读过这对数字呢？保留同样的目标，切换到「只看 48 种」，看它把哪个答案排在第一。','The model saw the query (5,5) 200 times and got it right. What if it never saw that pair? Switch to “Only 48 pairs” and see which answer moves into first place.'),
+    intro:t('用种子 0 训练的联合表见过 200 次查询 (5,5)，这次它答对了。如果训练时从没读过这对数字呢？保留同样的目标，切换到「只看 48 种」，看它把哪个答案排在第一。','The joint table trained with seed 0 saw the query (5,5) 200 times and got it right. What if it never saw that pair? Switch to “Only 48 pairs” and see which answer moves into first place.'),
     controls:`<div class="study-tools">
       ${select('joint-model',t('模型','Model'),models,'joint')}
       ${select('regime',t('训练查询','Training'),regimes,'all')}
@@ -61,7 +61,7 @@ export function renaming(t,{config,runs,results,example}) {
   })
   return {
     demo:{books:config.codebooks,runs,results},
-    intro:t('只改变数字的名字，模型就能从答对 46 题变成只答对 18 题吗？先把编号方案从 2028 换到 2029，再让初始角度跟着符号一起移动。','Can renaming digits change 46 correct answers to 18? Switch from labeling 2028 to 2029. Then carry each symbol’s starting angle along when you rename it.'),
+    intro:t('只改变数字的名字，模型就能从答对 46 题变成只答对 18 题吗？选择「学习角度」和「五次均值」，把编号方案从 2028 换到 2029，再让初始角度跟着符号一起移动。','Can renaming digits change 46 correct answers to 18? Select “Learn angles” and “Mean of 5”, then switch from labeling 2028 to 2029. Then carry each symbol’s starting angle along when you rename it.'),
     controls:`<div class="study-tools">
       ${select('codebook',t('编号方案','Labeling'),books,'2028')}
       ${select('policy',t('角度设置','Angles'),policies,'phases')}
@@ -72,10 +72,10 @@ export function renaming(t,{config,runs,results,example}) {
         <span>→</span><span>${t('模型读到','Model reads')} <output id="renamed"></output></span></div>
       ${stats({hardCount:t('第二格匹配时独赢','Outright vs matching'),sampleCount:t('抽测答对','Sampled correct')})}
     </div><div class="metric-bars">${Object.entries(metrics).map(([id,label])=>`<div><div class="score-heading">${label}<output id="rate-${id}"></output></div><div class="track"><i></i></div></div>`).join('')}</div></div>${share(t)}`,
-    body:`<p>${t('沿用','Use the ')}<a href="discovery.html">${t('实验 06','hidden circle')}</a>${t(`的八格钟。查询 (1,2) 的目标键是 (3,2)。编号方案 2026、种子 1 的角度模型给它打了 ${example.score.toFixed(5)} 分，只有 (7,2) 更高，得 ${example.best_other.toFixed(5)} 分。随机从 63 个对手中选 7 个，这个对手只有 1/9 的机会出现。要求所有对手的第二格都是 2，它就一定出现。`,` from experiment 06. Query (1,2) asks for (3,2). With labeling 2026 and seed 1 the learned-angle model scored it ${example.score.toFixed(5)}. Only (7,2) did better, at ${example.best_other.toFixed(5)}. When we draw seven out of 63 rivals, that key appears just one time in nine. If every rival must end in 2, it always appears.`)}</p>
+    body:`<p>${t('沿用','Use the ')}<a href="discovery.html">${t('实验 06','hidden circle')}</a>${t(`的八格钟。按原编号，把两个数相加再除以 8 取余数，第二格照抄，所以查询 (1,2) 的目标键是 (3,2)。编号方案 2026、种子 1 的角度模型给它打了 ${example.score.toFixed(5)} 分，只有 (7,2) 更高，得 ${example.best_other.toFixed(5)} 分。随机从 63 个对手中选 7 个，这个对手只有 1/9 的机会出现。要求所有对手的第二格都是 2，它就一定出现。`,` from experiment 06. In original labels, add the digits modulo eight and copy the second. Query (1,2) asks for (3,2). With labeling 2026 and seed 1 the learned-angle model scored it ${example.score.toFixed(5)}. Only (7,2) did better, at ${example.best_other.toFixed(5)}. When we draw seven out of 63 rivals, that key appears just one time in nine. If every rival must end in 2, it always appears.`)}</p>
     <h2>${t('四条横线各算了什么？','What do the four bars measure?')}</h2>
     <p>${t('每条横线从 0 到 100%。第一条是实际抽测。后三条都让 16 种预留查询各占 1/16。第二条把所有随机抽法都算进去，并列时按随机分配的数值选最小者。第三条只改变一件事，并列就算输。第四条再把七个对手全部换成第二格也正确的键。','Each bar spans 0 to 100%. The first measures sampled accuracy. The other three give each withheld query equal weight. The second averages over all possible random selections, breaking ties by smallest randomly assigned value. The third scores ties as losses. The fourth also makes all seven rivals match the second field.')}</p>
-    <p>${t('选择「学习角度」和 2026。抽测是 85.86%，算遍所有抽法是 85.37%。要求独赢仍是 85.37%，固定第二格却降至 41.25%。这组结果的差距主要来自对手的选择。换成固定角度，第二条和第三条才拉开距离。','Choose learned angles and 2026. Sampling gives 85.86%. Averaging all draws gives 85.37%. Requiring an outright win still gives 85.37%, but matching second fields reduces it to 41.25%. Here the rival set explains most of the gap. Try fixed angles to see the effect of ties.')}</p>
+    <p>${t('用 2026 号方案，选择「学习角度」和「五次均值」。抽测是 85.86%，算遍所有抽法是 85.37%。要求独赢仍是 85.37%，固定第二格却降至 41.25%。这组结果的差距主要来自对手的选择。换成固定角度，第二条和第三条才拉开距离。','Set labeling 2026, “Learn angles” and “Mean of 5”. Sampling gives 85.86%. Averaging all draws gives 85.37%. Requiring an outright win still gives 85.37%, but matching second fields reduces it to 41.25%. Here the rival set explains most of the gap. Try fixed angles to see the effect of ties.')}</p>
     <h2>${t('初始角度属于名字，还是属于符号？','Does the starting angle belong to the label or the symbol?')}</h2>
     <p>${t('普通训练从一张随机角度表开始，用可见编号查表。改名后，同一符号拿到了另一个位置的初始角度。若同时重排角度表，让每个符号保留原来的角度，八种换名各训练五次，全部重现了原编号下对应种子的最终分数。固定角度则直接把可见编号乘 45°。','A fresh learner looks up random starting angles by visible label. Renaming a symbol changes which angle it receives. Reorder the initial angle table too, keeping every symbol at its old angle, and all 40 fits reproduce the original final scores for their seeds. Fixed angles simply multiply the visible label by 45°.')}</p>
     <div class="scroll" tabindex="0"><table><thead><tr>${[t('设置','Setting'),t('随机 · 允许并列','Random · tie credit'),t('随机 · 独赢','Random · outright'),t('匹配 · 独赢次数','Matching wins'),t('匹配 · 16 题全对','Perfect fits')].map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${comparisons.join('')}</tbody></table></div>

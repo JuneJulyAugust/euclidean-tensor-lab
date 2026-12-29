@@ -17,6 +17,8 @@
 
 本项目独立编写。数学专题区分了精确的张量变换、允许误差的检索任务和实际训练结果。2026 年 12 月的手稿各有自己的形式化核验范围，具体说明见各篇原始链接。项目测试只核对本站的计算与示例。
 
+在实验 07 和 08 中调整控件后，复制地址就能分享当前设置。试着打开[留出的查询 (5, 5)](https://junejulyaugust.github.io/euclidean-tensor-lab/joint.html#model=joint&regime=split&seed=0&i=5&j=5)，切换语言后仍能看到同一次实验。链接只保存实验设置。编辑过的 Python 代码仅留在当前页面。
+
 ## 复现实验
 
 每组实验都使用五个随机种子。手写数字实验采用 [UCI 的真实手写数据](data/optdigits/README.md)，训练集和测试集来自不同的书写者。其余七组实验用程序生成样本。各组的任务、输入特征、参数量和指标有所不同，适合在同一组内比较模型。
@@ -51,6 +53,10 @@ python experiments/renaming.py --output test-results/replay
 
 每个训练脚本都可以单独运行。[数据字典](data/README.md)说明了各组原始记录、示例预测和汇总结果之间的关系。
 
+## 在本机运行打包好的网站
+
+从 [GitHub Releases](https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/latest) 下载文件名以 `-site.zip` 结尾的压缩包。解压后进入含有 `index.html` 的目录，运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开[中文课程](http://127.0.0.1:8000/)。压缩包已包含浏览器端的 Python 运行环境。通过本机服务器加载网页，浏览器才能正常启动执行练习的后台线程。
+
 ## 构建和扩展网页
 
 使用 Node.js 22 或更新版本。构建时直接读取已提交的数据，不需要重新训练。页面、字体、Python 运行时和数据会输出到 `dist/`。
@@ -62,7 +68,7 @@ npm run build
 npm run preview
 ```
 
-打开[本机预览](http://127.0.0.1:8000/)。在另一个终端首次使用时运行 `npx playwright install chromium`，再运行 `npm run check:browser`，检查所有中英文页面、交互、代码与手机宽度下的排版。JavaScript 测试还会检查每次训练所得的系数是否满足分差下界。
+打开[本机预览](http://127.0.0.1:8000/)。另开终端，首次使用时运行 `npx playwright install chromium webkit`。分别执行 `npm run check:browser` 和 `BROWSER=webkit npm run check:browser`。两种浏览器引擎都会执行全部练习，检查中英文页面的链接、交互和 320、375、1,366 像素宽度下的排版，并逐字节核对网页提供的下载数据与 `dist/` 中的文件。JavaScript 测试还会检查每次训练所得的系数是否满足分差下界。
 
 - 在 [chapters](chapters) 中成对编写中英文 Markdown。每个段落写在一行，用空行分隔。每段 Python 都应能单独运行。KaTeX 在构建时渲染公式。
 - 在 [site/topics.mjs](site/topics.mjs) 中登记新专题。[site/layout.mjs](site/layout.mjs) 管理主线课程标题和插图。[构建脚本](site/build.mjs)调用[课程渲染器](site/lessons.mjs)生成静态页面。

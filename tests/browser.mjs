@@ -1,7 +1,7 @@
 import { chromium, webkit } from 'playwright'
 import {checkMatrixFocus} from './matrix-focus.mjs'
 import {checkPythonCells} from './python-cells.mjs'
-import {readdirSync} from 'node:fs'
+import {readFileSync, readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const url = process.argv[2] ?? 'http://127.0.0.1:8000/'
@@ -12,6 +12,8 @@ let snippets = 0
 let formulas = 0
 const pages = readdirSync('dist').filter(f=>f.endsWith('.html'))
 const links = new Set()
+const targets = new Map()
+const fragments = new Set()
 const base = new URL(url)
 const page = await browser.newPage()
 page.on('pageerror',e=>failed.push(String(e)))
@@ -23,8 +25,18 @@ async function visit(path) {
   await page.evaluate(()=>document.fonts.ready)
 }
 async function checkWidth(name){
-  const {width,view} = await page.evaluate(()=>({width:document.documentElement.scrollWidth,view:innerWidth}))
-  if(width>view+1) failed.push(`${name} overflows: ${width} > ${view}`)
+  const issues = await page.evaluate(() => {
+    const elements = [document.documentElement, ...document.querySelectorAll('.tabbar, .matrix')]
+    const problems = elements.filter(el => el.scrollWidth > el.clientWidth + 1)
+      .map(el => [el.className || 'page', 'overflows', el.scrollWidth, '>', el.clientWidth].join(' '))
+    for (const drawing of document.querySelectorAll('.drawing')) {
+      const bounds = drawing.getBoundingClientRect()
+      const title = drawing.parentElement.querySelector('.figure-id').getBoundingClientRect()
+      if (title.bottom > bounds.top + 1) problems.push('figure title overlaps drawing')
+    }
+    return problems
+  })
+  for (const issue of issues) failed.push([name, page.viewportSize().width, issue].join(' '))
 }
 try {
   for(const prefix of ['', 'en/']){
@@ -35,14 +47,21 @@ try {
       assert.equal(await page.locator('.katex-error').count(),0,path)
       formulas += await page.locator('.katex').count()
       await checkWidth(path)
+      const identifiers = await page.locator('[id],[data-lab],[data-task]').evaluateAll(elements =>
+        elements.flatMap(el => [el.id, el.dataset.lab, el.dataset.task]).filter(Boolean))
+      targets.set(new URL(path,base).pathname, new Set(identifiers))
       const anchors=await page.locator('a').evaluateAll(els=>els.map(a=>a.href))
       for(const raw of anchors) {
         const u=new URL(raw)
-        if (u.origin===base.origin) links.add(u.pathname)
+        if (u.origin !== base.origin) continue
+        links.add(u.pathname)
+        if (u.hash) fragments.add(u.href)
       }
       assert.equal(await page.locator('html').getAttribute('lang'),prefix?'en':'zh-CN')
-      await page.setViewportSize({width:375,height:812})
-      await checkWidth(path)
+      for (const width of [375, 320]) {
+        await page.setViewportSize({width,height:812})
+        await checkWidth(path)
+      }
       for (const cell of await page.locator('.cell').all()) {
         await cell.locator('[data-run]').click()
         await cell.locator('.output[data-finished]').waitFor()
@@ -73,6 +92,7 @@ try {
     await page.click('a[href="#memory"]')
     await page.locator('.matrix button').last().click()
     assert.equal(await page.locator('#query').textContent(),'(7, 7)')
+    await checkWidth('memory')
     await page.click('#language')
     assert.ok(page.url().endsWith('lab.html#memory'))
     await visit(prefix+'experiments.html')
@@ -179,13 +199,23 @@ try {
     }
   }
   await checkPythonCells(page, base)
+  for (const fragment of fragments) {
+    const {pathname, hash} = new URL(fragment)
+    if (!targets.get(pathname)?.has(decodeURIComponent(hash.slice(1)))) failed.push('Unknown target '+fragment)
+  }
   for (const link of links) {
-    if(!link.startsWith(base.pathname))failed.push('Outside project '+link)
-    if(!link.endsWith('.html') && !(await page.request.get(new URL(link,base).href)).ok()) failed.push('Broken '+link)
-    if(link.endsWith('.html') && !pages.includes(link.split('/').at(-1)))failed.push('Unknown '+link)
+    assert.ok(link.startsWith(base.pathname), 'Outside project '+link)
+    if (link.endsWith('.html')) {
+      if (!targets.has(link)) failed.push('Unknown page '+link)
+      continue
+    }
+    const response = await page.request.get(new URL(link,base).href)
+    assert.ok(response.ok(), `${link} returned ${response.status()}`)
+    const expected = readFileSync('dist/'+link.slice(base.pathname.length))
+    assert.ok((await response.body()).equals(expected), 'Download differs from build '+link)
   }
   assert.deepEqual(failed,[])
-  console.log(`${pages.length*2} pages, ${links.size} internal targets, ${formulas} formulas, ${snippets} Python cells. Passed in ${engine.name()} on desktop and mobile layouts.`)
+  console.log(`${pages.length*2} pages, ${links.size} internal targets, ${fragments.size} anchors, ${formulas} formulas, ${snippets} Python cells. Passed in ${engine.name()} on desktop and mobile layouts.`)
 } finally {
   await browser.close()
 }

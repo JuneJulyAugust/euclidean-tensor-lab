@@ -25,6 +25,10 @@ $$
 各个位置存放的数值随机分配，互不相同。[解码器](retrieval.py#L40-L43)从并列第一的键里挑出数值最小的一个。若有 $t$ 个对手与目标同分，其余都更弱，目标拿到最小数值的概率就是 $1/(t+1)$。[这段代码](renaming.py#L30-L38)把这些情况加起来。
 
 ~~~python
+from math import comb
+
+FIELD_SIZE = SLOTS = 8
+
 def ordinary_win_rates(lower, ties, rivals=FIELD_SIZE**2 - 1, draws=SLOTS - 1):
     """Uniformly draw distinct rivals. Random value labels break top-score ties."""
     total = comb(rivals, draws)

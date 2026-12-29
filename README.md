@@ -17,6 +17,8 @@ Start with [a loop that reads one number from a list](chapters/prelude.en.md). H
 
 This independent study project separates exact tensor restrictions, approximate retrieval and empirical learning. The December 2026 papers have different formalization scopes. The guides link the individual statements and checks. The included tests check this project's computations.
 
+In studies 07 and 08, copy the address after changing a control. [Open the withheld query (5, 5)](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html#model=joint&regime=split&seed=0&i=5&j=5) and switch languages. Both pages show the same trial. Only experiment settings travel with the link. Edits to Python cells stay in the current page.
+
 ## Reproduce the experiments
 
 Each study uses five seeds. The digit study uses [UCI handwriting data](data/optdigits/README.md) from different writers in training and testing. The other seven studies generate their own examples. Compare models within a study. Tasks, features, parameter counts and metrics differ.
@@ -51,6 +53,10 @@ python experiments/renaming.py --output test-results/replay
 
 Run any one training script independently. The [data dictionary](data/README.md) explains how the raw scores, example predictions and summaries relate.
 
+## Run the packaged site
+
+Download the site ZIP from [GitHub Releases](https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/latest). Extract it, enter the folder containing `index.html` and run `python3 -m http.server 8000 --bind 127.0.0.1`. Open [the English course](http://127.0.0.1:8000/en/). The archive includes the browser Python runtime. Loading the pages through the local server lets the browser start the exercise workers.
+
 ## Build and extend the site
 
 Use Node.js 22 or later. A website build uses the checked-in data and needs no model training. It writes the HTML, fonts, Python runtime and data to `dist/`.
@@ -62,7 +68,7 @@ npm run build
 npm run preview
 ```
 
-Open [the local course](http://127.0.0.1:8000/en/). In another terminal run `npx playwright install chromium` once, then `npm run check:browser`. This runs every lesson cell and checks both languages, navigation, controls and viewport widths. The JavaScript tests also check a lower bound on the winning margin against every candidate fit and all 64 keys.
+Open [the local course](http://127.0.0.1:8000/en/). In another terminal run `npx playwright install chromium webkit` once. Run `npm run check:browser` and `BROWSER=webkit npm run check:browser`. Each browser runs every lesson cell and checks both languages, links, controls and page widths of 320, 375 and 1,366 pixels. The test compares downloadable data with the files in `dist/` byte for byte. The JavaScript tests also check a lower bound on the winning margin against every candidate fit and all 64 keys.
 
 - Add paired Markdown to [chapters](chapters). Write a paragraph on one line, separate paragraphs with a blank line, and keep each Python fence self-contained. The builder renders inline and display math with KaTeX and fails on invalid math.
 - Register new frontier guides in [site/topics.mjs](site/topics.mjs). Course labels and illustrations live in [site/layout.mjs](site/layout.mjs). The [build script](site/build.mjs) and [lesson renderer](site/lessons.mjs) produce static pages.

@@ -10,15 +10,21 @@ for (const matrix of document.querySelectorAll('.matrix')) {
   matrix.setAttribute('aria-label', instructions)
   let current = cells.find(cell => cell.getAttribute('aria-pressed') === 'true') ?? cells[0]
 
+  function remember(cell) {
+    current.tabIndex = -1
+    current = cell
+    current.tabIndex = 0
+  }
+  // The trial link can restore a different selection on the same document.
+  window.addEventListener('hashchange', () => {
+    const selected = cells.find(cell => cell.getAttribute('aria-pressed') === 'true')
+    if (selected) remember(selected)
+  })
+
   cells.forEach((cell, i) => {
     cell.tabIndex = cell === current ? 0 : -1
-    function remember() {
-      current.tabIndex = -1
-      current = cell
-      current.tabIndex = 0
-    }
-    cell.addEventListener('focus', remember)
-    cell.addEventListener('click', remember)
+    cell.addEventListener('focus', () => remember(cell))
+    cell.addEventListener('click', () => remember(cell))
     cell.addEventListener('keydown', event => {
       if (event.altKey || event.ctrlKey || event.metaKey) return
       const column = i % width
