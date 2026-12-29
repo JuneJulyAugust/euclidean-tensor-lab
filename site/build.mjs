@@ -1,4 +1,4 @@
-import {cpSync, mkdirSync, writeFileSync, readdirSync, copyFileSync} from 'node:fs'
+import {cpSync, mkdirSync, writeFileSync, readFileSync, readdirSync, copyFileSync} from 'node:fs'
 import {contents, num, layout, home} from './layout.mjs'
 import {chapter, topic, labs, sources} from './lessons.mjs'
 import {topics, topicIndex} from './topics.mjs'
@@ -17,7 +17,8 @@ for (const [pkg,weight] of [['@fontsource-variable/newsreader','wght'],['@fontso
   for (const style of face==='newsreader'?['normal','italic']:['normal']) {
     asset(`${pkg}/files/${face}-latin-${weight}-${style}.woff2`,`fonts/${face}-${style}.woff2`)
   }
-  asset(pkg+'/LICENSE','licenses/'+face+'.txt')
+  const notice = readFileSync('node_modules/'+pkg+'/LICENSE','utf8').replace(/[ \t]+$/gm,'')
+  writeFileSync('dist/assets/licenses/'+face+'.txt',notice)
 }
 asset('katex/LICENSE','licenses/katex.txt')
 asset('katex/dist/katex.min.css','katex.min.css')
@@ -34,7 +35,7 @@ for (const lang of ['zh','en']) {
   function write(page, title, main, scripts) {
     const html = layout(t,page,title,main,scripts)
     const localized = lang==='zh' ? html : html.replaceAll('="assets/','="../assets/').replaceAll('="data/','="../data/')
-    writeFileSync(`dist/${t('','en/')}${page}.html`,localized+'\n')
+    writeFileSync(`dist/${t('','en/')}${page}.html`,localized.replace(/[ \t]+$/gm,'')+'\n')
   }
   write('index',t('张量的欧氏几何','Euclidean Geometry of Tensors'),home(t),['triangle'])
   write('lab',t('交互实验','Playground'),labs(t),['triangle','lab'])
