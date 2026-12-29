@@ -8,6 +8,7 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="en" href="en/riemann.html">
 <link rel="stylesheet" href="assets/katex.min.css">
+<script type="module" src="assets/guide-zh.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 <script type="module" src="assets/python.js"></script>
 </head>
@@ -19,6 +20,10 @@
 <div class="actions"><a id="language" lang="en" href="en/riemann.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> English</a>
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.1.0">最新发布 <b>v0.1.0</b> · <time datetime="2026-12-29">2026-12-29</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">数学速查</button>
+</div></div>
 <main id="main" class="wrap"><div class="essay"><article><a class="eyebrow" href="frontier.html">数学前沿 / 07</a><h1>Dedekind ζ 函数的扩展黎曼猜想</h1><p>矩阵里原本不同的两行，取余之后可能完全相同。2026 年 12 月公布的扩展黎曼猜想证明，用几何量来衡量这类比较中丢失的信息。出人意料的是，在许多不同素数下观察到的差异可以相加，而且只用一个张量就能限制总量。</p>
 <p><strong>截至 2026 年 12 月 29 日的核验状态。</strong> OpenAI <a href="https://github.com/openai/math/blob/main/lean/docs/384.md">第 384 组成果</a>包含关于所有数域的戴德金 ζ 函数和经典黎曼猜想的 Lean 证明。<a href="https://math.mit.edu/~drew/erh/">麻省理工学院的 Andrew Sutherland</a> 记录了 12 月 24 日的复核，在提交 <code>0a7d702ba75d</code> 上，针对形式化命题的 16 项检查全部通过。核验对象是用 Lean 写下的命题。<a href="https://github.com/openai/math/blob/main/lean/docs/382.md#scope">第 382 组的范围说明</a>明确指出，其比对目标未覆盖一般张量界。下文是一份帮助阅读论文的推导指南。</p>
 <h2>1. 矩阵里藏着一个 3 的倍数</h2>
@@ -93,5 +98,14 @@ for exponent in (1, 2, 3):
   <div class="pager"><a href="frontier.html">← 专题目录</a><a class="primary" href="research.html">研究笔记 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></article></div></main>
 <footer class="wrap"><span>Tensor Lab <span class="muted">/</span> 开放学习与研究项目</span>
 <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">代码与数据 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">数学速查</h2>
+    <button>关闭</button>
+  </form>
+  <label for="guide-query">按中文、英文或符号查找例子</label>
+  <input id="guide-query" type="search" autofocus placeholder="外积、梯度、∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
 <script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
 </body></html>

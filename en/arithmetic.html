@@ -8,6 +8,7 @@
 <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="zh-CN" href="../arithmetic.html">
 <link rel="stylesheet" href="../assets/katex.min.css">
+<script type="module" src="../assets/guide-en.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <script type="module" src="../assets/python.js"></script>
 </head>
@@ -19,6 +20,10 @@
 <div class="actions"><a id="language" lang="zh" href="../arithmetic.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.1.0">Latest release <b>v0.1.0</b> · <time datetime="2026-12-29">2026-12-29</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
+</div></div>
 <main id="main" class="wrap"><div class="essay"><article><a class="eyebrow" href="frontier.html">Mathematical frontiers / 01</a><h1>Arithmetic tensor geometry</h1><p>A table contains 9.25 where we wanted 1. The difference is 8.25. If a memory keeps only the remainder after division by 8, it returns 1.25, just 0.25 above the target. One question in arithmetic tensor geometry is how much of the geometric cost of sharing information survives when both kinds of error are allowed.</p>
 <h2>1. Read a number from five bits</h2>
 <p>Try storing 9.21 in five bits. Use an unsigned register with two fractional bits. We read an integer code by dividing it by 4, so neighboring grid points are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/4</span></span></span></span> apart. There are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>5</mn></msup><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">2^5=32</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">32</span></span></span></span> codes, numbered 0 through 31. The largest representable value is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>31</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>=</mo><mn>7.75</mn></mrow><annotation encoding="application/x-tex">31/4=7.75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">31/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">7.75</span></span></span></span>.</p>
@@ -140,5 +145,14 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <div class="pager"><a href="frontier.html">← All guides</a><a class="primary" href="schanuel.html">Next guide <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></article></div></main>
 <footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
 <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">Math help</h2>
+    <button>Close</button>
+  </form>
+  <label for="guide-query">Find an example by name or symbol</label>
+  <input id="guide-query" type="search" autofocus placeholder="Outer product, gradient, ∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
 <script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
 </body></html>

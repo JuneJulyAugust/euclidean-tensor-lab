@@ -7,7 +7,8 @@
 <meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and controlled Transformer experiments.">
 <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="zh-CN" href="../lab.html">
-
+<link rel="stylesheet" href="../assets/katex.min.css">
+<script type="module" src="../assets/guide-en.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <script type="module" src="../assets/triangle.js"></script>
 <script type="module" src="../assets/lab.js"></script>
@@ -21,6 +22,10 @@
 <div class="actions"><a id="language" lang="zh" href="../lab.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.1.0">Latest release <b>v0.1.0</b> · <time datetime="2026-12-29">2026-12-29</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
+</div></div>
 <main id="main" class="wrap"><div class="page-top"><div class="eyebrow">Tensor Lab / 01</div>
   <h1>Playground</h1></div>
   <div class="tabbar"><a href="#triangle">Shared labels</a><a href="#matrix">Matrix products</a><a href="#memory">Memory retrieval</a></div>
@@ -71,5 +76,14 @@
   </div></main>
 <footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
 <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">Math help</h2>
+    <button>Close</button>
+  </form>
+  <label for="guide-query">Find an example by name or symbol</label>
+  <input id="guide-query" type="search" autofocus placeholder="Outer product, gradient, ∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
 <script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
 </body></html>
