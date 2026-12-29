@@ -1,3 +1,4 @@
+import {checkpoint, courseFigure} from './lesson-activities.mjs'
 import { topics } from './topics.mjs'
 import MarkdownIt from 'markdown-it'
 import { katex } from '@mdit/plugin-katex'
@@ -19,7 +20,31 @@ export function render(t,path) {
     </section>`
   }
   const source = readFileSync(`chapters/${path}.${t('zh','en')}.md`, 'utf8')
-  return md.render(source)
+  if (path !== 'prelude' && !/^\d\d$/.test(path)) return md.render(source)
+
+  // Source links also work on GitHub. Serve the same lesson links from a local build.
+  const courseURL = 'https://junejulyaugust.github.io/euclidean-tensor-lab/' + t('', 'en/')
+  const tokens = md.parse(source.replaceAll(']('+courseURL, ']('), {})
+  const sections = []
+  for (const [index, token] of tokens.entries()) {
+    if (token.type === 'heading_open' && token.tag === 'h2') {
+      const id = 'step-' + (sections.length + 1)
+      token.attrSet('id',id)
+      const title = md.utils.escapeHtml(tokens[index + 1].content)
+      sections.push(`<a href="#${id}">${title}</a>`)
+    }
+    if (token.type === 'html_block') {
+      const example = token.content.match(/^<!-- example: (\w+) -->/)
+      if (example) token.content = courseFigure(t, md, example[1])
+    }
+  }
+  const outline = `<details class="outline" id="outline">
+    <summary>${t('本章的 '+sections.length+' 个步骤', 'In this lesson · '+sections.length+' steps')}</summary>
+    <div>${sections.join('')}</div>
+  </details>`
+  const html = md.renderer.render(tokens, md.options, {})
+  const number = path === 'prelude' ? 0 : Number(path)
+  return html.replace('</p>', '</p>'+outline) + checkpoint(t, md, number)
 }
 
 export function topic(t, i) {
@@ -29,11 +54,11 @@ export function topic(t, i) {
   <div class="pager"><a href="frontier.html">← ${t('专题目录','All guides')}</a><a class="primary" href="${next?next[0]:'research'}.html">${next?t('下一篇','Next guide'):t('研究笔记','Research')} ${icon('arrow')}</a></div></article></div>`
 }
 
-// Each lesson ends with a concrete prediction to test on a different input.
+// Follow the lesson with a concrete question to check on the site.
 const practice = [
-  ['digits.html', '手写的 0 左移一格，哪些点积会变？', 'Which dot products change when a zero moves left?'],
-  ['turns.html', '旋转三角形，再镜像。边长和转向各有什么变化？', 'Rotate a path, then reflect it. Which operation changes the turn?'],
-  ['completion.html', '只看四分之一的格子，八项乘积一定比三项好吗？', 'With a quarter of the cells visible, do eight terms beat three?'],
+  ['chapter-01.html#step-4', '回到存档表，找出被拦下的两个位置。', 'Find the two blocked cells in the archive table.'],
+  ['lab.html#triangle', '把三点拖到一条直线上，半周长变成了哪一段？', 'Line the sites up. What length equals the half-perimeter?'],
+  ['lab.html#matrix', '把内维指数调到 1，哪条曲线落在 2.25？', 'Set the inner exponent to 1. Which curve reaches 2.25?'],
   ['compare.html#crossed', '交换两个字段，哪种配对还可以找到答案？', 'Swap the fields. Which pairings still find the answer?'],
   ['lab.html#memory', '把查询移到角落，第一名的权重会怎样变？', 'Move a query to the corner. Does the winning weight rise?'],
   ['joint.html', '换成三维表，四个分差的符号都对了吗？', 'Did the triple table get all four signs right?']
@@ -43,12 +68,11 @@ export function chapter(t, i) {
   const prelude = i < 0
   const body = render(t,prelude?'prelude':num(i))
   const next = i+1 < contents.length
-  const lab = prelude?'triangle':['triangle','triangle','matrix','memory','memory',null][i]
   return `<div class="reader">
     <aside><a class="tag" href="index.html#course">${t('课程目录','Course chapters')}</a>
     <a class="lesson" ${prelude?'aria-current="page"':''} href="prelude.html"><span>00</span> ${t('把公式读成循环','Read formulas as loops')}</a>
     ${contents.map(([cn,en],j)=>`<a class="lesson" ${j===i?'aria-current="page"':''} href="chapter-${num(j)}.html"><span>${num(j)}</span> ${t(cn,en)}</a>`).join('')}
-    <a class="aside-link" href="${lab?'lab.html#'+lab:'compare.html'}">${icon('chart')} ${lab?t('探索交互实验','Try the playground'):t('查看模型对比','Compare models')}</a>
+    <a class="aside-link" href="#outline">↑ ${t('本章步骤','Lesson outline')}</a>
     </aside>
     <article>
       <div class="eyebrow">${prelude?t('预备课','Primer'):t('第 '+num(i)+' 章','Chapter '+num(i))+' / 06'}</div>

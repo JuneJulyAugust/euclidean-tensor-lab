@@ -1,4 +1,5 @@
 import { chromium, webkit } from 'playwright'
+import {checkCourseTrial, checkLesson} from './course.mjs'
 import {checkMatrixFocus} from './matrix-focus.mjs'
 import {checkPythonCells} from './python-cells.mjs'
 import {readFileSync, readdirSync} from 'node:fs'
@@ -26,7 +27,7 @@ async function visit(path) {
 }
 async function checkWidth(name){
   const issues = await page.evaluate(() => {
-    const elements = [document.documentElement, ...document.querySelectorAll('.tabbar, .matrix')]
+    const elements = [document.documentElement, ...document.querySelectorAll('.tabbar, .matrix, .reader table, .reader .katex-display')]
     const problems = elements.filter(el => el.scrollWidth > el.clientWidth + 1)
       .map(el => [el.className || 'page', 'overflows', el.scrollWidth, '>', el.clientWidth].join(' '))
     for (const drawing of document.querySelectorAll('.drawing')) {
@@ -61,6 +62,10 @@ try {
       for (const width of [375, 320]) {
         await page.setViewportSize({width,height:812})
         await checkWidth(path)
+      }
+      if (file === 'prelude.html' || file.startsWith('chapter-')) {
+        await checkLesson(page, file === 'prelude.html' ? 0 : Number(file.slice(8,10)))
+        await checkWidth(path+' with solutions open')
       }
       for (const cell of await page.locator('.cell').all()) {
         await cell.locator('[data-run]').click()
@@ -201,6 +206,10 @@ try {
   await checkPythonCells(page, base)
   for (const fragment of fragments) {
     const {pathname, hash} = new URL(fragment)
+    if (hash.includes('=') && /\/(joint|renaming)\.html$/.test(pathname)) {
+      await checkCourseTrial(page,fragment)
+      continue
+    }
     if (!targets.get(pathname)?.has(decodeURIComponent(hash.slice(1)))) failed.push('Unknown target '+fragment)
   }
   for (const link of links) {

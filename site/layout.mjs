@@ -1,12 +1,12 @@
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
 export const contents = [
-  ['从数组到共享指标','From arrays to shared indices','用两行两列的表理解外积、连线与张量收缩。','Build a wire from outer products and follow a contraction.'],
-  ['共享信息的几何代价','The geometry of sharing','拖动三角形顶点，推导共享标签的代价。','Drag a triangle and derive the price of a shared label.'],
-  ['张量秩与矩阵乘法','Tensor rank and matrix multiplication','一次乘法能复用几次？理解指数 9/4 的含义。','Trace a reused product and interpret the exponent 9/4.'],
-  ['两条路径如何检索记忆','Two routes to memory','改变四个字段的配对，比较所需的通道宽度。','Pair four fields in different ways and compare the width required.'],
-  ['找对第一名有多难','How hard is top-one retrieval?','用三维向量检索 4,096 个地址，观察误差。','Search 4,096 addresses with three coordinates and track error.'],
-  ['从数学下界到模型设计','From lower bounds to model design','提出可检验的架构假设，区分理论与测量。','Design a testable model and distinguish predictions from measurements.']
+  ['怎样把 7 存对地方','Where should the 7 go?','跟着一次错存的记录，逐格读懂外积和张量收缩。','Trace a filing mistake through outer products and tensor contraction.'],
+  ['三处共享一个编号','One label at three sites','画一个 3、4、5 三角形。从投影推导半周长。','Project a 3–4–5 triangle to derive the half-perimeter.'],
+  ['一次乘法能用几次','Reusing a product','算两分钟的报告，从矩阵乘法认识张量秩。','Build two reports and connect matrix multiplication to tensor rank.'],
+  ['怎样找回那条记录','Finding the right record','交换分钟和摄像头编号，找出一次乘法能修正的两行。','Swap the minute and the camera. Repair two rows with one product.'],
+  ['为什么读到 5.26','Why does 7 become 5.26?','第一名找对了，输出却变了。手算每条记录的权重。','The right record wins. Compute the weight of every reading.'],
+  ['多训练就能学会吗','Will more training help?','算一次参数更新，用四道题检验模型能学会什么。','Update a weight, then use four questions to test what a model can learn.']
 ]
 export const num = i => String(i+1).padStart(2,'0')
 const symbols = {
@@ -107,7 +107,7 @@ export function home(t) {
     </div>${triangle(t,true)}
   </section>
   <section id="course"><div class="section-head"><h2>${t('课程目录','Course chapters')}</h2><span>${t('预备课 + 6 章 · Python 练习','Primer + 6 chapters · Python exercises')}</span></div>
-  <a class="primer" href="prelude.html"><span class="tag">${t('预备课','Primer')}</span><b>${t('把公式读成循环','Read formulas as loops')}</b><span>${t('下标、点积、矩阵与两点间的距离','Indices, dot products, matrices and distance')}</span>${icon('arrow')}</a>
+  <a class="primer" href="prelude.html"><span class="tag">${t('预备课','Primer')}</span><b>${t('把公式读成循环','Read formulas as loops')}</b><span>${t('两台摄像头，怎样只读出第二个数？','Two cameras. How do we read just the second number?')}</span>${icon('arrow')}</a>
   <div class="chapters">${contents.map(([cn,en,brief,desc],i)=>`<a class="card" href="chapter-${num(i)}.html">
     <div class="card-top"><span class="tag">${t(`第 ${num(i)} 章`,`Chapter ${num(i)}`)}</span>${illustration(i)}</div>
     <h3>${t(cn,en)} ${icon('arrow')}</h3><p>${t(brief,desc)}</p></a>`).join('')}</div></section>

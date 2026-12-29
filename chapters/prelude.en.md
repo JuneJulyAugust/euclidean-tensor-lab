@@ -1,27 +1,96 @@
-Two addresses store 3 and 7. In Python, `x[1]` reads the 7. How would you read the same number using only multiplication and addition? Compute $3\times0+7\times1$. Turning that calculation into a loop gives you the first sum in the next chapter.
+In one minute, two traffic cameras count 3 cars and 7 cars. The operator wants the reading from camera 1. You would write `x[1]`. The display has a curious limitation. It can multiply each input by a number and add the results. What two multipliers will make the display read 7?
 
-## 1. A subscript is an address
+## 1. Which number is the address?
 
-A **bit** has two possible values, 0 and 1. That is enough to choose one of two addresses. We count from zero, as Python does. An ordered list of numbers gives us a **vector** $x=(3,7)$. The small number at the lower right is a subscript. Read $x_0$ as `x[0]` and $x_1$ as `x[1]`. The 1 tells you where to look.
+Number the cameras from zero, just as you would in Python. The readings in camera order form a list of numbers called a **vector**. Give this particular record the name $x$ and write $x=(3,7)$.
 
-Take a second vector $w=(0,1)$ to give each position a weight. Multiply numbers in matching positions, then add the products. This operation is the **dot product** of the two vectors.
+| Camera | Python lookup | In math | Cars |
+|---|---|---|---|
+| 0 | `x[0]` | $x_0$ | 3 |
+| 1 | `x[1]` | $x_1$ | 7 |
+
+Put your finger on the 1 at the start of the second row and read across. The small 1 in $x_1$ is a **subscript**. It tells you where to look. The value there is 7. In another minute the same camera might count 9 cars. The value of $x_1$ would change while the address stayed 1.
+
+Let $i$ stand for the address you are visiting. When $i=0$, read $x_i$ as $x_0=3$. When $i=1$, the same expression reads $x_1=7$.
+
+## 2. Select a reading by multiplication
+
+Multiplying by zero discards an input. Multiplying by one keeps it. To discard 3 and keep 7, give input 0 a multiplier of 0 and input 1 a multiplier of 1. These multipliers are **weights**. In camera order they form $w=(0,1)$.
+
+| $i$ | Reading $x_i$ | Weight $w_i$ | Term $x_i w_i$ | Total |
+|---|---|---|---|---|
+| 0 | 3 | 0 | $3\times0=0$ | $0+0=0$ |
+| 1 | 7 | 1 | $7\times1=7$ | $0+7=7$ |
+
+Writing two numbers side by side in algebra means multiplication. So $x_iw_i$ means `x[i] * w[i]`. Multiply matching entries and add the products. This whole operation is the **dot product**, written with a centered dot.
 
 $$
-x\cdot w=\sum_{i=0}^{1}x_iw_i=x_0w_0+x_1w_1=7.
+\begin{aligned}
+x\cdot w &= x_0w_0+x_1w_1 \cr
+&= 3\times0+7\times1 \cr
+&=0+7=7.
+\end{aligned}
 $$
 
-Read the sum symbol $\sum$ from the bottom up. Start with $i=0$ and stop after $i=1$. On each visit, add $x_iw_i$ to the running total. Python's `range(2)` gives exactly 0 and 1. Change $w$ to $(1,0)$ to read address 0.
+Replace 3 and 7 by any two readings. You still get $x_0\times0+x_1\times1=0+x_1=x_1$. These weights will work tomorrow as well.
 
-## 2. Read both addresses in one loop
+## 3. Read a sum as a loop
 
-Place two sets of weights side by side, one per column. A rectangular table of numbers like this is called a **matrix**. In the matrix $D$, the entry $D_{ij}$ is in row $i$, column $j$. In Python we write `D[i][j]`.
+Run the code. Each line prints the current address, the product and the new total. Check columns one, four and five of the table.
+
+```python
+x = [3, 7]
+w = [0, 1]
+total = 0
+for i in range(2):
+    term = x[i] * w[i]
+    total += term
+    print(i, term, total)
+assert total == x[1]
+```
+
+Writing out every multiplication gets tedious with more inputs. A capital Greek sigma, $\sum$, abbreviates the loop.
 
 $$
-D=\begin{pmatrix}1&0\cr0&1\end{pmatrix},\qquad
+\sum_{i=0}^{1}x_iw_i=x_0w_0+x_1w_1.
+$$
+
+1. Set the running total to zero. The sigma asks you to add terms.
+2. Read $i=0$ underneath. Start at position 0.
+3. Read $x_iw_i$ on the right. Multiply and add this term to the total.
+4. Increase $i$ by one. The 1 on top is the last index to include, so do the work for $i=1$ too. Python's `range(2)` stops just before 2.
+
+<details><summary>Predict before editing. What would weights (1, 1) display?</summary>
+
+The terms are $3\times1=3$ and $7\times1=7$. Their sum is $3+7=10$. The screen now adds camera readings. If cars can pass both cameras, ten need not count distinct vehicles. Change the last line to `assert total == 10` before running.
+
+</details>
+
+## 4. Run two displays at once
+
+The operator adds a second screen. Screen 0 needs weights $(1,0)$ to read camera 0. Screen 1 needs $(0,1)$ to read camera 1. Write each pair as a column. The resulting rectangular table of numbers is a **matrix**.
+
+| Input row $i$ | Screen column $j=0$ | Screen column $j=1$ |
+|---|---|---|
+| 0 | 1 | 0 |
+| 1 | 0 | 1 |
+
+Call this table $D$. For $D_{ij}$, find row $i$, then column $j$. This is `D[i][j]`. For example, $D_{01}$ is the zero at the top right. Use $y_j$ for the reading on screen $j$.
+
+Holding the screen number fixed selects a column of weights. Replace the previous $w_i$ by the entry $D_{ij}$ in that column.
+
+$$
 y_j=\sum_{i=0}^{1}x_iD_{ij}.
 $$
 
-Hold $j$ at 1. Reading down that column gives $(0,1)$, the very weights that selected 7. Now let the outer loop visit both columns. Before running the code, predict the order in which the four products will appear.
+$$
+\begin{aligned}
+y_0 &= x_0D_{00}+x_1D_{10} \cr
+&=3\times1+7\times0=3+0=3, \cr
+y_1 &= x_0D_{01}+x_1D_{11} \cr
+&=3\times0+7\times1=0+7=7.
+\end{aligned}
+$$
 
 ```python
 x = [3, 7]
@@ -31,60 +100,39 @@ y = []
 for j in range(2):
     total = 0
     for i in range(2):
-        term = x[i] * D[i][j]
-        print(f"j={j}, i={i}, term={term}")
-        total += term
+        total += x[i] * D[i][j]
     y.append(total)
 print(y)
 ```
 
-At $j=0$ the loop adds 3 and 0. At $j=1$ it starts again from zero and adds 0 and 7. The output `[3, 7]` reproduces the input. The sum over $i$ leaves $j$ to name an output position. In the next chapter, summing over one of three indices will leave two. Expect a table as the result.
+The outer loop picks a screen. The inner loop visits both cameras. Reset the total for each screen or the second will inherit 3 from the first. Once the inner loop finishes, $i$ has done its job. You still need $j$ to say where the result goes. The final list is `[3, 7]`.
 
-## Exercise · Catch a swapped index
+## 5. Catch a swapped index
 
-Replace `D` with `[[1, 2], [0, 1]]` and calculate the result by hand. Now change `D[i][j]` to `D[j][i]` inside the loop. Why would the original example fail to catch that change?
+Both screens look right. Would you notice if a programmer reversed the indices in `D[i][j]`? Replace the table with `[[1, 2], [0, 1]]`. Compute the columns by hand, then swap the indices in the code.
 
-<details><summary>Check the terms</summary>
+<details><summary>Check all four outputs</summary>
 
-Reading by column gives weights $(2,1)$ for the second output, so $3\times2+7\times1=13$. The result is `[3, 13]`. After the swap, the first row supplies weights $(1,2)$ and the result becomes `[17, 7]`. The original table is symmetric across its main diagonal, so $D_{ij}=D_{ji}$ for every pair. Use an asymmetric table to test the order of the indices.
+Reading columns gives $(1,0)$, then $(2,1)$.
+
+$$
+\begin{aligned}
+y_0&=3\times1+7\times0=3, \cr
+y_1&=3\times2+7\times1=6+7=13.
+\end{aligned}
+$$
+
+Swapping the indices fixes a row each time. Row 0 is $(1,2)$ and row 1 is $(0,1)$.
+
+$$
+\begin{aligned}
+y_0&=3\times1+7\times2=3+14=17, \cr
+y_1&=3\times0+7\times1=0+7=7.
+\end{aligned}
+$$
+
+The original table is symmetric about its diagonal from top left to bottom right. Swapping rows and columns leaves every entry unchanged, hiding the bug.
 
 </details>
 
-## 3. Count the bits in an address
-
-One bit selects between two addresses. Two independent bits can represent $00,01,10,11$. Each extra independent bit doubles the number of choices. Three bits can address eight positions.
-
-The expression $\log_2 q$ asks the reverse question. What power of 2 gives $q$? Since $2^3=8$, we have $\log_2 8=3$. For six positions, $\log_2 6\approx2.585$. If every address must use a binary string of the same length, round up to 3 bits. The geometry formulas ahead keep the exact value of $\log_2 q$.
-
-## 4. Place the addresses in a plane
-
-Give two sites coordinates $A=(1,1)$ and $B=(4,5)$. They differ by 3 horizontally and 4 vertically. The Pythagorean theorem gives the straight-line distance.
-
-$$
-d(A,B)=\sqrt{(4-1)^2+(5-1)^2}=5.
-$$
-
-In the geometric model in Chapter 2, the cost of sharing one label with $q$ possible values between two sites is $d(A,B)\log_2 q$. Sharing the same eight-way address costs $5\times3=15$. We choose the coordinates for the analysis. The distance 5 carries no units of meters or milliseconds.
-
-```python
-from math import ceil, dist, log2
-
-a, b = (1, 1), (4, 5)
-for q in (2, 6, 8):
-    bits = log2(q)
-    print(q, ceil(bits), round(dist(a, b) * bits, 3))
-```
-
-The columns give the number of choices, the minimum number of bits in a fixed-length code and the geometric cost. Six and eight addresses both need 3 bits, yet their costs are about 12.925 and 15.
-
-Why keep the fraction? Pick one of three rows and one of five columns independently. Rounding up separately gives $2+3=5$ bits, yet four bits can select any of the 15 cells. The geometric price should agree either way. Multiplying powers of 2 adds their exponents, so $\log_2 3+\log_2 5=\log_2 15$ before rounding.
-
-## Exercise · Predict two changes
-
-Start with $q=8$. If you change only $q$ to 16, does the cost double? Restore $q=8$ and move $B$ to $(7,9)$. What happens now?
-
-<details><summary>Check the predictions</summary>
-
-Since $\log_2 16=4$, the first change gives $5\times4=20$. The second change makes the horizontal and vertical differences 6 and 8. The distance becomes 10, giving $10\times3=30$. Each extra independent bit adds one copy of the distance, here 5. Doubling the distance doubles the whole cost.
-
-</details>
+You can now explain why the display reads 7. The next shift needs to display and archive a reading together. How could a program reject a pair if the screen and the archive chose different cameras? Take that question into Chapter 1.

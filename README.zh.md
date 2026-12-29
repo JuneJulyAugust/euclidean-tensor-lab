@@ -2,7 +2,7 @@
 
 [English](README.md) · [打开中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [英文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [八组交互实验](https://junejulyaugust.github.io/euclidean-tensor-lab/experiments.html)
 
-如果允许一张表同时读取查询的两个字段和候选键的一个字段，会有多大帮助？[第六章](chapters/06.zh.md)先证明原模型有四道题无法同时答对。[实验 07](experiments/joint.zh.md)把其中一张表换成三维表。训练覆盖全部查询时，新模型在 10,240 次普通测试中全部答对。另用 48 种组合训练时，在其余组合的 10,240 次普通测试中只答对了 423 次。你可以查看[每个查询的八个得分](https://junejulyaugust.github.io/euclidean-tensor-lab/joint.html)。
+两台摄像头数到 3 辆车和 7 辆车。屏幕显示了 7，为什么存档会记到另一台名下？先[切换摄像头](https://junejulyaugust.github.io/euclidean-tensor-lab/chapter-01.html#step-2)，再[逐格排查错存的读数](https://junejulyaugust.github.io/euclidean-tensor-lab/chapter-01.html#step-4)。同一组数据会出现在后面的矩阵乘法、检索和加权平均里。每章最后换一组数字自测，选完就能看到解释。
 
 ## 从高中数学开始
 
@@ -20,6 +20,8 @@
 在实验 07 和 08 中调整控件后，复制地址就能分享当前设置。试着打开[留出的查询 (5, 5)](https://junejulyaugust.github.io/euclidean-tensor-lab/joint.html#model=joint&regime=split&seed=0&i=5&j=5)，切换语言后仍能看到同一次实验。链接只保存实验设置。编辑过的 Python 代码仅留在当前页面。
 
 ## 复现实验
+
+如果允许一张表同时读取查询的两个字段和候选键的一个字段，会有多大帮助？[第六章](chapters/06.zh.md)先证明原模型有四道题无法同时答对。[实验 07](experiments/joint.zh.md)把其中一张表换成三维表。训练覆盖全部查询时，新模型在 10,240 次普通测试中全部答对。另用 48 种组合训练时，在其余组合的 10,240 次普通测试中只答对了 423 次。你可以查看[每个查询的八个得分](https://junejulyaugust.github.io/euclidean-tensor-lab/joint.html)。
 
 每组实验都使用五个随机种子。手写数字实验采用 [UCI 的真实手写数据](data/optdigits/README.md)，训练集和测试集来自不同的书写者。其余七组实验用程序生成样本。各组的任务、输入特征、参数量和指标有所不同，适合在同一组内比较模型。
 

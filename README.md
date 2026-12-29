@@ -2,7 +2,7 @@
 
 [中文说明](README.zh.md) · [Start the English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [Eight interactive experiments](https://junejulyaugust.github.io/euclidean-tensor-lab/en/experiments.html)
 
-What changes if one table can read both fields of a query at once? [Chapter 6](chapters/06.en.md) proves that the original model cannot solve four cases together. [Experiment 07](experiments/joint.md) replaces one table with a three-index table. When all query pairs appeared in training, the new model answered all 10,240 ordinary tests correctly. After training on just 48 pairs it got only 423 of 10,240 ordinary tests on the remaining pairs right. [Inspect the eight scores for any query](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html).
+Two traffic cameras count 3 and 7 cars. Why would a screen show 7 and an archive file it under the wrong camera? [Choose a camera](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-01.html#step-2), then [trace the filing error](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-01.html#step-4). The same readings return in a matrix product, a search problem and an attention calculation. Each chapter ends with a new case and feedback for each answer.
 
 ## Learn by running the examples
 
@@ -20,6 +20,8 @@ This independent study project separates exact tensor restrictions, approximate 
 In studies 07 and 08, copy the address after changing a control. [Open the withheld query (5, 5)](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html#model=joint&regime=split&seed=0&i=5&j=5) and switch languages. Both pages show the same trial. Only experiment settings travel with the link. Edits to Python cells stay in the current page.
 
 ## Reproduce the experiments
+
+What changes if one table can read both fields of a query at once? [Chapter 6](chapters/06.en.md) proves that the original model cannot solve four cases together. [Experiment 07](experiments/joint.md) replaces one table with a three-index table. When all query pairs appeared in training, the new model answered all 10,240 ordinary tests correctly. After training on just 48 pairs it got only 423 of 10,240 ordinary tests on the remaining pairs right. [Inspect the eight scores for any query](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html).
 
 Each study uses five seeds. The digit study uses [UCI handwriting data](data/optdigits/README.md) from different writers in training and testing. The other seven studies generate their own examples. Compare models within a study. Tasks, features, parameter counts and metrics differ.
 
