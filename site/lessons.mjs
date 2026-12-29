@@ -15,7 +15,7 @@ export function render(t,path) {
       <div class="toolbar"><span>Python 3</span><button data-reset>${icon('reset')} ${t('恢复','Reset')}</button><button data-run>${icon('play')}<span>${t('运行','Run')}</span></button></div>
       <textarea aria-label="${t('可编辑的 Python 代码','Editable Python code')}" spellcheck="false" rows="${code.split('\n').length}" wrap="off">${md.utils.escapeHtml(code)}</textarea>
       <pre class="output" hidden aria-live="polite"></pre>
-      <small>${t('可以直接改写代码。首次运行按需加载约 12 MB，快捷键 Ctrl / ⌘ + Enter。','Edit the code here. First run loads about 12 MB. Use Ctrl / ⌘ + Enter.')}</small>
+      <small>${t('Ctrl / ⌘ + Enter 运行。编辑会停止当前运行并清除输出。首次加载约 12 MB。','Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.')}</small>
     </section>`
   }
   const source = readFileSync(`chapters/${path}.${t('zh','en')}.md`, 'utf8')

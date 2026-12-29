@@ -408,3 +408,14 @@ nav a span+span{display:none}
 .indexed .active{color:var(--blue);font-weight:bold}
 .trace{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;font-size:15px;margin-top:12px}
 .trace output{font:18px var(--mono);color:#a63b09}
+
+.matrix button:focus-visible{z-index:1;outline:2px solid var(--ink);outline-offset:1px}
+.toolbar button{white-space:nowrap}
+@media(max-width:590px){
+  .cell textarea{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+  .toolbar{gap:5px;padding-inline:8px}
+  .toolbar button{padding-inline:5px}
+  .toolbar>span{font-size:12px}
+}

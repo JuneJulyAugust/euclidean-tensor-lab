@@ -1,9 +1,12 @@
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
+import {checkMatrixFocus} from './matrix-focus.mjs'
+import {checkPythonCells} from './python-cells.mjs'
 import {readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const url = process.argv[2] ?? 'http://127.0.0.1:8000/'
-const browser = await chromium.launch()
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
+const browser = await engine.launch()
 const failed = []
 let snippets = 0
 let formulas = 0
@@ -42,12 +45,13 @@ try {
       await checkWidth(path)
       for (const cell of await page.locator('.cell').all()) {
         await cell.locator('[data-run]').click()
-        await cell.locator('.output').filter({hasNotText:/Starting Python|正在启动/}).waitFor({state:'visible'})
+        await cell.locator('.output[data-finished]').waitFor()
         const output = await cell.locator('.output').textContent()
         assert.ok(!await cell.locator('.output.error').count(),path+': '+output)
         snippets++
       }
     }
+    await checkMatrixFocus(page,new URL(prefix,base))
     await visit(prefix+'index.html')
     const cost = await page.locator('[data-price=shared]').textContent()
     await page.locator('.handle').first().press('ArrowRight')
@@ -131,6 +135,12 @@ try {
     await page.selectOption('#joint-seed','1')
     await page.locator('#contest button').last().click()
     assert.equal(await page.textContent('#joint-query'),'(7, 7) → (6, 7)')
+    await page.click('#language')
+    await page.locator('#joint-query:not(:empty)').waitFor()
+    assert.equal(await page.textContent('#joint-query'),'(7, 7) → (6, 7)')
+    assert.equal(await page.inputValue('#regime'),'split')
+    assert.equal(await page.inputValue('#joint-model'),'transformer')
+    assert.equal(await page.inputValue('#joint-seed'),'1')
     await visit(prefix+'renaming.html')
     assert.equal(await page.textContent('#hardCount'),'46/80')
     await page.selectOption('#codebook','2029')
@@ -147,6 +157,12 @@ try {
     assert.equal(await page.textContent('#renamed'),'0')
     assert.equal(await page.textContent('#hardCount'),'6/16')
     assert.equal(await page.textContent('#rate-accuracy'),'90.33%')
+    await page.reload()
+    assert.equal(await page.textContent('#renamed'),'0')
+    assert.equal(await page.textContent('#hardCount'),'6/16')
+    await visit(prefix+'joint.html#i=8&j=0&model=bogus')
+    assert.equal(await page.textContent('#wins'),'64/64')
+    assert.equal(await page.textContent('#joint-query'),'(5, 5) → (2, 5)')
     await visit(prefix+'compare.html')
     for(const task of ['crossed','aligned','mixed']){
       await page.click(`a[href="#${task}"]`)
@@ -162,13 +178,14 @@ try {
       assert.equal(await page.locator('#stat0').textContent(),count)
     }
   }
+  await checkPythonCells(page, base)
   for (const link of links) {
     if(!link.startsWith(base.pathname))failed.push('Outside project '+link)
     if(!link.endsWith('.html') && !(await page.request.get(new URL(link,base).href)).ok()) failed.push('Broken '+link)
     if(link.endsWith('.html') && !pages.includes(link.split('/').at(-1)))failed.push('Unknown '+link)
   }
   assert.deepEqual(failed,[])
-  console.log(`${pages.length*2} pages, ${links.size} internal targets, ${formulas} formulas, ${snippets} Python cells. Passed in Chromium on desktop and mobile layouts.`)
+  console.log(`${pages.length*2} pages, ${links.size} internal targets, ${formulas} formulas, ${snippets} Python cells. Passed in ${engine.name()} on desktop and mobile layouts.`)
 } finally {
   await browser.close()
 }

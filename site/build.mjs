@@ -39,16 +39,19 @@ for (const lang of ['zh','en']) {
     writeFileSync(`dist/${t('','en/')}${page}.html`,localized.replace(/[ \t]+$/gm,'')+'\n')
   }
   write('index',t('张量的欧氏几何','Euclidean Geometry of Tensors'),home(t),['triangle'])
-  write('lab',t('交互实验','Playground'),labs(t),['triangle','lab'])
+  write('lab',t('交互实验','Playground'),labs(t),['triangle','lab','matrix-focus'])
   write('sources',t('参考文献','Reading'),sources(t))
   write('experiments',t('机器学习实验','Machine learning experiments'),gallery(t))
   studies(t).forEach((study,i)=>{
-    if(study.page) write(study.id,study.title,experiment(t,study,i),['study','python'])
+    if(!study.page) return
+    const scripts=['study','python']
+    if(['digits','completion','joint'].includes(study.id)) scripts.push('matrix-focus')
+    write(study.id,study.title,experiment(t,study,i),scripts)
   })
   write('compare',t('模型对比','Benchmarks'),benchmark(t),['benchmark'])
   write('prelude',t('把公式读成循环','Read formulas as loops'),chapter(t,-1),['python'])
   contents.forEach(([cn,en],i) => write('chapter-'+num(i),t(cn,en),chapter(t,i),['python']))
-  write('research',t('组合泛化','Compositional generalization'),research(t),['research'])
+  write('research',t('组合泛化','Compositional generalization'),research(t),['research','matrix-focus'])
   write('frontier',t('数学前沿','Frontier'),topicIndex(t))
   topics.forEach(([slug,cn,en],i)=>write(slug,t(cn,en),topic(t,i),['python']))
 }

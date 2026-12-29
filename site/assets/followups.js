@@ -1,6 +1,32 @@
 import {rankKeys} from './study-math.js'
 import {t, byId, show, point, percent, grid} from './study-ui.js'
 
+// The two follow-ups keep only the selected public trial in the URL fragment.
+function trialLink(controls, render, readCell, writeCell) {
+  const fields=Object.entries(controls)
+  function restore(){
+    const params=new URLSearchParams(location.hash.slice(1))
+    for(const [name,select] of fields){
+      const value=params.get(name)
+      const options=[...select.options]
+      const choice=options.find(o=>o.value===value) ?? options.find(o=>o.defaultSelected) ?? options[0]
+      select.value=choice.value
+    }
+    if(readCell) readCell(params)
+    render()
+  }
+  function change(){
+    const params=new URLSearchParams(fields.map(([name,select])=>[name,select.value]))
+    if(writeCell) writeCell(params)
+    history.replaceState(null,'','#'+params)
+    render()
+  }
+  for(const [,select] of fields) select.onchange=change
+  window.addEventListener('hashchange',restore)
+  restore()
+  return change
+}
+
 export function joint({fits,coverage}){
   const model=byId('joint-model'), regime=byId('regime'), seed=byId('joint-seed')
   let selected=45
@@ -8,7 +34,7 @@ export function joint({fits,coverage}){
   const cases=[...document.querySelectorAll('[data-query]')]
   function choose(index){
     selected=index
-    update()
+    change()
   }
   function update(){
     const matches=row=>row.seed===Number(seed.value) && row.regime===regime.value
@@ -52,9 +78,14 @@ export function joint({fits,coverage}){
     }
     show('signs',passed+'/4')
   }
-  for(const button of cases) button.onclick=()=>choose(Number(button.dataset.query))
-  for(const control of [model,regime,seed]) control.onchange=update
-  update()
+  for(const button of cases) button.onclick=()=>cells[Number(button.dataset.query)].click()
+  const change=trialLink({model,regime,seed},update,params=>{
+    const i=params.get('i'), j=params.get('j')
+    selected=/^[0-7]$/.test(i) && /^[0-7]$/.test(j)?8*Number(i)+Number(j):45
+  },params=>{
+    params.set('i',Math.floor(selected/8))
+    params.set('j',selected%8)
+  })
 }
 
 function signed(n) {
@@ -88,6 +119,5 @@ export function renaming({books,runs,results}){
       label.parentElement.nextElementSibling.firstElementChild.style.width=label.textContent
     }
   }
-  for(const control of [book,policy,trial,trace]) control.onchange=update
-  update()
+  trialLink({book,policy,seed:trial,trace},update)
 }

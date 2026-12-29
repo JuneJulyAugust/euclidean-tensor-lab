@@ -1,5 +1,6 @@
 import {select, stats, table, count, percent} from './study-controls.mjs'
 
+const share=t=>`<p class="note saved-trial">${t('复制浏览器网址或切换语言，可以保留当前实验设置。','Copy the page address or switch languages to keep these settings.')}</p>`
 const total = (rows,key)=>rows.reduce((sum,row)=>sum+row[key],0)
 
 export function joint(t,{config,records,fits,coverage}) {
@@ -36,7 +37,7 @@ export function joint(t,{config,records,fits,coverage}) {
     <div class="gap-check"><div class="score-heading"><strong>${t('第六章的四道题','The four checks from Chapter 6')}</strong><output id="signs"></output></div>
       <p class="note">${t('选一题看上图。下方是键 0 的分数减键 4 的分数，✓ 表示正负号符合要求。','Select a query to inspect it above. Each number is the score for 0 minus the score for 4. A tick means the sign is correct.')}</p>
       <div id="cases">${[0,4,32,36].map(n=>`<button data-query="${n}"><span>(${Math.floor(n/8)}, ${n%8})</span><strong></strong></button>`).join('')}</div>
-    </div>`,
+    </div>${share(t)}`,
     body:`<p>${t('把两个数相加，除以 8 取余数，填在键的第一格。第二格照抄。比如 5 + 5 = 10，目标是 (2,5)。图中八个候选的第二格一样，正确答案要独占第一。条形从零出发，向左为负，向右为正。蓝色标出目标。领先分数等于目标分数减去最强对手的分数，换查询时坐标比例会变化。','Add the two digits and take the remainder after division by 8. Copy the second digit. For 5 + 5 = 10 the target is (2,5). All eight keys match the second digit. The target in blue must win outright. Bars extend left or right from zero. Margin is the target score minus the strongest rival. The scale adapts to each set of eight scores.')}</p>
     <p>${t('种子 0 的联合表在第一种训练中给 (2,5) 打出 2.158 分。第二种训练从头开始，(2,5) 只得 −0.658 分，赢家变成了 (7,5)。注意力模型的分数还取决于有哪些键同时出现。图中的八个候选键的位置始终固定，无法用这组分数预测另一组键的排名。','With seed 0, the joint table scores (2,5) at 2.158 after full coverage. A fresh fit withholding this query gives −0.658 and picks (7,5). The Transformer also uses the other keys as context. These eight scores apply to this candidate set alone.')}</p>
     <h2>${t('为什么多一个下标能解开四道题？','Why does one more index solve four cases?')}</h2>
@@ -70,7 +71,7 @@ export function renaming(t,{config,runs,results,example}) {
       <div class="trace">${select('trace',t('原编号','Original'),config.codebooks[0].permutation,3)}
         <span>→</span><span>${t('模型读到','Model reads')} <output id="renamed"></output></span></div>
       ${stats({hardCount:t('第二格匹配时独赢','Outright vs matching'),sampleCount:t('抽测答对','Sampled correct')})}
-    </div><div class="metric-bars">${Object.entries(metrics).map(([id,label])=>`<div><div class="score-heading">${label}<output id="rate-${id}"></output></div><div class="track"><i></i></div></div>`).join('')}</div></div>`,
+    </div><div class="metric-bars">${Object.entries(metrics).map(([id,label])=>`<div><div class="score-heading">${label}<output id="rate-${id}"></output></div><div class="track"><i></i></div></div>`).join('')}</div></div>${share(t)}`,
     body:`<p>${t('沿用','Use the ')}<a href="discovery.html">${t('实验 06','hidden circle')}</a>${t(`的八格钟。查询 (1,2) 的目标键是 (3,2)。编号方案 2026、种子 1 的角度模型给它打了 ${example.score.toFixed(5)} 分，只有 (7,2) 更高，得 ${example.best_other.toFixed(5)} 分。随机从 63 个对手中选 7 个，这个对手只有 1/9 的机会出现。要求所有对手的第二格都是 2，它就一定出现。`,` from experiment 06. Query (1,2) asks for (3,2). With labeling 2026 and seed 1 the learned-angle model scored it ${example.score.toFixed(5)}. Only (7,2) did better, at ${example.best_other.toFixed(5)}. When we draw seven out of 63 rivals, that key appears just one time in nine. If every rival must end in 2, it always appears.`)}</p>
     <h2>${t('四条横线各算了什么？','What do the four bars measure?')}</h2>
     <p>${t('每条横线从 0 到 100%。第一条是实际抽测。后三条都让 16 种预留查询各占 1/16。第二条把所有随机抽法都算进去，并列时按随机分配的数值选最小者。第三条只改变一件事，并列就算输。第四条再把七个对手全部换成第二格也正确的键。','Each bar spans 0 to 100%. The first measures sampled accuracy. The other three give each withheld query equal weight. The second averages over all possible random selections, breaking ties by smallest randomly assigned value. The third scores ties as losses. The fourth also makes all seven rivals match the second field.')}</p>
