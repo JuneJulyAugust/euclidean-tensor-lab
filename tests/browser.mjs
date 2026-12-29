@@ -1,5 +1,5 @@
 import { chromium, webkit } from 'playwright'
-import {checkCourseTrial, checkLesson} from './course.mjs'
+import {checkCourseTrial, checkGuide, checkLesson} from './course.mjs'
 import {checkMatrixFocus} from './matrix-focus.mjs'
 import {checkPythonCells} from './python-cells.mjs'
 import {readFileSync, readdirSync} from 'node:fs'
@@ -58,6 +58,14 @@ try {
         links.add(u.pathname)
         if (u.hash) fragments.add(u.href)
       }
+      const release = page.locator('.reference-bar a')
+      const version = await release.locator('b').textContent()
+      assert.match(version,/^v\d+\.\d+\.\d+$/)
+      assert.ok((await release.getAttribute('href')).endsWith('/releases/tag/'+version))
+      const date = release.locator('time')
+      assert.match(await date.textContent(),/^\d{4}-\d{2}-\d{2}$/)
+      assert.equal(await date.getAttribute('datetime'),await date.textContent())
+      assert.equal(await page.locator('#open-guide').count(),1,path)
       assert.equal(await page.locator('html').getAttribute('lang'),prefix?'en':'zh-CN')
       for (const width of [375, 320]) {
         await page.setViewportSize({width,height:812})
@@ -77,6 +85,7 @@ try {
     }
     await checkMatrixFocus(page,new URL(prefix,base))
     await visit(prefix+'index.html')
+    await checkGuide(page)
     const cost = await page.locator('[data-price=shared]').textContent()
     await page.locator('.handle').first().press('ArrowRight')
     assert.notEqual(await page.locator('[data-price=shared]').textContent(),cost)

@@ -1,6 +1,6 @@
 import {cpSync, mkdirSync, writeFileSync, readFileSync, readdirSync, copyFileSync} from 'node:fs'
 import {contents, num, layout, home} from './layout.mjs'
-import {chapter, topic, labs, sources} from './lessons.mjs'
+import {chapter, topic, labs, sources, guide} from './lessons.mjs'
 import {topics, topicIndex} from './topics.mjs'
 import {benchmark} from './benchmark.mjs'
 import {gallery, studies, experiment} from './studies.mjs'
@@ -33,6 +33,8 @@ for (const f of ['pyodide.js','pyodide.asm.js','pyodide.asm.wasm','pyodide-lock.
 
 for (const lang of ['zh','en']) {
   const t = (cn,en) => lang==='zh'?cn:en
+  const reference = `import {setupGuide} from './guide.js'\nsetupGuide(${JSON.stringify(guide(lang))})\n`
+  writeFileSync(`dist/assets/guide-${lang}.js`,reference)
   function write(page, title, main, scripts) {
     const html = layout(t,page,title,main,scripts)
     const localized = lang==='zh' ? html : html.replaceAll('="assets/','="../assets/').replaceAll('="data/','="../data/')

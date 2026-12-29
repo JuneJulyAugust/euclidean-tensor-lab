@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readdirSync} from 'node:fs'
 import {contents, num} from '../site/layout.mjs'
-import {render} from '../site/lessons.mjs'
+import {guide, render} from '../site/lessons.mjs'
 
 test('English and Chinese lessons render the same executable examples and working math',()=>{
   const files=readdirSync('chapters').filter(name=>name.endsWith('.md'))
@@ -38,4 +38,15 @@ test('paired chapters have the same steps, displayed derivations and interactive
     })
     assert.deepEqual(versions[0], versions[1],path)
   }
+})
+
+test('both math guides render the same worked calculations in order', () => {
+  const versions = ['zh','en'].map(lang => {
+    const html = guide(lang)
+    assert.doesNotMatch(html, /katex-error|\$/)
+    return html.split('<details>').slice(1).map(entry =>
+      [...entry.matchAll(/<annotation encoding="application\/x-tex">(.+?)<\/annotation>/gs)].map(match => match[1]))
+  })
+  assert.ok(versions[0].length && versions[0].every(formulas=>formulas.length))
+  assert.deepEqual(versions[0],versions[1])
 })

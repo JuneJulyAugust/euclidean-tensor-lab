@@ -77,6 +77,8 @@ npm run preview
 - 在 [math.js](site/assets/math.js) 和 [cyclic.js](site/assets/cyclic.js) 中维护交互数学计算。先检验公式，再接入控件。
 - 比较新模型时保持样本和读出方式不变。事先写下预测和能推翻预测的对照，保留原始记录。更新数据后重新核对报告中的数字和结论。
 
+每页的“最新发布”链接指向最近一次正式发布的 GitHub 版本。在线课程可能包含 `main` 的后续更新。发布新版本后，用 `gh release view --json tagName,publishedAt` 核对标签和发布日期，更新 `site/layout.mjs` 中的 `release`。中英文数学速查的算例分别保存在 `site/guide.zh.md` 和 `site/guide.en.md`。
+
 网站由 `gh-pages` 分支的根目录发布，源码保存在 `main`。更新时先获取远端分支。如果还没有发布工作树，运行 `git worktree add test-results/pages gh-pages`。用 `cp -R dist/. test-results/pages/` 复制验证后的构建结果，检查差异和过期文件。需要发布时只在该分支提交并推送网页产物。
 
 [第三方组件说明](THIRD_PARTY.md)

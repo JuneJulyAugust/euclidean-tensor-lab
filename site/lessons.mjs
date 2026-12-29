@@ -6,8 +6,21 @@ import { readFileSync } from 'node:fs'
 import { icon, contents, num, triangle } from './layout.mjs'
 import { exponent } from './assets/math.js'
 
+function mathMarkdown() {
+  return new MarkdownIt({html:true}).use(katex, {throwOnError:true,logger:()=> 'error'})
+}
+
+export function guide(lang) {
+  const md = mathMarkdown()
+  const source = readFileSync(`site/guide.${lang}.md`, 'utf8')
+  return source.trim().split(/^## /m).filter(Boolean).map(section => {
+    const [title, ...text] = section.trim().split('\n')
+    return `<details><summary>${md.utils.escapeHtml(title)}</summary>${md.render(text.join('\n'))}</details>`
+  }).join('')
+}
+
 export function render(t,path) {
-  const md = new MarkdownIt({html:true}).use(katex, {throwOnError:true,logger:()=> 'error'})
+  const md = mathMarkdown()
   const standardFence = md.renderer.rules.fence
   md.renderer.rules.fence = (tokens, idx, ...args) => {
     if(tokens[idx].info.trim() !== 'python') return standardFence(tokens,idx,...args)

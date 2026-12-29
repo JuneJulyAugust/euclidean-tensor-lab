@@ -1,8 +1,15 @@
 import {shadow} from './assets/math.js'
 
-// Each example gives the two contributions to one output cell.
+// Keep the row and column visible while evaluating each contribution.
 function calculation(t, name, row, column) {
   switch (name) {
+    case 'outer':
+      return {
+        terms: [[[2, 3][row], [5, 7][column]]],
+        label: t('外积表','Outer product'),
+        axes: ['i', 'j'], symbol: 'P', start: 1,
+        notes: [t('相乘','Product')]
+      }
     case 'wire':
       return {
         terms: [[3, Number(row === 0 && column === 0)], [7, Number(row === 1 && column === 1)]],
@@ -34,14 +41,19 @@ function cellWalk(t, md, name) {
     const row = Math.floor(n / 2), column = n % 2
     const example = calculation(t, name, row, column)
     const products = example.terms.map(([a,b]) => a * b)
-    const value = products[0] + products[1]
+    const value = products.reduce((sum, n) => sum+n, 0)
     const coord = '' + row + column
     const [r,c] = example.axes
     const target = name === 'repair' ? '01' + coord : coord
     const factor = x => x < 0 ? '(' + x + ')' : String(x)
     const lines = example.terms.map(([a,b],k) =>
       `<div><span>${example.notes[k]}</span>${md.renderInline(`$${factor(a)}\\times ${factor(b)}=${products[k]}$`)}</div>`)
-    const total = md.renderInline(`$${example.symbol}_{${target}}=${products[0]}+${factor(products[1])}=${value}$`)
+    if (name === 'outer') {
+      const [u,v] = example.terms[0]
+      lines.unshift(`<div>${md.renderInline(`$u_${row}=${u}$`)}${md.renderInline(`$v_${column}=${v}$`)}</div>`)
+    }
+    const expression = name === 'outer' ? `u_${row}v_${column}` : products.map(factor).join('+')
+    const total = md.renderInline(`$${example.symbol}_{${target}}=${expression}=${value}$`)
     const active = n === example.start
     return {
       button: `<button aria-pressed="${active}" aria-label="${r}=${row}, ${c}=${column}, ${t('结果','result')} ${value}">${value}</button>`,

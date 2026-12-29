@@ -52,3 +52,30 @@ export async function checkCourseTrial(page, href) {
     assert.equal(await page.textContent('#rate-hard'), '41.25%')
   }
 }
+
+export async function checkGuide(page) {
+  const dialog = page.locator('#math-guide')
+  await page.setViewportSize({width:320,height:812})
+  await page.locator('#course').evaluate(section => section.scrollIntoView())
+  const before = await page.evaluate(() => scrollY)
+  assert.ok(before > 0)
+  await page.locator('#open-guide').click()
+  const search = dialog.getByRole('searchbox')
+  const opened = dialog.locator('details[open]:visible')
+  assert.equal(await dialog.locator('.katex-error').count(),0)
+  for (const [name, fragment] of [['outer product','14'],['外积','21'],['∑','12'],['gradient','1.6'],['Softmax','0.731']]) {
+    await search.fill(name)
+    assert.equal(await opened.count(),1,name)
+    assert.ok((await opened.textContent()).includes(fragment),name)
+  }
+  await search.fill('zzzz')
+  assert.equal(await dialog.locator('details:visible').count(),0)
+  assert.match(await dialog.getByRole('status').textContent(),/没有匹配项|No results/)
+  await search.fill('')
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({state:'hidden'})
+  await page.locator('#open-guide').click()
+  await dialog.locator('button').click()
+  await dialog.waitFor({state:'hidden'})
+  assert.equal(await page.evaluate(() => scrollY),before,'Math help moved the reading position')
+}

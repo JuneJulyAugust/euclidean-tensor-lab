@@ -77,6 +77,8 @@ Open [the local course](http://127.0.0.1:8000/en/). In another terminal run `npx
 - Keep interactive math in [site/assets/math.js](site/assets/math.js) or [site/assets/cyclic.js](site/assets/cyclic.js). Test the mathematical rule before connecting controls.
 - For a new model, keep the same draws and readout. Record the prediction and a control that could disprove it. Preserve the old raw files when comparing experiments. Recheck narrative values and tables after changing the data.
 
+The bar on every page links to the latest published GitHub release. Pages can include newer changes from `main`. When publishing a release, check its tag and publication date with `gh release view --json tagName,publishedAt` and update `release` in `site/layout.mjs`. Edit the paired worked examples for Math help in `site/guide.zh.md` and `site/guide.en.md`.
+
 GitHub Pages serves the root of `gh-pages`. The source lives on `main`. To update a checkout with no existing Pages worktree, run `git worktree add test-results/pages gh-pages` after fetching the branch. Copy the contents of the verified build with `cp -R dist/. test-results/pages/`. Inspect the diff, check for obsolete files, and commit and push only the generated site on that branch when publishing.
 
 [Third-party notices](THIRD_PARTY.md)

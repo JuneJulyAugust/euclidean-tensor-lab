@@ -3,6 +3,7 @@
 @font-face{font-family:News;src:url(fonts/newsreader-italic.woff2);font-weight:200 800;font-style:italic;font-display:swap}
 @font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-normal.woff2);font-display:swap}
 :root{
+  --bar-height:46px;
   --bg:#fafbfd;--paper:#fff;--ink:#11213d;--muted:#53637b;--line:#dce3ee;
   --blue:#204dde;--pale:#eaf0ff;--mono:Plex,ui-monospace,monospace;
   --serif:News,'Songti SC','STSong','Noto Serif CJK SC',serif;
@@ -28,6 +29,30 @@ main.wrap{min-height:74vh}
 .skip{position:absolute;top:-60px;background:white;color:var(--blue);padding:10px 18px;z-index:4}
 .skip:focus{top:0}
 header{border-bottom:1px solid var(--line);background:#fff}
+main,main :where([id],:focus){scroll-margin-top:var(--bar-height)}
+.reference-bar{position:sticky;top:0;z-index:2;background:#f2f6ff;border-bottom:1px solid var(--line)}
+.reference-bar .wrap,#math-guide form{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.reference-bar .wrap{height:var(--bar-height);font-size:13px;color:var(--muted)}
+.reference-bar button,#math-guide button{font-size:14px;line-height:1.4;color:var(--blue);font-weight:620;border-color:#c6d5f3}
+.reference-bar button:hover,#math-guide button:hover{border-color:currentColor}
+#math-guide{width:min(630px,95vw);height:min(740px,90dvh);border:none;border-radius:16px;padding:clamp(14px,4vw,28px);color:var(--ink)}
+#math-guide[open]{display:flex;flex-direction:column;gap:10px}
+#math-guide::backdrop{background:#10204965}
+#math-guide input{flex:none;width:100%;padding:10px 12px;border:1px solid #afbfdd;border-radius:8px}
+#math-guide label{margin-top:5px}
+#guide-count{color:var(--muted);font-size:14px}
+.guide-results{overflow-y:auto;overscroll-behavior:contain;padding:5px}
+.guide-results details{margin:0 0 10px;padding:12px;overflow-wrap:anywhere;background:var(--paper)}
+.guide-results details[open]{background:#f2f6ff}
+.guide-results p{margin-top:12px;line-height:1.8}
+.guide-results .katex{font-size:1.04em}
+@media(max-width:400px){
+  .reference-bar .wrap{font-size:12px}
+  .reference-bar button{font-size:13px;padding:7px 9px}
+  .guide-results{padding:4px}
+  .guide-results details{padding:10px;font-size:15px}
+  .guide-results .katex-display{font-size:.88em}
+}
 .head,.brand,nav,.actions,.actions a,.buttons,.section-head,.primary,.secondary,footer,.card-top,.fig-label,.fig-label span,.toolbar,.toolbar button,.pager,.tabbar,.downloads,.legend,.step,.tag,.eyebrow{display:flex;align-items:center}
 .head,.section-head,.card-top,.fig-label,footer,.pager{justify-content:space-between}
 .head{height:78px;gap:3vw}
@@ -68,7 +93,7 @@ nav [aria-current=page]::after{content:'';height:2px;background:currentColor;pos
 .fig-label{width:89%;margin-inline:6% 5%;flex-wrap:wrap;gap:4px;color:#52658b;font-size:14px}
 .fig-label span{gap:8px}
 .fig-label strong{font:16px var(--mono);color:var(--blue)}
-#course{border-top:1px solid var(--line);padding-top:37px;scroll-margin-top:12px}
+#course{border-top:1px solid var(--line);padding-top:37px;scroll-margin-top:calc(var(--bar-height) + 12px)}
 .section-head{margin-bottom:23px;align-items:baseline;gap:14px}
 .section-head>span{color:var(--muted);font-size:14px}
 :lang(en) .section-head h2{font-size:37px}
@@ -90,7 +115,7 @@ footer.wrap{margin-top:78px;padding:24px 0 36px;border-top:1px solid var(--line)
 
 /* Reader and editable examples */
 .reader{display:grid;grid-template-columns:250px minmax(0,760px);gap:clamp(40px,7vw,105px);padding:64px 0 0}
-aside{position:sticky;top:35px;align-self:start;display:flex;flex-direction:column;gap:3px}
+aside{position:sticky;top:calc(var(--bar-height) + 24px);align-self:start;display:flex;flex-direction:column;gap:3px}
 aside .tag{padding:0 12px 14px}
 aside .lesson{display:flex;gap:13px;color:var(--muted);padding:12px;border-radius:7px;font-size:15px;line-height:1.5}
 .lesson span{font:14px/1.55 var(--mono)}
@@ -131,7 +156,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:570}
 
 
 /* Course outlines, worked cells and self-checks */
-.reader h2,.outline{scroll-margin-top:24px}
+.reader h2,.outline{scroll-margin-top:calc(var(--bar-height) + 24px)}
 .reader h2:target{color:var(--blue)}
 .outline{border-color:var(--line);background:white}
 .outline>div{display:grid;gap:5px;margin:12px 0 5px}
@@ -155,7 +180,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:570}
 .trace{background:#f4f7ff;border-radius:10px;padding:18px;color:var(--ink)}
 .trace strong,.projection strong{font:500 16px var(--mono);color:var(--blue)}
 .trace [data-answer]>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:5px}
-.trace [data-answer]>div>span:first-child{font-size:14px;color:var(--muted)}
+.trace [data-answer]>div>span:first-child:not(.katex){font-size:14px;color:var(--muted)}
 .trace b{display:block;margin-top:10px;border-top:1px solid #d9e0f4;padding-top:8px}
 .cameras,.answers,.directions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .directions{grid-template-columns:repeat(4,1fr)}

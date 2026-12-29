@@ -1,5 +1,7 @@
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
+const release = {tag:'v0.1.0', date:'2026-12-29'}
+
 export const contents = [
   ['怎样把 7 存对地方','Where should the 7 go?','跟着一次错存的记录，逐格读懂外积和张量收缩。','Trace a filing mistake through outer products and tensor contraction.'],
   ['三处共享一个编号','One label at three sites','画一个 3、4、5 三角形。从投影推导半周长。','Project a 3–4–5 triangle to derive the half-perimeter.'],
@@ -38,7 +40,8 @@ export function layout(t, page, title, main, scripts=[]) {
 <meta name="description" content="${t('在浏览器中学习张量的欧氏几何。运行 Python 练习，探索机器学习与 Transformer 对照实验。','Learn Euclidean tensor geometry with diagrams, runnable Python exercises and controlled Transformer experiments.')}">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="${t('en','zh-CN')}" href="${t('en/','../')}${page}.html">
-${chapter || topic || benchmark || page==='research' ? '<link rel="stylesheet" href="assets/katex.min.css">':''}
+<link rel="stylesheet" href="assets/katex.min.css">
+<script type="module" src="assets/guide-${t('zh','en')}.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\n')}
 </head>
@@ -50,9 +53,22 @@ ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\
 <div class="actions"><a id="language" lang="${zh?'en':'zh'}" href="${t('en/','../')}${page}.html">${icon('globe')} ${t('English','中文')}</a>
 <a class="git" href="${repo}" aria-label="GitHub">${icon('github')}</a></div>
 </div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="${repo}/releases/tag/${release.tag}">${t('最新发布','Latest release')} <b>${release.tag}</b> · <time datetime="${release.date}">${release.date}</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">${t('数学速查','Math help')}</button>
+</div></div>
 <main id="main" class="wrap">${main}</main>
 <footer class="wrap"><span>Tensor Lab <span class="muted">/</span> ${t('开放学习与研究项目','An open study and research project')}</span>
 <a href="${repo}">${t('代码与数据','Code and data')} ${icon('up')}</a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">${t('数学速查','Math help')}</h2>
+    <button>${t('关闭','Close')}</button>
+  </form>
+  <label for="guide-query">${t('按中文、英文或符号查找例子','Find an example by name or symbol')}</label>
+  <input id="guide-query" type="search" autofocus placeholder="${t('外积、梯度、∑','Outer product, gradient, ∑')}">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
 <script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
 </body></html>`
 }
