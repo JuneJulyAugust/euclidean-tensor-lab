@@ -29,6 +29,16 @@ export function topic(t, i) {
   <div class="pager"><a href="frontier.html">← ${t('专题目录','All guides')}</a><a class="primary" href="${next?next[0]:'research'}.html">${next?t('下一篇','Next guide'):t('研究笔记','Research')} ${icon('arrow')}</a></div></article></div>`
 }
 
+// Each lesson ends with a concrete prediction to test on a different input.
+const practice = [
+  ['digits.html', '手写的 0 左移一格，哪些点积会变？', 'Which dot products change when a zero moves left?'],
+  ['turns.html', '旋转三角形，再镜像。边长和转向各有什么变化？', 'Rotate a path, then reflect it. Which operation changes the turn?'],
+  ['completion.html', '只看四分之一的格子，八项乘积一定比三项好吗？', 'With a quarter of the cells visible, do eight terms beat three?'],
+  ['compare.html#crossed', '交换两个字段，哪种配对还可以找到答案？', 'Swap the fields. Which pairings still find the answer?'],
+  ['lab.html#memory', '把查询移到角落，第一名的权重会怎样变？', 'Move a query to the corner. Does the winning weight rise?'],
+  ['research.html', '拿掉加法特征，模型还能推算新的组合吗？', 'Remove the sum feature. Can the model still predict unseen pairs?']
+]
+
 export function chapter(t, i) {
   const prelude = i < 0
   const body = render(t,prelude?'prelude':num(i))
@@ -44,6 +54,8 @@ export function chapter(t, i) {
       <div class="eyebrow">${prelude?t('预备课','Primer'):t('第 '+num(i)+' 章','Chapter '+num(i))+' / 06'}</div>
       <h1>${prelude?t('把公式读成循环','Read formulas as loops'):t(...contents[i])}</h1>
       ${body}
+${prelude?'':`      <div class="practice"><span class="tag">${t('动手验证','Test your prediction')}</span>
+      <a href="${practice[i][0]}">${t(practice[i][1],practice[i][2])} ${icon('arrow')}</a></div>`}
       <div class="pager">
       <a href="${prelude?'index.html#course':i?'chapter-'+num(i-1)+'.html':'prelude.html'}">← ${prelude?t('目录','Course'):t('上一章','Previous')}</a>
       <a class="primary" href="${next?'chapter-'+num(i+1)+'.html':'compare.html'}">${next?t('下一章','Next chapter'):t('模型对比','Compare models')} ${icon('arrow')}</a>

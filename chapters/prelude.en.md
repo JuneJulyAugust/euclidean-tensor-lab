@@ -38,7 +38,7 @@ for j in range(2):
 print(y)
 ```
 
-Column one gives products 3 and 0. Column two gives 0 and 7. The output `[3, 7]` reproduces the input. Of the two subscripts on the right, the sum consumes $i$ while $j$ survives to name an output position. This same reading trick works for a table with three subscripts.
+At $j=0$ the loop adds 3 and 0. At $j=1$ it starts again from zero and adds 0 and 7. The output `[3, 7]` reproduces the input. The sum over $i$ leaves $j$ to name an output position. In the next chapter, summing over one of three indices will leave two. Expect a table as the result.
 
 ## Exercise · Catch a swapped index
 
@@ -75,7 +75,9 @@ for q in (2, 6, 8):
     print(q, ceil(bits), round(dist(a, b) * bits, 3))
 ```
 
-The columns give the number of choices, the number of bits in a fixed-length code and the geometric cost. Six and eight addresses both need 3 bits, yet their costs are about 12.925 and 15.
+The columns give the number of choices, the minimum number of bits in a fixed-length code and the geometric cost. Six and eight addresses both need 3 bits, yet their costs are about 12.925 and 15.
+
+Why keep the fraction? Pick one of three rows and one of five columns independently. Rounding up separately gives $2+3=5$ bits, yet four bits can select any of the 15 cells. The geometric price should agree either way. Multiplying powers of 2 adds their exponents, so $\log_2 3+\log_2 5=\log_2 15$ before rounding.
 
 ## Exercise · Predict two changes
 

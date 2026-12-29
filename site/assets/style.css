@@ -124,6 +124,9 @@ code{background:#eaf0fa;padding:.1em .25em;border-radius:4px;white-space:pre-wra
 .cell small{font-size:13px;display:block;padding:10px 16px;color:#bfcee6;border-top:1px solid #33405c}
 details{border:1px solid #ccd9ef;border-radius:10px;background:#f2f6ff;padding:12px 20px;margin:20px 0}
 summary{cursor:pointer;color:var(--blue);font-weight:570}
+.practice{margin-top:36px;padding:18px 22px;background:var(--pale);border-radius:12px}
+.practice .tag{margin-bottom:6px}
+.practice a{display:flex;align-items:center;justify-content:space-between;gap:15px}
 .pager{margin-top:44px;border-top:1px solid var(--line);padding-top:25px}
 
 /* Interactive labs, experiment plots, and sources */
