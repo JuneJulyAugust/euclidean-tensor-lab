@@ -45,7 +45,7 @@ for image in permutations(points):
         kept.append(turn(*image[:3]))
 print(len(kept), kept.count(4), kept.count(-4))</textarea>
       <pre class="output" hidden aria-live="polite"></pre>
-      <small>Edit the code here. First run loads about 12 MB. Use Ctrl / ⌘ + Enter.</small>
+      <small>Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.</small>
     </section><p>Eight relabelings preserve all distances. Choose the image of corner 0 in four ways, then choose either neighbor as the image of 1. The opposite corners are forced. Only four choices preserve the turn. The other four reflect the square.</p>
 <h2>2. How a tensor detects a symmetry</h2>
 <p>A <strong>symmetry group</strong> is a collection of reversible transformations that contains the identity and is closed under composition and inverses. An <strong>invariant</strong> is something unchanged by every transformation in that group.</p>

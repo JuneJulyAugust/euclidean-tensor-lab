@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <script type="module" src="assets/study.js"></script>
 <script type="module" src="assets/python.js"></script>
+<script type="module" src="assets/matrix-focus.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -51,7 +52,7 @@ slice_0 = [[guess, 2.0], [0.5, -1.5]]
 slice_7 = [[-0.5, 1.0], [0.5, -1.0]]
 print(contrast(slice_0), contrast(slice_7))</textarea>
       <pre class="output" hidden aria-live="polite"></pre>
-      <small>可以直接改写代码。首次运行按需加载约 12 MB，快捷键 Ctrl / ⌘ + Enter。</small>
+      <small>Ctrl / ⌘ + Enter 运行。编辑会停止当前运行并清除输出。首次加载约 12 MB。</small>
     </section><details><summary>比较推算值和真值</summary>
 <p>第一个数是 <code>guess</code> 减 4，第二个数是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3</span></span></span></span>，所以空位必须填 1。真值却是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.5</span></span></span></span>。这三张配对表的和无法精确拟合全部八个数。</p>
 <p>推算时假设模型完全拟合了七个已知数。实际训练会同时减小许多位置的误差，允许这七处也有偏差，所以训练后的模型在空位上可能给出另一个数。</p>

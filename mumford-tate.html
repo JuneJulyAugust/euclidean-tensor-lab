@@ -45,7 +45,7 @@ for image in permutations(points):
         kept.append(turn(*image[:3]))
 print(len(kept), kept.count(4), kept.count(-4))</textarea>
       <pre class="output" hidden aria-live="polite"></pre>
-      <small>可以直接改写代码。首次运行按需加载约 12 MB，快捷键 Ctrl / ⌘ + Enter。</small>
+      <small>Ctrl / ⌘ + Enter 运行。编辑会停止当前运行并清除输出。首次加载约 12 MB。</small>
     </section><p>有八种排列保持所有距离。先给顶点 0 选位置，有四种选法。再从相邻的两个顶点中选一个给顶点 1。剩下两个顶点都必须去各自对应的对角。八种排列中只有四种保持转向，另外四种都包含反射。</p>
 <h2>2. 张量怎样识别对称性</h2>
 <p><strong>对称群</strong>是一组可逆变换。它包含什么都不做的恒等变换，连续施加其中两个变换，或把其中一个反过来做，结果仍然在这组变换里。对群里每个变换都保持不变的量叫作<strong>不变量</strong>。</p>

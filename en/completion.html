@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 <script type="module" src="../assets/study.js"></script>
 <script type="module" src="../assets/python.js"></script>
+<script type="module" src="../assets/matrix-focus.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -51,7 +52,7 @@ slice_0 = [[guess, 2.0], [0.5, -1.5]]
 slice_7 = [[-0.5, 1.0], [0.5, -1.0]]
 print(contrast(slice_0), contrast(slice_7))</textarea>
       <pre class="output" hidden aria-live="polite"></pre>
-      <small>Edit the code here. First run loads about 12 MB. Use Ctrl / ⌘ + Enter.</small>
+      <small>Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.</small>
     </section><details><summary>Compare the forced value with the target</summary>
 <p>The first number is <code>guess</code> minus 4. The second is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3</span></span></span></span>, so the missing entry would have to be 1. Its actual value is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.5</span></span></span></span>. No sum of these three pair tables can fit all eight entries exactly.</p>
 <p>This calculation assumes the model matches the seven visible entries perfectly. Training minimizes error across many entries and can compromise on those seven. The trained model can therefore predict a different number here.</p>

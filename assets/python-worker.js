@@ -17,6 +17,7 @@ self.onmessage = async ({ data: source }) => {
     const python = await loadPyodide({ indexURL: new URL('./pyodide/', self.location.href).href })
     python.setStdout({ write })
     python.setStderr({ write })
+    self.postMessage({ running: true })
     try {
       python.runPython(source, { filename: 'exercise.py' })
     } finally {
@@ -25,6 +26,8 @@ self.onmessage = async ({ data: source }) => {
     }
     self.postMessage({ text: text + decoder.decode(), failed: false })
   } catch (error) {
-    self.postMessage({ text: text + decoder.decode() + error.message, failed: true })
+    text += decoder.decode()
+    if (text && !text.endsWith('\n')) text += '\n'
+    self.postMessage({ text: text + error.message, failed: true })
   }
 }
