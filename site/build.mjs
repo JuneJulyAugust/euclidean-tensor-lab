@@ -3,6 +3,7 @@ import {contents, num, layout, home} from './layout.mjs'
 import {chapter, topic, labs, sources} from './lessons.mjs'
 import {topics, topicIndex} from './topics.mjs'
 import {benchmark} from './benchmark.mjs'
+import {gallery, studies, experiment} from './studies.mjs'
 import {research} from './research.mjs'
 
 mkdirSync('dist/en',{recursive:true})
@@ -40,6 +41,10 @@ for (const lang of ['zh','en']) {
   write('index',t('张量的欧氏几何','Euclidean Geometry of Tensors'),home(t),['triangle'])
   write('lab',t('交互实验','Playground'),labs(t),['triangle','lab'])
   write('sources',t('参考文献','Reading'),sources(t))
+  write('experiments',t('机器学习实验','Machine learning experiments'),gallery(t))
+  studies(t).forEach((study,i)=>{
+    if(study.page) write(study.id,study.title,experiment(t,study,i),['study','python'])
+  })
   write('compare',t('模型对比','Benchmarks'),benchmark(t),['benchmark'])
   write('prelude',t('把公式读成循环','Read formulas as loops'),chapter(t,-1),['python'])
   contents.forEach(([cn,en],i) => write('chapter-'+num(i),t(cn,en),chapter(t,i),['python']))

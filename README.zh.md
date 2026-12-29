@@ -1,6 +1,6 @@
 # 张量的欧氏几何 · Tensor Lab
 
-[English](README.md) · [打开中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [英文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [交互研究笔记](https://junejulyaugust.github.io/euclidean-tensor-lab/research.html)
+[English](README.md) · [打开中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [英文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [六组交互实验](https://junejulyaugust.github.io/euclidean-tensor-lab/experiments.html)
 
 模型见过每一个数字，能推算出新的组合吗？在一组检索实验中，单层 Transformer 对熟悉查询的准确率为 99.46%，对预留查询的准确率为 25.71%。给另一个模型提供四种候选特征，其中包括正确的周期加法特征，它只训练四个系数就能全部答对。[研究笔记](experiments/transfer.zh.md)解释哪些知识来自训练，哪些在设计特征时就已经给定。
 
@@ -19,7 +19,16 @@
 
 ## 复现实验
 
-[第一组实验](experiments/README.zh.md)用两种查表模型和单层 Transformer 比较同序、交叉与模八加法检索。[第二组实验](experiments/transfer.zh.md)让五种模型训练时只看 48 种查询，保留 16 种查询用于测试。每个随机种子下，各模型接收同一批样本并共用读出规则。模型参数量不同，实验只覆盖合成检索任务。
+每组实验都使用五个随机种子。手写数字实验采用 [UCI 的真实手写数据](data/optdigits/README.md)，训练集和测试集来自不同的书写者。其余五组实验用程序生成样本。各组的任务、输入特征、参数量和指标有所不同，适合在同一组内比较模型。
+
+| 交互实验 | 改变什么条件？ | 方法与原始结果 |
+| --- | --- | --- |
+| [手写数字](https://junejulyaugust.github.io/euclidean-tensor-lab/digits.html) | 把数字水平移动一列，比较低秩模板、完整模板和 Transformer。 | [方法](experiments/digits.zh.md) · [记录](data/digits_runs.csv) |
+| [左转还是右转](https://junejulyaugust.github.io/euclidean-tensor-lab/turns.html) | 旋转或镜像一条路径，哪些特征能保留转向？ | [方法](experiments/turns.zh.md) · [记录](data/turns_runs.csv) |
+| [张量补全](https://junejulyaugust.github.io/euclidean-tensor-lab/completion.html) | 展示表中 25%、50% 或 75% 的数值，预测相同的一组缺失项。 | [方法](experiments/completion.zh.md) · [记录](data/completion_runs.csv) |
+| [检索](https://junejulyaugust.github.io/euclidean-tensor-lab/compare.html) | 保持八条记录不变，改变匹配规则。 | [方法](experiments/README.zh.md) · [记录](data/runs.csv) |
+| [预留组合](https://junejulyaugust.github.io/euclidean-tensor-lab/research.html) | 用 48 种查询训练，留出 16 种，比较特征中有无正确规则时的表现。 | [方法](experiments/transfer.zh.md) · [记录](data/transfer_runs.csv) |
+| [藏在编号里的圆](https://junejulyaugust.github.io/euclidean-tensor-lab/discovery.html) | 给符号重新编号，让模型学习角度，再换用更难区分的干扰项。 | [方法](experiments/discovery.zh.md) · [记录](data/discovery_runs.csv) |
 
 使用 Python 3.13。以下命令把新结果写进独立目录，保留已发布的原始数据。
 
@@ -28,11 +37,15 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r experiments/requirements.txt
 python -m unittest discover -s experiments -v
+python experiments/digits.py --output test-results/replay
+python experiments/turns.py --output test-results/replay
+python experiments/completion.py --output test-results/replay
 python experiments/run.py --output test-results/replay
 python experiments/transfer.py --output test-results/replay
+python experiments/discovery.py --output test-results/replay
 ```
 
-[数据字典](data/README.md) · [每次训练的结果](data/runs.csv) · [验证曲线](data/curves.csv) · [预留组合实验](data/transfer_runs.csv) · [排名诊断](data/transfer_ranks.csv)
+每个训练脚本都可以单独运行。[数据字典](data/README.md)说明了各组原始记录、示例预测和汇总结果之间的关系。
 
 ## 构建和扩展网页
 

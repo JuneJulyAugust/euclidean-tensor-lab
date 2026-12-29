@@ -26,7 +26,7 @@ export function benchmark(t) {
     <p>${finding}</p>
     </section>`
   }).join('')
-  return `<div class="page-top"><div class="eyebrow">Tensor Lab / 02</div>
+  return `<div class="page-top"><a class="eyebrow" href="experiments.html">${t('机器学习实验','Machine learning')} / 04</a>
   <h1>${t('模型对比','Model benchmarks')}</h1>
   <p>${t('单层 Transformer 和两种查表模型都能学会同序检索。把查询的两个字段相加再取余数，三者就拉开了差距。','One Transformer layer and two table models all learned direct lookup. Their results diverged when retrieval required adding the two query fields modulo eight.')}</p></div>
   <div class="report">

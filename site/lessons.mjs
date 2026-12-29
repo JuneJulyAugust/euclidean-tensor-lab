@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { icon, contents, num, triangle } from './layout.mjs'
 import { exponent } from './assets/math.js'
 
-function render(t,path) {
+export function render(t,path) {
   const md = new MarkdownIt({html:true}).use(katex, {throwOnError:true,logger:()=> 'error'})
   const standardFence = md.renderer.rules.fence
   md.renderer.rules.fence = (tokens, idx, ...args) => {

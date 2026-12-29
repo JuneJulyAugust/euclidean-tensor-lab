@@ -25,9 +25,10 @@ export function icon(name) {
 
 export function layout(t, page, title, main, scripts=[]) {
   const zh = t(true,false)
-  const nav = [['index.html#course',t('课程','Course')],['lab.html',t('交互实验','Playground')],['compare.html',t('模型对比','Benchmarks')],['research.html',t('研究笔记','Research')],['frontier.html',t('数学前沿','Frontiers')],['sources.html',t('参考文献','Reading')]]
+  const nav = [['index.html#course',t('课程','Course')],['lab.html',t('交互实验','Playground')],['experiments.html',t('机器学习','Benchmarks')],['research.html',t('研究笔记','Research')],['frontier.html',t('数学前沿','Frontiers')],['sources.html',t('参考文献','Reading')]]
   const chapter = page.startsWith('chapter') || page==='prelude'
-  const topic = !chapter && !nav.some(([path])=>path.startsWith(page))
+  const benchmark = page==='compare' || scripts.includes('study')
+  const topic = !chapter && !benchmark && !nav.some(([path])=>path.startsWith(page))
   return `<!doctype html>
 <html lang="${t('zh-CN','en')}">
 <head>
@@ -37,7 +38,7 @@ export function layout(t, page, title, main, scripts=[]) {
 <meta name="description" content="${t('在浏览器中学习张量的欧氏几何。运行 Python 练习，探索机器学习与 Transformer 对照实验。','Learn Euclidean tensor geometry with diagrams, runnable Python exercises and controlled Transformer experiments.')}">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="${t('en','zh-CN')}" href="${t('en/','../')}${page}.html">
-${chapter || topic || page==='research' ? '<link rel="stylesheet" href="assets/katex.min.css">':''}
+${chapter || topic || benchmark || page==='research' ? '<link rel="stylesheet" href="assets/katex.min.css">':''}
 <link rel="stylesheet" href="assets/style.css">
 ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\n')}
 </head>
@@ -45,7 +46,7 @@ ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\
 <a class="skip" href="#main">${t('跳到正文','Skip to content')}</a>
 <header><div class="wrap head">
 <a href="index.html" class="brand"><img src="assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
-<nav>${nav.map(([url, label],i)=>`<a href="${url}" ${(i===0 && chapter) || (i===4 && topic) || url.startsWith(page)?'aria-current="page"':''}><span>${label}</span><span>${t(['课程','实验','对比','研究','前沿','文献'],['Course','Labs','Tests','Study','Math','Refs'])[i]}</span></a>`).join('')}</nav>
+<nav>${nav.map(([url, label],i)=>`<a href="${url}" ${(i===0 && chapter) || (i===4 && topic) || (i===2 && benchmark) || url.startsWith(page)?'aria-current="page"':''}><span>${label}</span><span>${t(['课程','实验','模型','研究','前沿','文献'],['Course','Labs','Models','Study','Math','Refs'])[i]}</span></a>`).join('')}</nav>
 <div class="actions"><a id="language" lang="${zh?'en':'zh'}" href="${t('en/','../')}${page}.html">${icon('globe')} ${t('English','中文')}</a>
 <a class="git" href="${repo}" aria-label="GitHub">${icon('github')}</a></div>
 </div></header>
@@ -102,7 +103,7 @@ export function home(t) {
     <h1>${t('张量的欧氏几何','Euclidean Geometry<br><em>of Tensors</em>')}</h1>
     ${t('<div class="subtitle">Euclidean Geometry of Tensors</div>','')}
     <p>${t('从高中数学出发，用 Python 读懂张量几何。改变网络的连接方式，看看模型能否学会新的组合。','Start with high school algebra and a Python loop. Explore tensor geometry, then test what a network can learn when you change its wiring.')}</p>
-    <div class="buttons"><a class="primary" href="prelude.html">${t('开始学习','Start learning')} ${icon('arrow')}</a><a class="secondary" href="compare.html">${icon('chart')} ${t('查看模型对比','Compare models')}</a></div>
+    <div class="buttons"><a class="primary" href="prelude.html">${t('开始学习','Start learning')} ${icon('arrow')}</a><a class="secondary" href="experiments.html">${icon('chart')} ${t('机器学习实验','Compare models')}</a></div>
     </div>${triangle(t,true)}
   </section>
   <section id="course"><div class="section-head"><h2>${t('课程目录','Course chapters')}</h2><span>${t('预备课 + 6 章 · Python 练习','Primer + 6 chapters · Python exercises')}</span></div>

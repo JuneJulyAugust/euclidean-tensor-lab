@@ -10,7 +10,7 @@ export function research(t) {
   const report = repo+'/blob/main/experiments/transfer'+t('.zh','')+'.md'
   const rows = results.filter(r=>r.split==='unseen')
   const weights = rows.find(r=>r.model==='candidates').weights
-  return `<div class="page-top"><div class="eyebrow">${t('研究笔记 · 组合泛化','Research note · Compositional generalization')}</div>
+  return `<div class="page-top"><a class="eyebrow" href="experiments.html">${t('机器学习实验','Machine learning')} / 05</a>
   <h1>${t('见过每个数字，就会算新的组合吗？','Familiar numbers, unfamiliar pairs')}</h1></div>
   <div class="study">
   <p>${t('一层 Transformer 在熟悉的查询组合上答对 99.46%，换成训练中没有出现过的组合，只答对 25.71%。把正确的加法关系放进候选特征后，四个可训练系数就能把两个测试集全部答对。这个实验检验模型能否利用给定的规则。','A one-layer Transformer got 99.46% of familiar queries right and 25.71% of held-out ones. Given the correct addition rule among four candidate features, a model with four trainable coefficients answered both test sets perfectly. This tests the use of a supplied rule.')}</p>
@@ -46,8 +46,9 @@ export function research(t) {
   <p>${t('每次查询从八条记录中选一个值。模型都用 Adam 更新 200 步，每批 64 条，学习率 0.01。每组测试含五个随机种子，每个种子独立抽取 2,048 条。表中的波动是五次准确率的样本标准差。','Each query selects one value among eight records. All models use 200 Adam steps, 64 examples per batch and learning rate 0.01. Each test split has five seeds with 2,048 draws per seed. The spread is the sample standard deviation of five accuracy percentages.')}</p>
   <div class="scroll"><table><thead><tr>${[t('模型','Scorer'),t('可训练参数','Parameters'),t('已见准确率','Seen'),t('预留准确率 ± 标准差','Held out ± SD'),t('预留答对 / 10,240','Held-out hits / 10,240')].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${names[r.model]}</th><td>${r.parameters}</td><td>${percent(results.find(x=>x.model===r.model&&x.split==='seen').accuracy)}</td><td>${percent(r.accuracy)} ± ${percent(r.accuracy_sd)}</td><td>${r.correct.toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table></div>
   <p>${t('为什么四张表一次也没答对？在种子 0 上，查询 (5, 5) 的目标键 (2, 5) 排第 52。七个干扰键必须全部落在剩下 12 个不比它强的键里，它才可能获胜。预留目标从未作为正例，四张表中的三处对应单元只在负例中得到更新。','Why did four tables get zero? For seed 0 the correct key (2, 5) for query (5, 5) ranked 52nd. All seven distractors would have to come from the 12 keys that did not beat it. Three table entries for that target received updates only as negatives.')}</p>
-  <p>${t('限制也很明确。加法特征预先编码了答案的结构，甚至直接设 a = b = 1、u = v = 0 就能全对。这里既没有发现新的加法定律，也没有比较同参数量的通用模型。下一步可以固定特征与训练预算，只对字段的数字标签做随机置换，检查圆周结构不再匹配时还能否泛化。','The addition feature encodes the solution structure. Even fixed a = b = 1 and u = v = 0 suffice. These unequal models test one supplied prior on one split. A useful next test keeps features and training fixed but randomly relabels the digits. Does transfer survive when the circular order no longer matches the labels?')}</p>
+  <p>${t('限制也很明确。加法特征预先编码了答案的结构，甚至直接设 a = b = 1、u = v = 0 就能全对。这里既没有发现新的加法定律，也没有比较同参数量的通用模型。下一组实验打乱数字标签，比较固定角度和从数据学到的角度。','The addition feature encodes the solution structure. Even fixed a = b = 1 and u = v = 0 suffice. These unequal models test one supplied prior on one split. The next experiment renames the digits and compares fixed angles with learned ones.')}</p>
   <div class="downloads"><a href="${report}">${t('实验报告与复现','Report and reproduction')} ↗</a><a download href="data/transfer_runs.csv">${t('逐次结果','Test runs')} CSV ↓</a><a download href="data/transfer_ranks.csv">${t('排名诊断','Ranks')} CSV ↓</a></div>
+  <p><a href="discovery.html">${t('实验 06 · 学出藏在编号里的圆','Experiment 06 · Learn a hidden circle')} →</a></p>
   <a href="frontier.html">${t('数学前沿 · 算术张量几何与猜想','Frontiers · Arithmetic tensor geometry and conjectures')} →</a>
   </div>`
 }

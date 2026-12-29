@@ -1,6 +1,6 @@
 # Euclidean Tensor Lab
 
-[中文说明](README.zh.md) · [Start the English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [Research notebook](https://junejulyaugust.github.io/euclidean-tensor-lab/en/research.html)
+[中文说明](README.zh.md) · [Start the English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [Six interactive experiments](https://junejulyaugust.github.io/euclidean-tensor-lab/en/experiments.html)
 
 Can a model use familiar numbers in an unfamiliar combination? On one controlled lookup task, a one-layer Transformer got 99.46% of familiar queries and 25.71% of withheld queries right. A four-weight model given the correct periodic feature among its choices ranked every answer first. The rule is built into the feature set. The [research notebook](experiments/transfer.md) explains what the model learned, what we supplied, and how to tell the difference.
 
@@ -19,7 +19,16 @@ This independent study project separates exact tensor restrictions, approximate 
 
 ## Reproduce the experiments
 
-The [first study](experiments/README.md) compares two table scorers with a Transformer encoder on three synthetic retrieval rules. Each task uses five seeds. Each seed supplies identical ordered samples to each model. The [second study](experiments/transfer.md) trains five scorers on 48 query pairs and holds out 16. Every model uses the same value decoder. Parameter counts differ. Neither study measures language modeling.
+Each study uses five seeds. The digit study uses [UCI handwriting data](data/optdigits/README.md) from different writers in training and testing. The other five studies generate their own examples. Compare models within a study. Tasks, features, parameter counts and metrics differ.
+
+| Interactive study | What changes? | Methods and raw scores |
+| --- | --- | --- |
+| [Handwritten digits](https://junejulyaugust.github.io/euclidean-tensor-lab/en/digits.html) | Shift a digit one column. Compare low-rank templates, full templates and a Transformer. | [Methods](experiments/digits.md) · [Runs](data/digits_runs.csv) |
+| [Left or right](https://junejulyaugust.github.io/euclidean-tensor-lab/en/turns.html) | Rotate a path or reflect it. Which features keep the sign of the turn? | [Methods](experiments/turns.md) · [Runs](data/turns_runs.csv) |
+| [Tensor completion](https://junejulyaugust.github.io/euclidean-tensor-lab/en/completion.html) | Reveal 25%, 50% or 75% of a table and predict the same missing entries. | [Methods](experiments/completion.md) · [Runs](data/completion_runs.csv) |
+| [Retrieval](https://junejulyaugust.github.io/euclidean-tensor-lab/en/compare.html) | Change the matching rule while keeping the eight records fixed. | [Methods](experiments/README.md) · [Runs](data/runs.csv) |
+| [Unseen combinations](https://junejulyaugust.github.io/euclidean-tensor-lab/en/research.html) | Train on 48 query pairs and withhold 16. Test with and without the correct rule in the feature set. | [Methods](experiments/transfer.md) · [Runs](data/transfer_runs.csv) |
+| [Hidden circle](https://junejulyaugust.github.io/euclidean-tensor-lab/en/discovery.html) | Rename the symbols, learn their angles and test against harder distractors. | [Methods](experiments/discovery.md) · [Runs](data/discovery_runs.csv) |
 
 Use Python 3.13. The commands below write to a separate directory so the published runs stay intact.
 
@@ -28,11 +37,15 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r experiments/requirements.txt
 python -m unittest discover -s experiments -v
+python experiments/digits.py --output test-results/replay
+python experiments/turns.py --output test-results/replay
+python experiments/completion.py --output test-results/replay
 python experiments/run.py --output test-results/replay
 python experiments/transfer.py --output test-results/replay
+python experiments/discovery.py --output test-results/replay
 ```
 
-[Data dictionary](data/README.md) · [Test runs](data/runs.csv) · [Validation curves](data/curves.csv) · [Transfer scores](data/transfer_runs.csv) · [Rank checks](data/transfer_ranks.csv)
+Run any one training script independently. The [data dictionary](data/README.md) explains how the raw scores, example predictions and summaries relate.
 
 ## Build and extend the site
 
