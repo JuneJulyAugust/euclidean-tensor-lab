@@ -33,6 +33,10 @@ Each query selects a value from eight records sampled from 64 addresses. Keys ca
 | [discovery_runs.csv](discovery_runs.csv) | 80 evaluations by encoding, model, seed and split. Each row includes ordinary and strict accuracy. 80 次评估，按符号编码、模型、种子和查询集划分，含普通和严格两种准确率。 |
 | [discovery_keys.csv](discovery_keys.csv) | 2,560 target scores and best rival scores, one pair per query, encoding, model and seed. Each rival matches the second field. 2,560 组目标与最强对手的分数，对手的第二字段都正确。 |
 | [discovery.json](discovery.json) | Symbol permutation, trained angles and aggregate scores. 符号置换、学到的角度和汇总成绩。 |
+| [joint_runs.csv](joint_runs.csv) | 45 evaluations from 30 fits. `signs` counts four specific gap checks per fit. Both split rows repeat that count. `strict_correct` counts unique wins among `queries` queries. 30 次训练产生 45 行评估。每个模型的四道分差题只测一次，预留和已见行重复显示。严格答对数按各自查询集统计。 |
+| [joint.json](joint.json) | Records, training counts by query, and all eight scores at every query for 30 fits. Row `8*i+j` lists keys (0,j) through (7,j) in order. 逐次评估、每对查询的训练出现次数，以及 30 个模型对每对查询的八个分数。 |
+| [renaming_runs.csv](renaming_runs.csv) | 135 fits using nine labelings, five seeds and three scoring conditions. `accuracy` uses 2,048 sampled trials per fit. `expected` and `strict` average over all possible random rival sets with and without tie credit. `hard` requires a unique win against seven matching second fields. 九种编号、五个种子、三种设置。每次抽测 2,048 条，另计算随机干扰项下允许并列获胜和要求独占第一的期望，以及第二字段均匹配时的严格胜率。 |
+| [renaming.json](renaming.json) | Nine permutations including the identity, one worked example, per-run rates and five-seed means. 含原编号在内的九种排列、一道具体题、逐次成绩和五次均值。 |
 
 `accuracy` is a fraction. `loss` is mean cross-entropy in nats per example. The suffix `_sd` denotes sample standard deviation across seeds. In [retrieval](../experiments/README.md), `train_seconds` sums update times per run and `batch_ms` measures inference time per 64 queries.
 
