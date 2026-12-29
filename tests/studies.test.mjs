@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {classify, shiftColumns, strictWins} from '../site/assets/study-math.js'
+import {classify, shiftColumns, strictWins, rankKeys} from '../site/assets/study-math.js'
 
 const {demo}=JSON.parse(readFileSync('data/digits.json','utf8'))
 test('browser linear scores match PyTorch for all templates and all ten digits',()=>{
@@ -49,4 +49,20 @@ test('all learned circles recover the strict wins recorded by the trainer',()=>{
     assert.equal(strictWins(ordered,weights[0]),Number(row[runs[0].indexOf('strict_correct')]))
   }
   assert.equal(strictWins(Array(8).fill(0),1),0)
+})
+
+test('strict contests rank every candidate against the best rival, including ties',()=>{
+  const {records,fits,coverage}=JSON.parse(readFileSync('data/joint.json','utf8'))
+  for(const fit of fits){
+    const sameRun=r=>r.seed===fit.seed && r.regime===fit.regime
+    const {counts}=coverage.find(sameRun)
+    const results=fit.scores.map(rankKeys)
+    for(const record of records.filter(r=>sameRun(r) && r.model===fit.model)){
+      const group=results.filter((_,n)=>record.split==='all'||(record.split==='seen')===(counts[n]>0))
+      assert.equal(group.length,record.queries)
+      assert.equal(group.filter(q=>q.win).length,record.strict_correct)
+    }
+  }
+  const tie=rankKeys([2,3,0,1,3,1,1,0],1)
+  assert.ok(tie.tie && !tie.win)
 })

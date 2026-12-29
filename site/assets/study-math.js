@@ -25,3 +25,12 @@ export function strictWins(angles, coefficient) {
   }
   return wins
 }
+
+// Scores are in first-key order, all with the same second field as the query.
+export function rankKeys(scores, index) {
+  const i=Math.floor(index/8), j=index%8
+  const target=(i+j)%8
+  const other=Math.max(...scores.filter((_,k)=>k!==target))
+  const margin=scores[target]-other
+  return {i,j,target,margin,win:margin>0,tie:margin===0}
+}

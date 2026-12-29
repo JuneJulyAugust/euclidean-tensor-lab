@@ -1,19 +1,7 @@
 import {shiftColumns, classify, strictWins} from './study-math.js'
 
-const t=(zh,en)=>document.documentElement.lang.startsWith('zh')?zh:en
-const byId=id=>document.getElementById(id)
-const show=(id,value)=>{byId(id).textContent=value}
-const point=([x,y])=>`(${x}, ${y})`
-const percent=(p,places=2)=>(100*p).toFixed(places)+'%'
-
-function grid(id,action) {
-  return Array.from({length:64},(_,i)=>{
-    const button=document.createElement('button')
-    button.onclick=()=>action(i)
-    byId(id).append(button)
-    return button
-  })
-}
+import {t, byId, show, point, percent, grid} from './study-ui.js'
+import {joint, renaming} from './followups.js'
 
 function digits({pixels,linear}) {
   let edited
@@ -146,5 +134,5 @@ function discovery({phases,permutation}){
 }
 
 const study=document.querySelector('[data-study]').dataset.study
-const run={digits,turns,completion,discovery}[study]
+const run={digits,turns,completion,discovery,joint,renaming}[study]
 run(JSON.parse(byId('measurements').textContent))

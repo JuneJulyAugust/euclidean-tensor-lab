@@ -36,7 +36,7 @@ const practice = [
   ['completion.html', '只看四分之一的格子，八项乘积一定比三项好吗？', 'With a quarter of the cells visible, do eight terms beat three?'],
   ['compare.html#crossed', '交换两个字段，哪种配对还可以找到答案？', 'Swap the fields. Which pairings still find the answer?'],
   ['lab.html#memory', '把查询移到角落，第一名的权重会怎样变？', 'Move a query to the corner. Does the winning weight rise?'],
-  ['research.html', '拿掉加法特征，模型还能推算新的组合吗？', 'Remove the sum feature. Can the model still predict unseen pairs?']
+  ['joint.html', '换成三维表，四个分差的符号都对了吗？', 'Did the triple table get all four signs right?']
 ]
 
 export function chapter(t, i) {

@@ -2,7 +2,7 @@
 
 [中文](renaming.zh.md) · [Program](renaming.py) · [All 135 runs](../data/renaming_runs.csv) · [Results and permutations](../data/renaming.json)
 
-With the [original experiment’s 2026 renaming](discovery.md), the learned angles won **85.37%** of ordinary questions in expectation. Requiring a unique winner left that rate unchanged. Replacing the seven random rivals with seven that all match the second field reduced it to **41.25%**. Both calculations give equal weight to the same 16 withheld queries and use the same five trained models.
+With the [original experiment’s 2026 renaming](discovery.md), the learned angles won **85.37%** of ordinary questions in expectation. Requiring a unique winner left that rate unchanged. Replacing the seven random rivals with seven that all match the second field reduced it to **41.25%**. All three calculations give equal weight to the same 16 withheld queries and use the same five trained models.
 
 ## 1. One rival changes the answer
 
@@ -54,7 +54,7 @@ The table uses permutation 2026. Each sampled count covers five sets of 2,048 dr
 
 Ties mattered for fixed angles. For learned angles the 44.12 percentage point drop came entirely from the rival set under the uniform query distribution. The original 85.86% is a sample result, so subtracting 41.25% from it would also include sampling variation.
 
-Across permutations 2026 through 2033 the learned model won 270 of 640 hard comparisons. Five of the 40 fits won all 16. The five-seed mean ranged from 22.50% for 2029 to 57.50% for 2028. Even within 2028, [seed 1](../data/renaming_runs.csv#L39) won all 16 and [seed 4](../data/renaming_runs.csv#L120) won one.
+Across permutations 2026 through 2033 the learned model averaged 79.85% on ordinary draws under either tie rule. It won 270 of 640 hard comparisons (42.19%). Five of the 40 fits won all 16. The five-seed mean on hard comparisons ranged from 22.50% for 2029 to 57.50% for 2028. Even within 2028, [seed 1](../data/renaming_runs.csv#L39) won all 16 and [seed 4](../data/renaming_runs.csv#L120) won one.
 
 All 40 matched fits reproduced the original final angles in original order, both weights, all 16 × 64 probe scores and all 2,048 × 8 sampled value scores exactly. The [check](renaming.py#L98-L103) stops the run on any mismatch. This control uses the known permutation. It isolates initial assignment and cannot serve as a way to discover that permutation.
 

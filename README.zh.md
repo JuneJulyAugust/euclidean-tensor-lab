@@ -1,8 +1,8 @@
 # 张量的欧氏几何 · Tensor Lab
 
-[English](README.md) · [打开中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [英文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [六组交互实验](https://junejulyaugust.github.io/euclidean-tensor-lab/experiments.html)
+[English](README.md) · [打开中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [英文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [八组交互实验](https://junejulyaugust.github.io/euclidean-tensor-lab/experiments.html)
 
-模型见过每一个数字，能推算出新的组合吗？在一组检索实验中，单层 Transformer 对熟悉查询的准确率为 99.46%，对预留查询的准确率为 25.71%。给另一个模型提供四种候选特征，其中包括正确的周期加法特征，它只训练四个系数就能全部答对。[研究笔记](experiments/transfer.zh.md)解释哪些知识来自训练，哪些在设计特征时就已经给定。
+如果允许一张表同时读取查询的两个字段和候选键的一个字段，会有多大帮助？[第六章](chapters/06.zh.md)先证明原模型有四道题无法同时答对。[实验 07](experiments/joint.zh.md)把其中一张表换成三维表。训练覆盖全部查询时，新模型在 10,240 次普通测试中全部答对。另用 48 种组合训练时，在其余组合的 10,240 次普通测试中只答对了 423 次。你可以查看[每个查询的八个得分](https://junejulyaugust.github.io/euclidean-tensor-lab/joint.html)。
 
 ## 从高中数学开始
 
@@ -19,7 +19,7 @@
 
 ## 复现实验
 
-每组实验都使用五个随机种子。手写数字实验采用 [UCI 的真实手写数据](data/optdigits/README.md)，训练集和测试集来自不同的书写者。其余五组实验用程序生成样本。各组的任务、输入特征、参数量和指标有所不同，适合在同一组内比较模型。
+每组实验都使用五个随机种子。手写数字实验采用 [UCI 的真实手写数据](data/optdigits/README.md)，训练集和测试集来自不同的书写者。其余七组实验用程序生成样本。各组的任务、输入特征、参数量和指标有所不同，适合在同一组内比较模型。
 
 | 交互实验 | 改变什么条件？ | 方法与原始结果 |
 | --- | --- | --- |
@@ -29,6 +29,8 @@
 | [检索](https://junejulyaugust.github.io/euclidean-tensor-lab/compare.html) | 保持八条记录不变，改变匹配规则。 | [方法](experiments/README.zh.md) · [记录](data/runs.csv) |
 | [预留组合](https://junejulyaugust.github.io/euclidean-tensor-lab/research.html) | 用 48 种查询训练，留出 16 种，比较特征中有无正确规则时的表现。 | [方法](experiments/transfer.zh.md) · [记录](data/transfer_runs.csv) |
 | [藏在编号里的圆](https://junejulyaugust.github.io/euclidean-tensor-lab/discovery.html) | 给符号重新编号，让模型学习角度，再换用更难区分的干扰项。 | [方法](experiments/discovery.zh.md) · [记录](data/discovery_runs.csv) |
+| [多一个下标](https://junejulyaugust.github.io/euclidean-tensor-lab/joint.html) | 把一张二维表换成三维表，再逐格核对 64 种查询。 | [方法](experiments/joint.zh.md) · [记录](data/joint_runs.csv) |
+| [重新编号](https://junejulyaugust.github.io/euclidean-tensor-lab/renaming.html) | 用八种换名方案，分别控制初始角度、并列计分和干扰项。 | [方法](experiments/renaming.zh.md) · [记录](data/renaming_runs.csv) |
 
 使用 Python 3.13。以下命令把新结果写进独立目录，保留已发布的原始数据。
 
@@ -43,6 +45,8 @@ python experiments/completion.py --output test-results/replay
 python experiments/run.py --output test-results/replay
 python experiments/transfer.py --output test-results/replay
 python experiments/discovery.py --output test-results/replay
+python experiments/joint.py --output test-results/replay
+python experiments/renaming.py --output test-results/replay
 ```
 
 每个训练脚本都可以单独运行。[数据字典](data/README.md)说明了各组原始记录、示例预测和汇总结果之间的关系。

@@ -1,10 +1,10 @@
 import {readFileSync} from 'node:fs'
 import {repo, icon, num} from './layout.mjs'
+import {joint, renaming} from './followups.mjs'
+import {percent, count, select, stats, table} from './study-controls.mjs'
 import {render} from './lessons.mjs'
 
 const read = name=>JSON.parse(readFileSync(`data/${name}.json`,'utf8'))
-const percent = n=>(n*100).toFixed(2)+'%'
-const count = n=>n.toLocaleString('en-US')
 const error = n=>n<0.0001?n.toExponential(2):n.toFixed(4)
 const sample = (n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
 
@@ -21,7 +21,11 @@ export function studies(t) {
     {id:'research',title:t('推算没见过的组合','Predict unseen pairs'),
       brief:t('保留 16 种查询用于测试。逐一移除特征，找出模型依靠的规则。','Withhold 16 queries. Remove features one by one to discover which rule the model relies on.')},
     {id:'discovery',page:discovery,title:t('学出藏在编号里的圆','Learn a hidden circle'),
-      brief:t('打乱符号的编号，让模型学出每个符号的角度。换一组干扰项，重新计分。','Rename the symbols and let a model learn their angles. Score the same pairs against harder rivals.')}
+      brief:t('打乱符号的编号，让模型学出每个符号的角度。换一组干扰项，重新计分。','Rename the symbols and let a model learn their angles. Score the same pairs against harder rivals.')},
+    {id:'joint',page:joint,title:t('多一个下标，就学会加法了吗？','Does one more index teach addition?'),
+      brief:t('查看 64 种查询的真实分数。把 16 种组合藏起来，再检查模型是否找到了规律。','Inspect 64 queries, then withhold 16 pairs. Can a larger table discover the rule?')},
+    {id:'renaming',page:renaming,title:t('换个名字，还是同一个模型吗？','What changes when symbols trade names?'),
+      brief:t('对比八种编号，分开检验起始角度、并列计分和干扰项的影响。','Explore eight permutations. Separate the effects of starting angles, tie rules and harder rivals.')}
   ]
 }
 
@@ -34,6 +38,11 @@ function illustration(id) {
     art=`<g fill="#204dde" stroke="currentColor" stroke-width="1.6"><path d="M13 46h105M64 4v82" stroke-opacity=".18"/>${[0,180].map(a=>`<path d="M64 46l38 6-68-41Z" transform="rotate(${a} 64 46)" fill-opacity=".11" opacity="${a?.45:1}"/>`).join('')}</g>`
   } else if(id==='discovery'){
     art=`<circle cx="65" cy="45" r="33" fill="none" stroke="currentColor"/>${sample(8,i=>`<g transform="rotate(${45*i} 65 45)"><path d="M65 12L42 68" stroke="currentColor" stroke-opacity=".45"/><circle cx="65" cy="12" r="4" fill="currentColor"/></g>`)}`
+  } else if(id==='joint'){
+    art=sample(64,i=>`<rect x="${34+i%8*8}" y="${13+Math.floor(i/8)*8}" rx="1.3" width="6.5" height="6.5" fill="${[0,1].includes((i%8-Math.floor(i/8)+8)%8)?'#c75b22':'currentColor'}"/>`)
+  } else if(id==='renaming'){
+    const {permutation}=read(id).config.codebooks[1]
+    art=sample(8,i=>`<path d="M${17+i*14} 19v6 C${17+i*14} 45 ${17+permutation[i]*14} 45 ${17+permutation[i]*14} 65v6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="${17+i*14}" cy="19" r="3" fill="currentColor"/><circle cx="${17+i*14}" cy="71" r="3" fill="currentColor"/>`)
   } else if(id==='compare'){
     art=sample(8,i=>`<rect x="${20+i*12}" y="18" width="9" height="54" rx="2" fill="currentColor" opacity="${i===5?1:.14}"/>`)
   } else {
@@ -43,29 +52,15 @@ function illustration(id) {
 }
 
 export function gallery(t) {
+  const cards=studies(t).map(({id,title,brief},i)=>`<a class="card" href="${id}.html">
+  <div class="card-top"><span class="tag">${t('实验','Experiment')} ${num(i)}</span>${illustration(id)}</div>
+  <h3>${title} ${icon('arrow')}</h3><p>${brief}</p></a>`)
   return `<div class="page-top"><div class="eyebrow">Tensor Lab / 02</div>
   <h1>${t('机器学习实验','Machine learning experiments')}</h1>
   <p>${t('从手写的 0 开始。先猜模型会怎么答，再改动输入，用五次训练的结果检查猜想。','Start with a handwritten zero. Predict what the model will do, change the input, then check your intuition against five training runs.')}</p></div>
-  <div class="chapters">${studies(t).map(({id,title,brief},i)=>`<a class="card" href="${id}.html">
-  <div class="card-top"><span class="tag">${t('实验','Experiment')} ${num(i)}</span>${illustration(id)}</div>
-  <h3>${title} ${icon('arrow')}</h3><p>${brief}</p></a>`).join('')}</div>`
-}
-
-function select(id,label,choices,selected) {
-  return `<label>${label}<select id="${id}">${Object.entries(choices).map(([v,name])=>`<option value="${v}" ${v===String(selected)?'selected':''}>${name}</option>`).join('')}</select></label>`
-}
-
-function stats(labels) {
-  return `<div class="numbers" aria-live="polite">${Object.entries(labels).map(([id,label])=>`<div><small>${label}</small><output id="${id}"></output></div>`).join('')}</div>`
-}
-
-function table(t,names,results,columns) {
-  const titles=[t('模型','Model'),t('参数量','Parameters'),...columns.map(([title])=>title)]
-  return `<div class="scroll" tabindex="0"><table><thead><tr>${titles.map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>
-  ${Object.entries(names).map(([model,label])=>{
-    const runs=results.filter(r=>r.model===model)
-    return `<tr><th scope="row">${label}</th><td>${count(runs[0].parameters)}</td>${columns.map(([,value])=>`<td>${value(runs)}</td>`).join('')}</tr>`
-  }).join('')}</tbody></table></div>`
+  <div class="chapters experiments">${cards.slice(0,6).join('')}</div>
+  <div class="section-head further"><h2>${t('从实验到研究','From experiments to research')}</h2><span>07 – 08</span></div>
+  <div class="chapters advanced">${cards.slice(6).join('')}</div>`
 }
 
 export function experiment(t,{id,title,page},i){
@@ -189,6 +184,6 @@ function discovery(t,{config,phases,results}){
     <p>${t('沿用','Use the ')}<a href="research.html">${t('组合泛化实验','held-out pairs')}</a>${t('的划分。比如查询 (5,5)，要找的记录编号是 (2,5)。第一格取钟面上的和，第二格照抄。64 种查询中有 48 种参与训练，16 种留作测试。普通测试把正确答案和七个随机干扰项混在一起，并列时取最小的值。只看第二格也能答对 66.80%。',' from the previous experiment. Query (5,5) asks for key (2,5). Add the two digits on the clock and copy the second. Training sees 48 of 64 pairs. The ordinary test mixes the answer with seven random distractors and breaks ties by smallest value. Matching just the second field already scores 66.80%.')}</p>
     <p>${t('严格测试中，八个候选项的第二格都对，正确答案必须独占第一。五次训练合计有 10,240 次普通测试、80 次严格测试。每种编号方案从头训练，表中只列出预留查询的结果。','In the strict test, all eight candidates have the correct second field. The target must win outright. Five runs give 10,240 ordinary tests and 80 strict tests for each encoding. Each encoding trains afresh. Only held-out queries appear below.')}</p>
     ${table(t,names,results,tests)}
-    <p>${t('固定角度把可见编号直接乘 45°。学习角度的模型从随机位置开始，换名后普通准确率达到 85.86%，严格测试却只答对 33/80。四项乘积也能表示相同的角度打分函数，训练后却只答对 5/80。能表示某条规则，和训练能否找到它，是两个问题。这里只试了一种换名，严格测试还同时改变了并列规则。','Fixed angles multiply visible labels by 45°. Learned angles start at random. After renaming they reached 85.86% on ordinary tests but won only 33/80 strict comparisons. Four free products can represent the same angle score, yet won only 5/80. Expressing a rule and finding it in training are separate questions. We tried one renaming. The strict test also changes tie handling.')}</p>`
+    <p>${t('固定角度把可见编号直接乘 45°。学习角度的模型从随机位置开始，换名后普通准确率达到 85.86%，严格测试却只答对 33/80。四项乘积也能表示相同的角度打分函数，训练后却只答对 5/80。能表示某条规则，和训练能否找到它，是两个问题。这里只试了一种换名，严格测试还同时改变了并列规则。','Fixed angles multiply visible labels by 45°. Learned angles start at random. After renaming they reached 85.86% on ordinary tests but won only 33/80 strict comparisons. Four free products can represent the same angle score, yet won only 5/80. Expressing a rule and finding it in training are separate questions. We tried one renaming. The strict test also changes tie handling.')} <a href="renaming.html">${t('实验 08 把这两种影响分开。','Experiment 08 separates those effects.')}</a></p>`
   }
 }

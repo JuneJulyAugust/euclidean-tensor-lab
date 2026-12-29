@@ -1,8 +1,8 @@
 # Euclidean Tensor Lab
 
-[中文说明](README.zh.md) · [Start the English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [Six interactive experiments](https://junejulyaugust.github.io/euclidean-tensor-lab/en/experiments.html)
+[中文说明](README.zh.md) · [Start the English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [Eight interactive experiments](https://junejulyaugust.github.io/euclidean-tensor-lab/en/experiments.html)
 
-Can a model use familiar numbers in an unfamiliar combination? On one controlled lookup task, a one-layer Transformer got 99.46% of familiar queries and 25.71% of withheld queries right. A four-weight model given the correct periodic feature among its choices ranked every answer first. The rule is built into the feature set. The [research notebook](experiments/transfer.md) explains what the model learned, what we supplied, and how to tell the difference.
+What changes if one table can read both fields of a query at once? [Chapter 6](chapters/06.en.md) proves that the original model cannot solve four cases together. [Experiment 07](experiments/joint.md) replaces one table with a three-index table. When all query pairs appeared in training, the new model answered all 10,240 ordinary tests correctly. After training on just 48 pairs it got only 423 of 10,240 ordinary tests on the remaining pairs right. [Inspect the eight scores for any query](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html).
 
 ## Learn by running the examples
 
@@ -19,7 +19,7 @@ This independent study project separates exact tensor restrictions, approximate 
 
 ## Reproduce the experiments
 
-Each study uses five seeds. The digit study uses [UCI handwriting data](data/optdigits/README.md) from different writers in training and testing. The other five studies generate their own examples. Compare models within a study. Tasks, features, parameter counts and metrics differ.
+Each study uses five seeds. The digit study uses [UCI handwriting data](data/optdigits/README.md) from different writers in training and testing. The other seven studies generate their own examples. Compare models within a study. Tasks, features, parameter counts and metrics differ.
 
 | Interactive study | What changes? | Methods and raw scores |
 | --- | --- | --- |
@@ -29,6 +29,8 @@ Each study uses five seeds. The digit study uses [UCI handwriting data](data/opt
 | [Retrieval](https://junejulyaugust.github.io/euclidean-tensor-lab/en/compare.html) | Change the matching rule while keeping the eight records fixed. | [Methods](experiments/README.md) · [Runs](data/runs.csv) |
 | [Unseen combinations](https://junejulyaugust.github.io/euclidean-tensor-lab/en/research.html) | Train on 48 query pairs and withhold 16. Test with and without the correct rule in the feature set. | [Methods](experiments/transfer.md) · [Runs](data/transfer_runs.csv) |
 | [Hidden circle](https://junejulyaugust.github.io/euclidean-tensor-lab/en/discovery.html) | Rename the symbols, learn their angles and test against harder distractors. | [Methods](experiments/discovery.md) · [Runs](data/discovery_runs.csv) |
+| [One more index](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html) | Replace one pair table with a triple table, then inspect all 64 queries. | [Methods](experiments/joint.md) · [Runs](data/joint_runs.csv) |
+| [Renaming symbols](https://junejulyaugust.github.io/euclidean-tensor-lab/en/renaming.html) | Separate initialization, ties and rival choice over eight renamings. | [Methods](experiments/renaming.md) · [Runs](data/renaming_runs.csv) |
 
 Use Python 3.13. The commands below write to a separate directory so the published runs stay intact.
 
@@ -43,6 +45,8 @@ python experiments/completion.py --output test-results/replay
 python experiments/run.py --output test-results/replay
 python experiments/transfer.py --output test-results/replay
 python experiments/discovery.py --output test-results/replay
+python experiments/joint.py --output test-results/replay
+python experiments/renaming.py --output test-results/replay
 ```
 
 Run any one training script independently. The [data dictionary](data/README.md) explains how the raw scores, example predictions and summaries relate.

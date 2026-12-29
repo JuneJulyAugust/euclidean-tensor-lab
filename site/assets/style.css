@@ -354,3 +354,57 @@ nav a span+span{display:none}
   .coordinates{font-size:12px}
   .experiment .numbers output{font-size:16px}
 }
+
+/* Follow-up studies */
+.further{margin-top:54px}
+.advanced{grid-template-columns:repeat(2,minmax(0,1fr))}
+.advanced .card:first-child{background:#f0f4ff}
+.advanced .card:last-child{background:#eaf7f6}
+.experiment>.study-tools{padding-bottom:20px;border-bottom:1px solid var(--line);justify-content:space-between}
+.score-heading{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:15px;flex-wrap:wrap}
+.score-heading output,#joint-query{font:15px var(--mono);color:var(--blue)}
+#contest button{color:white;font:16px var(--mono)}
+#contest button.hit{background:#204dde}
+#contest button.miss{background:#b64714}
+#contest button[aria-pressed=true]::after{inset:6%;background:none;border:2px solid white;border-radius:4px}
+#logits{margin:12px 0}
+.logit{display:grid;grid-template-columns:60px auto 74px;font:14px/2.3 var(--mono);color:var(--muted);gap:8px}
+.logit span:last-child{text-align:right}
+.logit.target{color:var(--blue);background:#f1f5ff}
+.axis{position:relative}
+.axis::before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:1px solid #adbcd5}
+.axis i{position:absolute;top:35%;height:30%;background:#9daecb;border-radius:2px}
+.target .axis i{background:var(--blue)}
+.gap-check{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.experiment .gap-check .note{text-align:left;margin:4px 0 12px}
+#cases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#cases button{font:14px/1.6 var(--mono);color:var(--muted);padding:7px}
+#cases [aria-pressed=true],#cases button:hover{border-color:var(--blue);background:var(--pale)}
+#cases strong{display:block;color:var(--ink)}
+#mapping{width:100%;display:block;max-width:390px;margin:auto;font-family:var(--mono)}
+.metric-bars{display:grid;gap:22px}
+.track{background:#edf1f8;height:13px;margin-top:5px;border-radius:3px}
+.track i{display:block;height:100%;border-radius:inherit;background:var(--blue)}
+.metric-bars>div:first-child i{background:#7187aa}
+.metric-bars>div:last-child i{background:#14827d}
+@media(max-width:850px){
+  .experiment>.study-tools label{justify-content:space-between;width:100%;margin:0}
+  .experiment>.study-tools{gap:12px}
+  .experiment .numbers{margin-top:15px}
+}
+@media(max-width:590px){
+  .advanced{grid-template-columns:1fr}
+  .further{margin-top:36px}
+  #cases{grid-template-columns:1fr 1fr}
+  .logit{font-size:13px;grid-template-columns:50px auto 64px}
+  .metric-bars .score-heading{font-size:14px;gap:4px}
+  .experiment .matrix button{font-size:14px}
+}
+
+.indexed{width:min(100%,349px);margin:auto;display:grid;grid-template-columns:21px 1fr;grid-template-rows:21px auto;gap:3px}
+.column-labels,.row-labels{display:grid;align-items:center;justify-items:center;gap:3px;font:13px var(--mono);color:var(--muted)}
+.column-labels{grid-column:2;grid-template-columns:repeat(8,1fr)}
+.row-labels{grid-template-rows:repeat(8,1fr)}
+.indexed .active{color:var(--blue);font-weight:bold}
+.trace{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;font-size:15px;margin-top:12px}
+.trace output{font:18px var(--mono);color:#a63b09}
