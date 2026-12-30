@@ -25,10 +25,10 @@
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
 <div class="reference-bar"><div class="wrap">
-  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.4.0">最新发布 <b>v0.4.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.5.0">最新发布 <b>v0.5.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
   <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">数学速查</button>
 </div></div>
-<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="手写数字学习路径"><a href="mnist.html" >1 · 分解模板</a><a href="network.html" >2 · 隐藏层</a><a href="bounds.html" >3 · 信息下界</a><a href="repair.html" aria-current="page">4 · 补一次测量</a><a href="crossing.html" >5 · 匹配层</a><a href="attention.html" >6 · Transformer</a><a href="attention-bound.html" >7 · 注意力宽度</a><a href="attention-distance.html" >8 · 改写注意力</a><a href="attention-audit.html" >9 · 改判复查</a><a href="research.html" >10 · 训练后压缩</a></nav><article>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="手写数字学习路径"><a href="mnist.html" >1 · 分解模板</a><a href="network.html" >2 · 隐藏层</a><a href="bounds.html" >3 · 信息下界</a><a href="repair.html" aria-current="page">4 · 补一次测量</a><a href="probe-axes.html" >5 · 行和列</a><a href="crossing.html" >6 · 匹配层</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · 注意力宽度</a><a href="attention-distance.html" >9 · 改写注意力</a><a href="attention-audit.html" >10 · 改判复查</a><a href="research.html" >11 · 训练后压缩</a></nav><article>
     <a class="eyebrow" href="mnist.html">MNIST / 从识别到下界</a>
     <h1>只加一次测量，应该读哪里？</h1>
     <p>只给网络补一个读数，两种做法谁更好？在 135 组 MNIST 比较里，按训练图的行列关系选模板，每一组的测试分差误差都更小。但把各种像素变化同等看待时，每一组的最坏方向都变差了。下面从0 和 7 这对数字 开始找原因。</p><details class="outline" id="outline">
@@ -251,11 +251,12 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <pre><code class="language-sh">python experiments/probes.py test-results/mnist-raw/mnist.npz --output test-results/replay
 python experiments/probe_validation.py test-results/mnist-raw/mnist.npz --output test-results/replay
 </code></pre>
-<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/probes.py#L115-L165">逐对比较和十分类实现</a>保留了七种二分类设置和六种十分类设置的中间量。每行的 <code>sse</code> 是分差误差平方和，<code>norm</code> 是原像素坐标下的残差长度。加权改变了近似旧表的系数和新增方向两者，不能把所有收益归给新增的一项。</p>
-<p>已有工作研究过<a href="https://arxiv.org/abs/1802.05981">秩 1 神经元</a>和<a href="https://arxiv.org/abs/1404.1377">逐个添加秩 1 矩阵</a>。本页把这些思路用于已训练网络的分差复现，报告可重跑的比较，尚未确立方法的首创性。这里使用矩阵逼近。下一节的<a href="crossing.html">匹配层下界</a>才直接使用多位置张量欧氏几何。</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/probes.py#L115-L175">逐对比较和十分类实现</a>保留了七种二分类设置和六种十分类设置的中间量。每行的 <code>sse</code> 是分差误差平方和，<code>norm</code> 是原像素坐标下的残差长度。加权改变了近似旧表的系数和新增方向两者，不能把所有收益归给新增的一项。</p>
+<p>已有工作研究过<a href="https://arxiv.org/abs/1802.05981">秩 1 神经元</a>和<a href="https://arxiv.org/abs/1404.1377">逐个添加秩 1 矩阵</a>。本页把这些思路用于已训练网络的分差复现，报告可重跑的比较，尚未确立方法的首创性。这里使用矩阵逼近。后面的<a href="crossing.html">匹配层下界</a>才直接使用多位置张量欧氏几何。</p>
 <p>三组汇总数据都支持行列亮度有用，保留行列间关系还有额外收益。这里尚未分清额外收益主要来自行还是列。下一次在同一划分和预算下，只恢复行之间的联系。如果三个种子的误差都比只留对角线更低，行的联系就有独立贡献。否则应检验它是否需要与列的联系同时使用。</p>
+<p><a href="probe-axes.html">下一节拆开行和列</a>。我们保留同一批旧读数，逐一恢复两侧关系，再检查它们的作用能否相加。</p>
 
-    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="crossing.html">下一节 →</a></div>
+    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="probe-axes.html">下一节 →</a></div>
   </article></div></main>
 <footer class="wrap"><span>Tensor Lab <span class="muted">/</span> 开放学习与研究项目</span>
 <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">代码与数据 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
