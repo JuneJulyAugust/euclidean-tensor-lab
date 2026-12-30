@@ -1,3 +1,4 @@
+import {patterns, network} from './diagrams.mjs'
 import {shadow} from './assets/math.js'
 
 // Keep the row and column visible while evaluating each contribution.
@@ -10,24 +11,10 @@ function calculation(t, name, row, column) {
         axes: ['i', 'j'], symbol: 'P', start: 1,
         notes: [t('相乘','Product')]
       }
-    case 'wire':
-      return {
-        terms: [[3, Number(row === 0 && column === 0)], [7, Number(row === 1 && column === 1)]],
-        label: t('屏幕与存档', 'Screen and archive'),
-        axes: ['j', 'k'], symbol: 'R', start: 2,
-        notes: ['i=0', 'i=1']
-      }
-    case 'report':
-      return {
-        terms: [[[3, 2][row], [1, 2][column]], [[7, 4][row], column]],
-        label: t('分钟与报告列', 'Minute and report column'),
-        axes: ['i', 'k'], symbol: 'Z', start: 1,
-        notes: ['j=0', 'j=1']
-      }
     case 'repair':
       return {
         terms: [[Number(0 === column), Number(1 === row)], [0 - 1, row - column]],
-        label: t('请求 01 的候选键', 'Candidate for request 01'),
+        label: t('固定 i,j 为 01，选择 k,l', 'Fix i,j at 01. Choose k,l'),
         axes: ['k', 'l'], symbol: 'Y', start: 2,
         notes: [t('交换', 'Swap'), t('修正', 'Repair')]
       }
@@ -76,27 +63,6 @@ function cellWalk(t, md, name) {
   </section>`
 }
 
-function cameraSwitch(t, md) {
-  const readings = [3,7]
-  const label = t('点选屏幕要读取的摄像头','Choose a camera for the screen')
-  const screens = readings.map((value,j) => {
-    const inputs = readings.map((count,i) => {
-      const pass = Number(i === j)
-      const term = md.renderInline(`$${count}\\times ${pass}=${count*pass}$`)
-      return `<div class="feed ${pass?'selected':''}"><span>${t('摄像头','Camera')} ${i}</span>${term}
-        <b>${pass?t('放行','Pass'):t('拦下','Block')}</b></div>`
-    })
-    const total = md.renderInline(`$${j===0?value:0}+${j===1?value:0}=${value}$`)
-    return `<div data-answer ${j===1?'':'hidden'}>${inputs.join('')}
-      <div class="reading">${t('屏幕读数','Display')} ${total}</div></div>`
-  })
-  return `<section class="walk" data-choice aria-label="${label}">
-    <span class="tag">${label}</span>
-    <div class="cameras">${readings.map((_,i) => `<button aria-pressed="${i===1}">${t('摄像头','Camera')} ${i}</button>`).join('')}</div>
-    <div aria-live="polite" aria-atomic="true">${screens.join('')}</div>
-  </section>`
-}
-
 function projections(t) {
   const angles = [0, 45, 90, 135]
   const label = t('比较三角形在四个方向的宽度','Compare the triangle in four directions')
@@ -136,53 +102,53 @@ function projections(t) {
 // Every answer explains the calculation, including the common wrong turns.
 const checks = [
   [
-    ['把权重换成 $(1,0)$，读数 $(3,7)$ 会输出什么？','With weights $(1,0)$, what do the readings $(3,7)$ give?'],
-    ['3', '7', '10'], 0,
-    ['第一项留下，第二项归零。$3×1+7×0=3+0=3$。','Keep the first term and zero the second. $3×1+7×0=3+0=3$.'],
-    ['要读到第二项 7，需要 $(0,1)$。题目把 1 放在第一个位置。','Reading 7 needs $(0,1)$. Here the one is in the first position.'],
-    ['两项都留下才是 10。看第二个权重，$7×0=0$。','Ten keeps both readings. Check the second weight, $7×0=0$.']
+    ['把 $(3,7)$ 和 $(1,0)$ 的对应格相乘，再相加，结果是多少？','Multiply matching entries of $(3,7)$ and $(1,0)$ and add. What do you get?'],
+    ['3','7','10'], 0,
+    ['第一项留下，第二项归零。$3×1+7×0=3+0=3$。','Keep the first term. $3×1+7×0=3+0=3$.'],
+    ['要取第二项 7，需要 $(0,1)$。题目把 1 放在第一个位置。','Reading 7 needs $(0,1)$. Here the one is in the first position.'],
+    ['两项都留下才是 10。看第二个权重，$7×0=0$。','Ten keeps both entries. Check the second weight, $7×0=0$.']
   ],
   [
-    ['仍要求 $i=j=k$。把读数改成 $(3,9)$，$R_{10}$ 是多少？','Keep $i=j=k$ and change the readings to $(3,9)$. What is $R_{10}$?'],
-    ['3','0','9'], 1,
-    ['3 来自 $i=0$，但此处 $j=1$。先检查屏幕编号。','The 3 comes from $i=0$, but the screen here requests $j=1$.'],
-    ['屏幕选 1，存档选 0。没有一个输入同时等于两者。$3×0+9×0=0$。','Screen 1 and archive 0 disagree. Neither input matches both. $3×0+9×0=0$.'],
-    ['9 会到达 $R_{11}$。检查第二个下标，这里存档选了 0。','The 9 reaches $R_{11}$. Check the second index. The archive selected 0 here.']
+    ['二值相等表的两列是 $(1,0)$ 和 $(0,1)$。最少用几个外积？','The binary equality table has columns $(1,0)$ and $(0,1)$. How many outer products does it need at minimum?'],
+    ['1','2','4'], 1,
+    ['一个外积的所有列都是同一列的倍数。这两列做不到。','One outer product gives multiples of one column. These columns point in different directions.'],
+    ['一项填左上角，一项填右下角。两列不成比例，一项不够。','One term fills the top left, one the bottom right. The columns are independent so one term fails.'],
+    ['表有四格，但只要填两个 1。试试把两个对角格分开。','There are four cells but only two ones. Fill the diagonal cells separately.']
   ],
   [
-    ['三边长仍是 3、4、5。三处共享一个四选一的编号，代价是多少？','The sides still measure 3, 4 and 5. All sites share one of four labels. What does it cost?'],
-    ['6','24','12'], 2,
-    ['6 是一个比特的代价。四种选择可写作 00、01、10、11，需要两个比特。','Six buys one bit. The choices 00, 01, 10, 11 use two bits.'],
-    ['4 是可选编号数。求的是 2 的几次方等于 4，然后再乘半周长。','Four counts labels. Find the power of 2 that gives 4 before multiplying by the half-perimeter.'],
-    ['半周长 $(3+4+5)/2=6$，两比特选出四种编号。$6×2=12$。','The half-perimeter is $(3+4+5)/2=6$. Two bits select four labels. $6×2=12$.']
+    ['按顺时针顺序读到 $0110$。修正项 $(i-j)(k-l)$ 是多少？','The clockwise pattern is $0110$. What is the correction $(i-j)(k-l)$?'],
+    ['1','0','−1'], 2,
+    ['第一个差是 $0-1$，第二个差是 $1-0$。两者异号。','The differences $0-1$ and $1-0$ have opposite signs.'],
+    ['总结果为零，因为交换项是 1，修正项要抵消它。','The total is zero. The swap gives 1, so the correction must cancel it.'],
+    ['$(0-1)(1-0)=(-1)×1=-1$，与交换项 1 相加得 0。','$(0-1)(1-0)=(-1)×1=-1$. Adding the swap term 1 gives 0.']
   ],
   [
-    ['报告仍用第二列权重 $(2,1)$。第二分钟改为 $(2,5)$，新分数是多少？','Keep the second column of weights $(2,1)$. Change the second minute to $(2,5)$. What is the new score?'],
-    ['9','7','8'], 0,
-    ['选新的一行和原来的第二列。$2×2+5×1=4+5=9$。','Take the new row and the old second column. $2×2+5×1=4+5=9$.'],
-    ['直接相加得到 7。第一台摄像头还要乘以 2。','Adding the readings gives 7. The first camera has weight 2.'],
-    ['8 是旧读数 $(2,4)$ 算出的结果。末项增加了 1，权重是 1。','Eight used the old row $(2,4)$. Its last entry rose by one with weight 1.']
+    ['一条长度为 5 的线允许两个编号。它的价格是多少？','A wire of length 5 allows two labels. What is its price?'],
+    ['1','5','10'], 1,
+    ['一个比特可以表示两个编号。还要乘以长度。','One bit selects one of two labels. Multiply by length as well.'],
+    ['因为 $2^1=2$，所以 $5\\log_2 2=5×1=5$。','Since $2^1=2$, we get $5\\log_2 2=5×1=5$.'],
+    ['两个编号只需要一位。四个编号才需要两位。','Two labels need one bit. Four labels would take two bits.']
   ],
   [
-    ['请求 10，候选 01。交换项给 1。修正项应给多少？','Request 10, candidate 01. The swapped term gives 1. What correction do we need?'],
-    ['0','−1','1'], 1,
-    ['目标是零，修正项要让已有的 1 消失。','The target is zero. The correction must cancel the existing 1.'],
-    ['$(1-0)(0-1)=1×(-1)=-1$，两项之和是零。','$(1-0)(0-1)=1×(-1)=-1$, so the terms sum to zero.'],
-    ['再加 1 会得到 2。检查候选那一边，$0-1=-1$。','Adding 1 would give 2. On the candidate side $0-1=-1$.']
+    ['边长为 3、4、5 的三角形，三个顶点共享一个比特的价格是多少？','On a triangle with sides 3, 4 and 5, what is the price of one bit shared by all three vertices?'],
+    ['5','6','12'], 1,
+    ['5 只量了最长边。还有一个顶点要共享。','Five measures only the longest side. A third vertex also shares the bit.'],
+    ['一位乘以半周长，$(3+4+5)/2=12/2=6$。','Multiply one bit by the half-perimeter, $(3+4+5)/2=12/2=6$.'],
+    ['周长 12 对应三条独立的线，每条各带一位。','The full perimeter 12 would buy three independent wires carrying one bit each.']
   ],
   [
-    ['只有两条记录，值为 3、7。分数都为 0。Softmax 加权输出是多少？','Two records hold 3 and 7. Both scores are 0. What is the softmax-weighted output?'],
-    ['0','7','5'], 2,
-    ['分数为零时指数是 $e^0=1$。把两个 1 各除以总和。','A zero score gives $e^0=1$. Divide each of the two ones by their sum.'],
-    ['7 是较大的读数。两个分数相同，两个权重就相等。','Seven is the larger reading. Equal scores give equal weights.'],
-    ['两个权重都是 $1/(1+1)=1/2$。输出为 $(3+7)/2=5$。','Both weights are $1/(1+1)=1/2$. The output is $(3+7)/2=5$.']
+    ['把两种分组的张量相加。单位正方形给出的额外价格上限是多少？','For the sum of the two splits, what extra price does the unit square allow?'],
+    ['0','2','4'], 1,
+    ['要允许在两种方案间选择。这个选择可以用一个共享比特表示。','Allow for the choice of split. A shared bit can encode it.'],
+    ['两种选择要一位。正方形的半周长为 $4/2=2$，一位的价格就是 2。','Two choices take one bit. Its price is the half-perimeter $4/2=2$.'],
+    ['4 是周长。一位共享选择只需按半周长计价。','Four is the perimeter. One shared choice costs the half-perimeter.']
   ],
   [
-    ['配对模型的三个分差为 $g_{00}=3$、$g_{04}=-1$、$g_{40}=-2$。最后一个 $g_{44}$ 是多少？','A pair model gives $g_{00}=3$, $g_{04}=-1$ and $g_{40}=-2$. What is $g_{44}$?'],
-    ['−3','−6','6'], 1,
-    ['$-3$ 是右边两项的和。左边还有一个 $+3$ 要减掉。','The right sum is $-3$. Remember the $+3$ already on the left.'],
-    ['$3+g_{44}=-1-2=-3$。两边减 3 得 $-6$，最后一题需要正号，所以必错。','$3+g_{44}=-1-2=-3$. Subtract 3 to get $-6$. This last case needs a positive sign, so it fails.'],
-    ['若填 6，左边是 $3+6=9$，右边却是 $-1-2=-3$。','Using 6 gives $3+6=9$ on the left but $-1-2=-3$ on the right.']
+    ['两个分数 4 和 2 都减去 3。新的第一名领先多少？','Subtract 3 from both 4 and 2. How far ahead is the new winner?'],
+    ['1','2','3'], 1,
+    ['1 是新的最高分。还要从它减去第二名的分数。','One is the new top score. Subtract the second score from it.'],
+    ['新分数为 1 和 $-1$。差为 $1-(-1)=1+1=2$，与原来相同。','The scores are 1 and $-1$. The gap stays $1-(-1)=1+1=2$.'],
+    ['3 是共同减掉的量。计算差时它会抵消。','Three is the common shift. It cancels in the difference.']
   ]
 ]
 
@@ -197,6 +163,7 @@ export function checkpoint(t, md, index) {
 }
 
 export function courseFigure(t, md, name) {
-  if (name === 'cameras') return cameraSwitch(t, md)
+  if (name === 'corners') return patterns(t)
+  if (name === 'network') return network(t)
   return name === 'projections' ? projections(t) : cellWalk(t, md, name)
 }

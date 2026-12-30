@@ -156,7 +156,7 @@ Hold all other parameters fixed while varying one. Collect these derivatives in 
 
 Describe a small image by two numbers, say 3 units of ink on the left and 7 on the right. These inputs are features. Give the image score $2\times3+(-1)\times7+4=6-7+4=3$. If training can change both multipliers and the added 4, we have three learnable parameters. The 4 is a bias. It survives even when both inputs are zero.
 
-Given camera label 1, a lookup can pass a vector such as $(0.2,-0.4)$ to the next computation. This vector representation of a label is an embedding. A learned table of 8 rows and 2 numbers per row contains $8\times2=16$ parameters.
+Given digit label 1, a lookup can pass a vector such as $(0.2,-0.4)$ to the next computation. This vector representation of a label is an embedding. A learned table of 8 rows and 2 numbers per row contains $8\times2=16$ parameters.
 
 ## Error and root mean square error, RMSE · 误差、均方根误差
 
@@ -199,3 +199,21 @@ Algebraic independence over the rationals requires ruling out every nonzero poly
 Start with real $s=2$. Add $1/n^s$ from $n=1$ onward. The first three terms give $1+1/4+1/9=(36+9+4)/36=49/36$. The limit of the partial sums is called $\zeta(2)$. For $s=3$ the first three terms become $1+1/8+1/27$.
 
 A complex number $s=a+bi$ has real part $a$ and imaginary part $b$, with $i^2=-1$. The series above works when $a>1$. Reaching points with real part $1/2$ requires extending the function using complex analysis. An input where the extended function equals 0 is a zero. Direct summation of the original series fails there.
+
+## Mean width, price H, W · 平均宽度与定价
+
+Project three points onto a line at $-1,2,4$. The width in this direction is $4-(-1)=5$. Average the widths over evenly spaced directions. Divide by the average for a unit segment. The limit as directions get denser is $W$. For a convex polygon, $W$ is half its perimeter. A unit square gives $4/2=2$. Sharing one bit across the four corners costs $H$ equal to 2. Two diagonals carrying independent bits cost $\sqrt2+\sqrt2=2\sqrt2$.
+
+## Singular value decomposition, SVD, truncation · 奇异值分解与截断
+
+A two-by-two matrix with 3 at top left, 1 at bottom right and zeros elsewhere is a sum of outer products.
+
+$$
+3(1,0)\otimes(1,0)+(0,1)\otimes(0,1).
+$$
+
+On each side the vectors have length 1 and dot product 0. The nonnegative coefficients 3 and 1 in this decomposition are singular values. Truncating to one term keeps the term for 3. The bottom right changes from 1 to 0. The total squared error is $0+0+0+1=1$.
+
+## Convolution, kernel, window · 卷积与窗口
+
+For pixels $(1,4,2)$ slide the weights $(-1,1)$ from the first pair to the next. The dot products are $-1+4=3$ and $-4+2=-2$. Positive indicates rising brightness, negative falling. Image convolution layers extend this to rows and columns. The small table of shared weights is called a kernel. This uses the neural-network convention of keeping the weights in their stored order.

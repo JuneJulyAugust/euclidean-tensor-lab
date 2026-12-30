@@ -1,67 +1,84 @@
 # Euclidean Tensor Lab
 
-[中文说明](README.zh.md) · [Start the English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [Eight interactive experiments](https://junejulyaugust.github.io/euclidean-tensor-lab/en/experiments.html)
+[中文说明](README.zh.md) · [English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/)
 
-Two traffic cameras count 3 and 7 cars. Why would a screen show 7 and an archive file it under the wrong camera? [Choose a camera](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-01.html#step-2), then [trace the filing error](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-01.html#step-4). The same readings return in a matrix product, a search problem and an attention calculation. Each chapter ends with a new case and feedback for each answer.
+[Fill the corners of a square with zeros and ones](https://junejulyaugust.github.io/euclidean-tensor-lab/en/prelude.html). Read clockwise from the top left. In 0101 both diagonals have matching ends, so the answer is 1. Change the third digit and 0111 fails, giving 0. If each lookup table can read only two adjacent corners, how many products must we add to get the right answer on all 16 inputs?
 
-## Learn by running the examples
+If each term multiplies the results of a top and a bottom lookup, we need at least four terms. Allow left and right lookups as a second grouping and two terms suffice. What happens when the labels grow longer? **Euclidean geometry of tensors** places indices at points in space and uses lengths and projections to measure the cost of shared information. If the target costs more than the budget allows, one inequality rules out a whole family of formulas.
 
-Start with [a loop that reads one number from a list](chapters/prelude.en.md). High school algebra and some Python are enough to begin. Each lesson has editable examples and worked exercises. Python runs locally in your browser. Its first use loads about 12 MB of runtime files before compression. Each run starts a new interpreter. Run only code you trust.
+## Contents
 
-| Question | Read | Try |
-| --- | --- | --- |
-| How does an index carry a bit? | [Shared indices](chapters/01.en.md) · [Geometric price](chapters/02.en.md) | [Rotate a projection](https://junejulyaugust.github.io/euclidean-tensor-lab/en/lab.html#triangle) |
-| How much work can products share? | [Tensor rank](chapters/03.en.md) · [Crossed routes](chapters/04.en.md) | [Change the matrix shape](https://junejulyaugust.github.io/euclidean-tensor-lab/en/lab.html#matrix) |
-| What does a correct answer conceal? | [Ranking and rounding](chapters/05.en.md) · [Learning and attention](chapters/06.en.md) | [Compare trained retrieval models](https://junejulyaugust.github.io/euclidean-tensor-lab/en/compare.html) |
-| How do the mathematical claims fit together? | [Seven guides](https://junejulyaugust.github.io/euclidean-tensor-lab/en/frontier.html) | [Check the original statements](https://github.com/openai/math/blob/main/history.md) |
+[Course](#1-start-with-high-school-algebra) · [MNIST](#2-recognizing-handwritten-mnist-digits) · [Reproduction](#3-reproduce-the-measurements) · [Site ZIP](#4-run-the-packaged-site) · [Build and release](#5-build-and-extend-the-site)
 
-This independent study project separates exact tensor restrictions, approximate retrieval and empirical learning. The December 2026 papers have different formalization scopes. The guides link the individual statements and checks. The included tests check this project's computations.
+## 1. Start with high school algebra
 
-In studies 07 and 08, copy the address after changing a control. [Open the withheld query (5, 5)](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html#model=joint&regime=split&seed=0&i=5&j=5) and switch languages. Both pages show the same trial. Only experiment settings travel with the link. Edits to Python cells stay in the current page.
+| Lesson | What you can check |
+| --- | --- |
+| [01 · How many products for a wire?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-01.html) | Build an outer product from two vectors. See why one product cannot fill four cells correctly. |
+| [02 · Two wires transpose a matrix](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-02.html) | Check the two terms cell by cell. Add a third label and find a counterexample. |
+| [03 · Pricing a tensor](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-03.html) | Place two sites five units apart. Compare moving a site with changing its label. |
+| [04 · The geometry of sharing](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-04.html) | Rotate a projection and derive why sharing one bit on a 3–4–5 triangle costs six. |
+| [05 · A geometric lower bound](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-05.html) | Prove that for 32-bit labels, even $2^{32}$ products per grouping are too few. |
+| [06 · Scores or just the winner?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-06.html) | Change every class score by the same amount. Check why the winner stays put. |
 
-## Reproduce the experiments
+Move the auxiliary points in the [geometry lab](https://junejulyaugust.github.io/euclidean-tensor-lab/en/lab.html) to see the bound change. Edit and run the Python exercises in your browser. The first run loads about 12 MB of files before compression. Each run starts a new interpreter. Run only code you trust.
 
-What changes if one table can read both fields of a query at once? [Chapter 6](chapters/06.en.md) proves that the original model cannot solve four cases together. [Experiment 07](experiments/joint.md) replaces one table with a three-index table. When all query pairs appeared in training, the new model answered all 10,240 ordinary tests correctly. After training on just 48 pairs it got only 423 of 10,240 ordinary tests on the remaining pairs right. [Inspect the eight scores for any query](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html).
+[Eight proof guides](https://junejulyaugust.github.io/euclidean-tensor-lab/en/frontier.html) start from hand calculations and identify the theorems used and the scope of formal checks. Start with [the classical Riemann hypothesis](https://junejulyaugust.github.io/euclidean-tensor-lab/en/classical-riemann.html), then compare [the extension to Dedekind zeta functions](https://junejulyaugust.github.io/euclidean-tensor-lab/en/riemann.html). This project's tests check course computations. Each guide links to the full research arguments.
 
-Each study uses five seeds. The digit study uses [UCI handwriting data](data/optdigits/README.md) from different writers in training and testing. The other seven studies generate their own examples. Compare models within a study. Tasks, features, parameter counts and metrics differ.
+## 2. Recognizing handwritten MNIST digits
 
-| Interactive study | What changes? | Methods and raw scores |
-| --- | --- | --- |
-| [Handwritten digits](https://junejulyaugust.github.io/euclidean-tensor-lab/en/digits.html) | Shift a digit one column. Compare low-rank templates, full templates and a Transformer. | [Methods](experiments/digits.md) · [Runs](data/digits_runs.csv) |
-| [Left or right](https://junejulyaugust.github.io/euclidean-tensor-lab/en/turns.html) | Rotate a path or reflect it. Which features keep the sign of the turn? | [Methods](experiments/turns.md) · [Runs](data/turns_runs.csv) |
-| [Tensor completion](https://junejulyaugust.github.io/euclidean-tensor-lab/en/completion.html) | Reveal 25%, 50% or 75% of a table and predict the same missing entries. | [Methods](experiments/completion.md) · [Runs](data/completion_runs.csv) |
-| [Retrieval](https://junejulyaugust.github.io/euclidean-tensor-lab/en/compare.html) | Change the matching rule while keeping the eight records fixed. | [Methods](experiments/README.md) · [Runs](data/runs.csv) |
-| [Unseen combinations](https://junejulyaugust.github.io/euclidean-tensor-lab/en/research.html) | Train on 48 query pairs and withhold 16. Test with and without the correct rule in the feature set. | [Methods](experiments/transfer.md) · [Runs](data/transfer_runs.csv) |
-| [Hidden circle](https://junejulyaugust.github.io/euclidean-tensor-lab/en/discovery.html) | Rename the symbols, learn their angles and test against harder distractors. | [Methods](experiments/discovery.md) · [Runs](data/discovery_runs.csv) |
-| [One more index](https://junejulyaugust.github.io/euclidean-tensor-lab/en/joint.html) | Replace one pair table with a triple table, then inspect all 64 queries. | [Methods](experiments/joint.md) · [Runs](data/joint_runs.csv) |
-| [Renaming symbols](https://junejulyaugust.github.io/euclidean-tensor-lab/en/renaming.html) | Separate initialization, ties and rival choice over eight renamings. | [Methods](experiments/renaming.md) · [Runs](data/renaming_runs.csv) |
+[Open the recognition lab](https://junejulyaugust.github.io/euclidean-tensor-lab/en/mnist.html) and select test image #33, a 4. With seed 0, the full template model reads it as 6 and the convolutional network reads it as 4. On #62 the full model correctly picks 9 and the network picks 5. These examples illustrate disagreement. To measure accuracy, use [all test predictions](data/mnist_predictions.csv).
 
-Use Python 3.13. The commands below write to a separate directory so the published runs stay intact.
+**Limit rank during training.** Each digit has a 28 × 28 table of weights called a template. Limiting each template to a sum of four outer products takes 2,250 parameters in total. Full templates take 7,850.
+
+Each model trained for five passes over the same 60,000 images in the same order within each seed. Averaged over three seeds on the same 10,000 test images, accuracy was 92.03% for the rank limit of four and 92.48% for full templates. The [training notes](experiments/mnist.md) and [15 runs](data/mnist_runs.csv) also cover rank limits of one and eight and a convolutional network.
+
+**Compress after training.** The [research note](https://junejulyaugust.github.io/euclidean-tensor-lab/en/research.html) starts from the same trained full templates. At seed 0 they got 9,245 images right. Compressing each template directly to rank at most four gave 8,934 correct. Subtracting the mean of the ten templates from each one before the same compression gave 9,051.
+
+Subtraction alone preserves the winner. Compression can change it. At rank eight, subtracting the mean before compression changed the correct count by +5, −3 and −19 across seeds. The benefit depends on the compression level. Inspect [all counts](data/template_study.csv) and [scores on disagreements](data/template_examples.json).
+
+The bound in Chapter 5 requires exact equality in every cell. Recognizing a digit requires the correct class to win. Test accuracy must be measured separately. Earlier studies remain in the repository for offline reproduction only.
+
+For a [second check at four terms](data/template_validation.csv), train again on the first 55,000 training images. Centering gave 45, 40 and 42 additional correct answers on the same 5,000 held-out images.
+
+## 3. Reproduce the measurements
+
+Start at the repository root with Python 3.13. The [data loader](experiments/mnist.py#L25-L35) checks the [SHA-256 digest published by Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60) before reading the arrays.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r experiments/requirements.txt
 python -m unittest discover -s experiments -v
-python experiments/digits.py --output test-results/replay
-python experiments/turns.py --output test-results/replay
-python experiments/completion.py --output test-results/replay
-python experiments/run.py --output test-results/replay
-python experiments/transfer.py --output test-results/replay
-python experiments/discovery.py --output test-results/replay
-python experiments/joint.py --output test-results/replay
-python experiments/renaming.py --output test-results/replay
+mkdir -p test-results/mnist-raw
+curl --fail --location https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz --output test-results/mnist-raw/mnist.npz
 ```
 
-Run any one training script independently. The [data dictionary](data/README.md) explains how the raw scores, example predictions and summaries relate.
+To repeat only the compression study, use the [full templates for all three seeds](data/mnist_dense_seeds.json). The [study script](experiments/template_study.py#L32-L64) below replaces `data/template_study.csv` and `data/template_examples.json` with newly computed results.
 
-## Run the packaged site
+```sh
+python experiments/template_study.py test-results/mnist-raw/mnist.npz --output data
+```
+
+To [train all five models](experiments/mnist.py#L77-L95) from scratch, use the following commands instead. All three stages write to `test-results/mnist-replay/` and leave the published records intact. The last four commands compare files byte for byte. Floating-point results can vary across platforms.
+
+```sh
+python experiments/mnist.py --archive test-results/mnist-raw/mnist.npz --output test-results/mnist-replay
+python experiments/template_study.py test-results/mnist-raw/mnist.npz --data test-results/mnist-replay --output test-results/mnist-replay
+python experiments/validate_templates.py test-results/mnist-raw/mnist.npz --output test-results/mnist-replay
+cmp data/template_validation.csv test-results/mnist-replay/template_validation.csv
+cmp data/mnist_runs.csv test-results/mnist-replay/mnist_runs.csv
+cmp data/mnist_predictions.csv test-results/mnist-replay/mnist_predictions.csv
+cmp data/template_study.csv test-results/mnist-replay/template_study.csv
+```
+
+## 4. Run the packaged site
 
 Download the site ZIP from [GitHub Releases](https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/latest). Extract it, enter the folder containing `index.html` and run `python3 -m http.server 8000 --bind 127.0.0.1`. Open [the English course](http://127.0.0.1:8000/en/). The archive includes the browser Python runtime. Loading the pages through the local server lets the browser start the exercise workers.
 
-## Build and extend the site
+## 5. Build and extend the site
 
-Use Node.js 22 or later. A website build uses the checked-in data and needs no model training. It writes the HTML, fonts, Python runtime and data to `dist/`.
+Use Node.js 22 or later. Start with an empty or absent `dist/` to keep obsolete pages out of the build. A website build uses the checked-in data and needs no model training. It writes the HTML, fonts, Python runtime and data to `dist/`.
 
 ```sh
 npm ci --ignore-scripts
@@ -70,15 +87,15 @@ npm run build
 npm run preview
 ```
 
-Open [the local course](http://127.0.0.1:8000/en/). In another terminal run `npx playwright install chromium webkit` once. Run `npm run check:browser` and `BROWSER=webkit npm run check:browser`. Each browser runs every lesson cell and checks both languages, links, controls and page widths of 320, 375 and 1,366 pixels. The test compares downloadable data with the files in `dist/` byte for byte. The JavaScript tests also check a lower bound on the winning margin against every candidate fit and all 64 keys.
+Open [the local course](http://127.0.0.1:8000/en/). In another terminal run `npx playwright install chromium webkit` once. Run `npm run check:browser` and `BROWSER=webkit npm run check:browser`. Each browser runs every lesson cell and checks both languages, links, controls and page widths of 320, 375 and 1,366 pixels. The test compares downloadable data with the files in `dist/` byte for byte. The [MNIST tests](tests/mnist.test.mjs) compare browser inference with exported scores.
 
 - Add paired Markdown to [chapters](chapters). Write a paragraph on one line, separate paragraphs with a blank line, and keep each Python fence self-contained. The builder renders inline and display math with KaTeX and fails on invalid math.
-- Register new frontier guides in [site/topics.mjs](site/topics.mjs). Course labels and illustrations live in [site/layout.mjs](site/layout.mjs). The [build script](site/build.mjs) and [lesson renderer](site/lessons.mjs) produce static pages.
-- Keep interactive math in [site/assets/math.js](site/assets/math.js) or [site/assets/cyclic.js](site/assets/cyclic.js). Test the mathematical rule before connecting controls.
-- For a new model, keep the same draws and readout. Record the prediction and a control that could disprove it. Preserve the old raw files when comparing experiments. Recheck narrative values and tables after changing the data.
+- Register new frontier guides in [site/topics.mjs](site/topics.mjs). Edit course labels in [site/layout.mjs](site/layout.mjs) and illustrations in [site/diagrams.mjs](site/diagrams.mjs). The [build script](site/build.mjs) and [lesson renderer](site/lessons.mjs) produce static pages.
+- Find geometric calculations in [math.js](site/assets/math.js) and inference in [mnist-model.js](site/assets/mnist-model.js). Test the mathematical rule before connecting controls.
+- For a new model, keep the same train/test split, sample order and scoring rule. Record the prediction and a control that could disprove it. Preserve the old raw files when comparing experiments. Recheck narrative values and tables after changing the data.
 
 The bar on every page links to the latest published GitHub release. Pages can include newer changes from `main`. When publishing a release, check its tag and publication date with `gh release view --json tagName,publishedAt` and update `release` in `site/layout.mjs`. Edit the paired worked examples for Math help in `site/guide.zh.md` and `site/guide.en.md`.
 
-GitHub Pages serves the root of `gh-pages`. The source lives on `main`. To update a checkout with no existing Pages worktree, run `git worktree add test-results/pages gh-pages` after fetching the branch. Copy the contents of the verified build with `cp -R dist/. test-results/pages/`. Inspect the diff, check for obsolete files, and commit and push only the generated site on that branch when publishing.
+GitHub Pages serves the root of `gh-pages`. The source lives on `main`. To update a checkout with no existing Pages worktree, run `git worktree add test-results/pages gh-pages` after fetching the branch. Copy the contents of the verified build with `cp -R dist/. test-results/pages/`. Inspect the diff, remove obsolete generated files, and commit and push only the generated site on that branch when publishing.
 
 [Third-party notices](THIRD_PARTY.md)

@@ -1,14 +1,16 @@
+import {puzzle} from './diagrams.mjs'
+
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
 const release = {tag:'v0.1.0', date:'2026-12-29'}
 
 export const contents = [
-  ['怎样把 7 存对地方','Where should the 7 go?','跟着一次错存的记录，逐格读懂外积和张量收缩。','Trace a filing mistake through outer products and tensor contraction.'],
-  ['三处共享一个编号','One label at three sites','画一个 3、4、5 三角形。从投影推导半周长。','Project a 3–4–5 triangle to derive the half-perimeter.'],
-  ['一次乘法能用几次','Reusing a product','算两分钟的报告，从矩阵乘法认识张量秩。','Build two reports and connect matrix multiplication to tensor rank.'],
-  ['怎样找回那条记录','Finding the right record','交换分钟和摄像头编号，找出一次乘法能修正的两行。','Swap the minute and the camera. Repair two rows with one product.'],
-  ['为什么读到 5.26','Why does 7 become 5.26?','第一名找对了，输出却变了。手算每条记录的权重。','The right record wins. Compute the weight of every reading.'],
-  ['多训练就能学会吗','Will more training help?','算一次参数更新，用四道题检验模型能学会什么。','Update a weight, then use four questions to test what a model can learn.']
+  ['一条线要几个乘积？','How many products for a wire?','从四个格子证明一个下界。认识外积、矩阵秩和收缩。','Use four cells to prove a lower bound. Meet outer products, matrix rank and contraction.'],
+  ['两条交叉线怎样转置矩阵？','Two wires transpose a matrix','一种分组需要四项，换成两种分组相加，为什么两项就够？','One grouping takes four terms. How can two groupings together use just two?'],
+  ['给张量定价','Pricing a tensor','区分下标的值和位置。推导局部变换、独立使用与求和的规则。','Separate positions from labels. Price local operations, independent wires and alternatives.'],
+  ['共享的几何形状','The geometry of sharing','从影子推出半周长。再用三角形的三条边算一次矩阵乘法。','Project a triangle to get half its perimeter. Use its three edges to multiply matrices.'],
+  ['一张图排除整类算法','A geometric lower bound','移动两个辅助点，算出一个预算矛盾。再推导增长指数的下界。','Move two sites to expose an impossible budget. Derive a lower bound on the growth exponent.'],
+  ['保住分数，还是第一名？','Scores or just the winner?','同一组分类决定可以有不同的模板秩。用反例确定定理能回答什么。','The same decisions can come from different ranks. Find out what the theorem can tell us.']
 ]
 export const num = i => String(i+1).padStart(2,'0')
 const symbols = {
@@ -27,29 +29,29 @@ export function icon(name) {
 
 export function layout(t, page, title, main, scripts=[]) {
   const zh = t(true,false)
-  const nav = [['index.html#course',t('课程','Course')],['lab.html',t('交互实验','Playground')],['experiments.html',t('机器学习','Benchmarks')],['research.html',t('研究笔记','Research')],['frontier.html',t('数学前沿','Frontiers')],['sources.html',t('参考文献','Reading')]]
+  const nav = [['index.html#course',t('课程','Course')],['lab.html',t('几何实验','Geometry')],['mnist.html',t('手写识别','MNIST')],['research.html',t('研究笔记','Research')],['frontier.html',t('数学证明','Proofs')],['sources.html',t('参考文献','Reading')]]
   const chapter = page.startsWith('chapter') || page==='prelude'
-  const benchmark = page==='compare' || scripts.includes('study')
-  const topic = !chapter && !benchmark && !nav.some(([path])=>path.startsWith(page))
+  const topic = !chapter && !nav.some(([path])=>path.startsWith(page))
   return `<!doctype html>
 <html lang="${t('zh-CN','en')}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · Tensor Lab</title>
-<meta name="description" content="${t('在浏览器中学习张量的欧氏几何。运行 Python 练习，探索机器学习与 Transformer 对照实验。','Learn Euclidean tensor geometry with diagrams, runnable Python exercises and controlled Transformer experiments.')}">
+<meta name="description" content="${t('在浏览器中学习张量的欧氏几何。从交叉连线的下界到 MNIST 手写数字实验。','Learn Euclidean tensor geometry with diagrams, runnable Python exercises and a hands-on MNIST study.')}">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="${t('en','zh-CN')}" href="${t('en/','../')}${page}.html">
 <link rel="stylesheet" href="assets/katex.min.css">
 <script type="module" src="assets/guide-${t('zh','en')}.js"></script>
 <link rel="stylesheet" href="assets/style.css">
+${page==='mnist'?'<link rel="stylesheet" href="assets/mnist.css">':''}
 ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\n')}
 </head>
 <body>
 <a class="skip" href="#main">${t('跳到正文','Skip to content')}</a>
 <header><div class="wrap head">
 <a href="index.html" class="brand"><img src="assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
-<nav>${nav.map(([url, label],i)=>`<a href="${url}" ${(i===0 && chapter) || (i===4 && topic) || (i===2 && benchmark) || url.startsWith(page)?'aria-current="page"':''}><span>${label}</span><span>${t(['课程','实验','模型','研究','前沿','文献'],['Course','Labs','Models','Study','Math','Refs'])[i]}</span></a>`).join('')}</nav>
+<nav>${nav.map(([url, label],i)=>`<a href="${url}" ${(i===0 && chapter) || (i===4 && topic) || url.startsWith(page)?'aria-current="page"':''}><span>${label}</span><span>${t(['课程','实验','手写','研究','证明','文献'],['Course','Labs','MNIST','Study','Math','Refs'])[i]}</span></a>`).join('')}</nav>
 <div class="actions"><a id="language" lang="${zh?'en':'zh'}" href="${t('en/','../')}${page}.html">${icon('globe')} ${t('English','中文')}</a>
 <a class="git" href="${repo}" aria-label="GitHub">${icon('github')}</a></div>
 </div></header>
@@ -77,30 +79,31 @@ ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\
 function illustration(index) {
   const seq=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
   const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="currentColor"/>`
+  const square = '<rect x="35" y="15" width="60" height="60" stroke-dasharray="3 3" opacity=".5"/>'+dot(35,15)+dot(95,15)+dot(95,75)+dot(35,75)
   const art=[
-    `<g transform="translate(27 23) skewY(-16)">${seq(4,i=>`<g transform="translate(${i*9} ${i*7})"><rect width="42" height="42" fill="var(--pale)"/><path d="M0 14h42M0 28h42M14 0v42M28 0v42" opacity=".48"/><rect x="${i%3*14}" y="${i%3*14}" width="14" height="14" fill="currentColor" opacity=".8"/></g>`)}</g>`,
-    `${seq(10,i=>`<path opacity="${(i+1)/11}" d="M20 69L${20+i*5} ${69-i*6} 109 63Z"/>`)}${dot(20,69)}${dot(65,15)}${dot(109,63)}`,
-    `<g transform="translate(18 14)">${seq(4,i=>`<rect x="${i*10}" y="9" width="7" height="40" fill="currentColor" fill-opacity=".16"/>${seq(5,j=>`<path d="M${i*10+7} ${j*10+9} 65 ${j*10+9}" opacity=".26"/>`)}`)}${seq(4,i=>`<rect x="61" y="${i*10+9}" width="32" height="7" fill="currentColor" fill-opacity=".3"/>`)}</g>`,
-    `${seq(6,i=>`<path d="M25 ${14+i*12} C65 ${14+i*12} 65 ${74-i*12} 105 ${74-i*12}" opacity=".75"/>${dot(25,14+i*12)}${dot(105,14+i*12)}`)}`,
-    `${seq(8,i=>`<ellipse cx="65" cy="44" rx="${6+i*6}" ry="${4+i*4}" transform="rotate(-24 65 44)" opacity="${1-i/10}"/>`)}${dot(65,44)}`,
-    `${seq(5,i=>seq(3,j=>`<path d="M22 ${23+21*j} 65 ${11+17*i} 108 ${23+21*j}" opacity=".37"/>`))}${seq(3,j=>dot(22,23+21*j)+dot(108,23+21*j))}${seq(5,j=>dot(65,11+17*j))}`
+    `<path d="M25 45H105" stroke-width="2"/>${dot(25,45)}${dot(105,45)}`,
+    square+'<path d="M35 15L95 75M95 15L35 75" stroke-width="2"/>',
+    `<path d="M25 70V20H105Z"/>${dot(25,70)}${dot(25,20)}${dot(105,20)}${seq(7,i=>`<path d="M${35+i*10} 16v8"/>`)}`,
+    `<path d="M23 51L63 13L109 55Z M23 51V75H109V55"/>${dot(23,51)}${dot(63,13)}${dot(109,55)}<path d="M23 75H109" stroke-width="4"/>`,
+    square+`<path d="M35 15L65 30L95 15M65 30V60M35 75L65 60L95 75" stroke-width="2"/>${dot(65,30)}${dot(65,60)}`,
+    seq(7,i=>seq(5,j=>`<rect x="${40+j*10}" y="${10+i*10}" width="8" height="8" fill="currentColor" opacity="${!i || j===4-Math.floor(i/2)?1:.1}"/>`))
   ]
   return `<svg class="chapter-art" viewBox="0 0 130 90" aria-hidden="true" stroke="currentColor" stroke-width="1.25" fill="none">${art[index]}</svg>`
 }
 
-export function triangle(t, compact) {
-  return `<div class="geometry ${compact?'hero-figure':''}">
+export function triangle(t) {
+  return `<div class="geometry ">
   <div class="plot">
-  <div class="figure-id">FIG. 01 &nbsp; / &nbsp; Δ₃(${compact?'2':'q'})</div>
+  <div class="figure-id">FIG. 01 &nbsp; / &nbsp; Δ₃(q)</div>
   <button data-home aria-label="${t('重置顶点','Reset points')}" title="${t('重置','Reset')}">${icon('reset')}</button>
   <svg class="drawing" viewBox="0 0 560 388" aria-label="${t('拖动三角形顶点，或聚焦后用方向键移动','Drag the vertices or focus them and use the arrow keys')}">
-    ${compact?'<g class="threads" stroke="currentColor" stroke-width=".9" fill="none"></g>':'<g class="shadow"></g>'}
+    <g class="shadow"></g>
     <polygon class="face" fill="#4873ff" fill-opacity=".12" stroke="currentColor" stroke-width="1.8"/>
     ${['A','B','C'].map(x=>`<g class="handle" tabindex="0" role="group"><circle r="22" fill="transparent"/><circle r="13" opacity=".14" fill="currentColor"/><circle r="7" fill="currentColor" stroke="white" stroke-width="2.5"/><text fill="#102562" text-anchor="middle">${x}</text></g>`).join('')}
   </svg>
-  <div class="fig-label"><span>${icon('drag')} ${t('拖动顶点','Drag a vertex')}</span><strong>${compact?t('半周长','Half-perimeter'):t('共享代价','Price')} H = <output data-price="shared"></output></strong></div>
+  <div class="fig-label"><span>${icon('drag')} ${t('拖动顶点','Drag a vertex')}</span><strong>${t('共享代价','Price')} H = <output data-price="shared"></output></strong></div>
   </div>
-  ${compact?'':`<div class="controls">
+  <div class="controls">
     <p class="tag" style="text-transform:none">Δ₃(q)</p><h2>${t('一个标签，三个位置','One label, three sites')}</h2>
     <label>${t('标签取值数','Label count')} q <select name="q">${[2,4,8,16,32,64].map(v=>`<option>${v}</option>`).join('')}</select></label>
     <div class="numbers">${['ab','bc','ca'].map(s=>`<div><small>${s.toUpperCase()}</small><output data-price="${s}"></output></div>`).join('')}</div>
@@ -110,23 +113,25 @@ export function triangle(t, compact) {
     <p>${t('橙色线段是这个方向上的影子，长度为','The orange segment shows the shadow in this direction. Length')} <b id="width"></b>${t('。试试 0° 和 90°，哪两个点决定宽度？','. Try 0° and 90°. Which two points set the width?')}</p>
     <button id="right-triangle">${t('试用 3–4–5 三角形','Try a 3–4–5 triangle')}</button>
     <p>${t('试着把三个顶点排成一条直线。此时半周长等于哪一段的长度？','Make the three points collinear. Which distance equals the half-perimeter?')}</p>
-  </div>`}</div>`
+  </div></div>`
 }
 
 export function home(t) {
   return `<section class="hero">
-    <div class="intro"><div class="eyebrow">${t('交互式数学课程','Interactive mathematics')}</div>
+    <div class="intro"><div class="eyebrow">${t('一个问题 · 六章推导','One problem in six chapters')}</div>
     <h1>${t('张量的欧氏几何','Euclidean Geometry<br><em>of Tensors</em>')}</h1>
     ${t('<div class="subtitle">Euclidean Geometry of Tensors</div>','')}
-    <p>${t('从高中数学出发，用 Python 读懂张量几何。改变网络的连接方式，看看模型能否学会新的组合。','Start with high school algebra and a Python loop. Explore tensor geometry, then test what a network can learn when you change its wiring.')}</p>
-    <div class="buttons"><a class="primary" href="prelude.html">${t('开始学习','Start learning')} ${icon('arrow')}</a><a class="secondary" href="experiments.html">${icon('chart')} ${t('机器学习实验','Compare models')}</a></div>
-    </div>${triangle(t,true)}
+    <p>${t('点一下右下角，让每条对角线两端的数字相同。这条简单的规则能把矩阵的行和列互换。如果每项只能查相邻两角，至少需要几项？我们用线段的长度来证明。','Click the lower right corner to match both diagonals. This rule transposes a matrix. If each lookup sees only adjacent corners, how many terms do we need? Measure distances to prove a lower bound.')}</p>
+    <div class="buttons"><a class="primary" href="prelude.html">${t('开始学习','Start learning')} ${icon('arrow')}</a><a class="secondary" href="mnist.html">${icon('chart')} ${t('手写数字实验','Explore MNIST')}</a></div>
+    </div>${puzzle(t)}
   </section>
   <section id="course"><div class="section-head"><h2>${t('课程目录','Course chapters')}</h2><span>${t('预备课 + 6 章 · Python 练习','Primer + 6 chapters · Python exercises')}</span></div>
-  <a class="primer" href="prelude.html"><span class="tag">${t('预备课','Primer')}</span><b>${t('把公式读成循环','Read formulas as loops')}</b><span>${t('两台摄像头，怎样只读出第二个数？','Two cameras. How do we read just the second number?')}</span>${icon('arrow')}</a>
+  <p class="course-point"><strong>${t('几何在这里做什么？','What does geometry buy us?')}</strong> ${t('先把张量看作一张需要多个下标才能查到一个数的表。给每个下标画一个点，两点共享一个比特的代价就是两点间的距离。只在各点分别做固定的加权求和，代价不会增加。如果目标比方案能提供的代价还高，就证明了这类方案做不到。','Start with a tensor as a table indexed by several labels. Draw one point per index. Sharing a bit between two points costs their distance. Taking fixed weighted sums locally at each point cannot increase this cost. A target priced above a whole family of constructions rules them all out.')}</p>
+  <a class="primer" href="prelude.html"><span class="tag">${t('预备课','Primer')}</span><b>${t('四个角的谜题','A four-corner puzzle')}</b><span>${t('四个角有几种填法？把一重和两重循环写成公式。','Count the patterns. Turn a loop and a nested loop into formulas.')}</span>${icon('arrow')}</a>
   <div class="chapters">${contents.map(([cn,en,brief,desc],i)=>`<a class="card" href="chapter-${num(i)}.html">
     <div class="card-top"><span class="tag">${t(`第 ${num(i)} 章`,`Chapter ${num(i)}`)}</span>${illustration(i)}</div>
     <h3>${t(cn,en)} ${icon('arrow')}</h3><p>${t(brief,desc)}</p></a>`).join('')}</div></section>
-  <section class="next-grid"><a href="research.html"><span class="tag">${t('研究笔记 · 01','Research note · 01')}</span><h2>${t('模型能推算没见过的组合吗？','Can a model recover unseen pairs?')} ${icon('arrow')}</h2><p>${t('用圆周上的加法检验一种归纳偏置，逐项移除模型中的先验知识。','Test an inductive bias by adding angles on a circle, then remove parts of that prior.')}</p></a>
-  <a href="frontier.html"><span class="tag">${t('数学前沿 · 02','Frontier · 02')}</span><h2>${t('七个专题，从求余数到黎曼猜想','Seven guides to recent conjectures')} ${icon('arrow')}</h2><p>${t('从整数与多项式开始，探索算术张量几何、超越数与对称性。','Use integers and polynomials to explore arithmetic tensor geometry, transcendence and symmetry.')}</p></a></section>`
+  <section class="next-grid">
+  <a href="research.html"><span class="tag">${t('研究 · MNIST','Research · MNIST')}</span><h2>${t('先减掉共同模板，再压缩','Subtract a common template before compression')} ${icon('arrow')}</h2><p>${t('固定训练好的权重，比较同一万张图上的正确数、改错数与可以保证不变的预测。','Freeze the weights. Track corrections, new errors and guarantees across the same 10,000 images.')}</p></a>
+  <a href="classical-riemann.html"><span class="tag">${t('数学证明 · 01','Proof guide · 01')}</span><h2>${t('经典黎曼猜想','The Riemann hypothesis')} ${icon('arrow')}</h2><p>${t('从 1 到 10 的最小公倍数算起，看看素数和 ζ 函数的零点有什么联系。','Start with the least common multiple of 1 through 10. How are primes related to zeros of the zeta function?')}</p></a></section>`
 }

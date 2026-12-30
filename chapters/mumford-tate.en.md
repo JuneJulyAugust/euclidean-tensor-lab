@@ -8,6 +8,18 @@ $$
 D(u,v)=u_xv_y-u_yv_x.
 $$
 
+Try the first three points. Take $P=(1,1)$, $Q=(-1,1)$ and $R=(-1,-1)$. Subtract the horizontal and vertical coordinates separately.
+
+$$
+\begin{aligned}
+u&=(-1-1,1-1)=(-2,0),\cr
+v&=(-1-1,-1-1)=(-2,-2),\cr
+D&=(-2)(-2)-0(-2)=4.
+\end{aligned}
+$$
+
+Reflect the points. Now $u=(2,0)$ and $v=(2,-2)$, giving $D=2(-2)-0(2)=-4$. The squared lengths are still $2^2+0^2=4$ and $2^2+(-2)^2=8$. The squares in the distances erase the signs.
+
 A positive value means a left turn. Reflection across a vertical line negates both horizontal coordinates and flips the sign of $D$.
 
 ```python
@@ -38,9 +50,26 @@ A **symmetry group** is a collection of reversible transformations that contains
 
 The dot product $u_xv_x+u_yv_y$ and the signed area $D$ are each linear in one input when the other stays fixed. Their coefficients fit into two-index tensors. Both groups preserve the dot product. The area tensor distinguishes them. Matching one invariant can miss a genuine difference in symmetry.
 
+Write the two computations as coefficient tables. The rows represent $u_x,u_y$, the columns $v_x,v_y$. Each cell supplies a weight for the product of that pair of coordinates.
+
+$$
+M=\begin{pmatrix}1&0\cr0&1\end{pmatrix},
+\qquad
+A=\begin{pmatrix}0&1\cr-1&0\end{pmatrix}.
+$$
+
+The left table keeps $u_xv_x$ and $u_yv_y$, which sum to the dot product. The right keeps $u_xv_y$ and $-u_yv_x$, which sum to the signed area. To compare groups, we can therefore ask whether a particular table gives a value preserved by both.
+
 ## 3. Two descriptions of a much richer object
 
 An **abelian variety** is a smooth, connected geometric space defined by polynomial equations in projective space, with algebraic rules for adding and subtracting its points. Addition commutes. Its complex points look topologically like a product of circles. A **number field** $F$ is obtained from the rationals by adjoining finitely many algebraic numbers, for example $\mathbb Q(\sqrt 2)$.
+
+Unroll one circle into a segment from 0 to 1 and identify its endpoints. Measure positions in turns. A full turn returns to zero. There are two ways to record information.
+
+- **Record winding.** A full turn from zero and standing still have the same endpoint. The winding counts are 1 and 0. A product of two circles has two winding directions we can record separately.
+- **Record division points.** Which positions doubled return to zero? They are 0 and $1/2$. Which positions multiplied by four do so? They are $0,1/4,2/4,3/4$. Choose one from each level, say $1/2,1/4,1/8,\ldots$. Doubling each point from the next level returns the previous one. This is compatibility.
+
+One circle illustrates the two operations. An abelian variety of complex dimension one already uses two circles topologically, and the arithmetic description also tracks algebraic relations among coordinates.
 
 For an abelian variety $A$ defined over such a field, the [Mumford–Tate manuscript](https://github.com/openai/math/blob/main/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026/build/main.tex#L82-L125) compares two groups of matrices acting on the same space after a change of coefficients.
 
@@ -59,14 +88,29 @@ This is an equality of algebraic groups for every prime $\ell$. The arithmetic s
 
 The [December 2026 preprint](https://github.com/openai/math/blob/main/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026/build/main.tex#L161-L208) presents a proof. One step studies many matrices $u$ transformed simultaneously by $u\mapsto gug^{-1}$. An estimate about periods, derived using arithmetic tensor geometry, lets the authors describe a span of these transformations using rational coefficients. A separate argument selects a tensor whose preserving transformations identify a particular subgroup.
 
+Read $gug^{-1}$ as three steps. Let $g$ swap coordinates and $u$ double the horizontal coordinate. Swapping again undoes a swap, giving $g^{-1}=g$. Apply the maps from right to left to $(2,3)$.
+
+$$
+(2,3)\xrightarrow{g^{-1}}(3,2)
+\xrightarrow{u}(6,2)\xrightarrow{g}(2,6).
+$$
+
+Thus $gug^{-1}$ doubles the vertical coordinate. Let $u$ range over a group $H$. If changing coordinates this way returns exactly the same group $H$, we say $g$ **normalizes** $H$.
+
+[Section 1 of the manuscript](https://github.com/openai/math/blob/main/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026/build/main.tex#L162-L209) uses three further ingredients.
+
+1. Start with $\ell=2$. Use the rational description to construct a group over the rationals that becomes the arithmetic group over $\mathbb Q_2$. This gives the subgroups on both sides a common description.
+2. For selected subgroups $H$, transfer normalization of $H$ by the arithmetic side to normalization by the geometric side. A tensor singles out $H$, and the argument studies its variation with the geometry. The square’s area table illustrates what it means to single out a subgroup.
+3. If the geometric side had additional independent directions, the manuscript shows that these would commute with the arithmetic action. It invokes a theorem of Faltings to rule them out. A result of Larsen and Pink then passes from 2 to every prime.
+
 **Verification boundary, 29 December 2026.** The [family 382 catalogue](https://github.com/openai/math/blob/main/lean/docs/382.md#scope) explicitly excludes the Mumford–Tate conjecture from its Lean comparison targets. The manuscript's claim and the catalogue's formalized results have different scopes.
 
-## Exercise · Can a model tell left from right?
+## Exercise · Preservation versus normalization
 
-A classifier receives only the three pairwise distances of an ordered triangle. The label is the sign of its turn. The dataset contains a triangle and its mirror image equally often, with the order of vertices retained. Can a deeper model exceed 50% accuracy on this pair?
+Let $H$ contain the four rotations of a square. Does a reflection $g$ preserve signed area? Does it normalize $H$?
 
-<details><summary>Compare the two inputs</summary>
+<details><summary>Put a quarter turn between two reflections</summary>
 
-The distance vectors are identical and the labels are opposite. A deterministic model must return the same prediction twice. Adding a signed area feature separates the pair. If the task should ignore reflections, that extra information may be undesirable. Which symmetry to preserve depends on the label.
+Reflect across the vertical axis to send $(x,y)$ to $(-x,y)$. A counterclockwise quarter turn gives $(-y,-x)$. Reflect again to get $(y,-x)$, a clockwise quarter turn of the original vector. Reversing all rotations returns the same four rotations, so reflection normalizes their group. Section 1 showed that it reverses the sign of area.
 
 </details>

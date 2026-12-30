@@ -1,8 +1,32 @@
-Two distinct rows of a matrix can become identical when we keep only their remainders. The December 2026 proof of the extended Riemann hypothesis uses a geometric measure of the information lost in comparisons of this kind. The unexpected step is that one can add the effects at many primes and bound the total using a single tensor.
+The classical Riemann hypothesis starts with ordinary integers. In a larger number system, several different objects may have the same size in Dedekind’s count. Start with the split $5=(2+i)(2-i)$. Then see why the proof needs to compare many primes on one table.
 
-**Verification status on 29 December 2026.** OpenAI's [family 384](https://github.com/openai/math/blob/main/lean/docs/384.md) includes Lean proofs for Dedekind zeta functions of all number fields and for the classical Riemann hypothesis. [Andrew Sutherland at MIT](https://math.mit.edu/~drew/erh/) reports that all 16 checks in the 24 December rerun passed for the formal targets at commit `0a7d702ba75d`. The checks concern the statements encoded in Lean. The [family 382 scope](https://github.com/openai/math/blob/main/lean/docs/382.md#scope) explicitly leaves the general tensor bounds outside its comparison targets. The arguments below are a reading guide to the manuscripts.
+## 1. Two different objects of size 5
 
-## 1. A matrix with a hidden multiple of three
+In the ordinary integers, write $(5)$ for the set of multiples of 5. Two integers have the same remainder when their difference belongs to that set. There are five remainders, 0 through 4.
+
+Now allow numbers $a+bi$ with ordinary integers $a,b$ and $i^2=-1$. These are Gaussian integers. Let $I$ contain all multiples of $2+i$. Subtract two members and the result stays inside. Multiply any member by any Gaussian integer and it also stays inside. A nonempty set with these properties is called an **ideal**.
+
+1. Modulo $I$, the numbers $2+i$ and 0 agree. We can replace $i$ by $-2$, so $a+bi$ reduces to $a-2b$. Their difference is exactly $b(2+i)$.
+2. The product $(2+i)(2-i)=4-i^2=5$ also belongs to $I$. Taking the remainder of $a-2b$ modulo 5 leaves at most five possibilities.
+3. Could two possibilities still coincide? If the integer $d=(2+i)(u+vi)$, expansion gives $(2u-v)+(u+2v)i$. The imaginary part vanishes, so $u=-2v$ and $d=-5v$. Two distinct remainders from 0 through 4 can never differ by a member of $I$.
+
+Repeat the argument for $J=(2-i)$ by replacing $i$ with 2. Now $2+i$ has remainder 0 modulo $I$ but $2+2=4$ modulo $J$, so the ideals differ. The **norm** of an ideal counts its remainder classes. Here $N(I)=N(J)=5$.
+
+## 2. Recover the classical case
+
+Starting from the rational numbers, adjoin finitely many algebraic numbers and close under field operations to form a **number field** $K$. An algebraic number solves a nonzero integer polynomial. For instance $i$ solves $i^2+1=0$. The elements solving integer polynomials with leading coefficient 1 form the field’s ring of integers. Above we used the ring of integers of $\mathbb Q(i)$.
+
+For $s$ of real part above 1, include each nonzero ideal of the ring of integers once, using the [ideal norm](https://math.berkeley.edu/~apaulin/NumberTheoryNotes.pdf).
+
+$$
+\zeta_K(s)=\sum_{I\ne0}\frac1{N(I)^s}.
+$$
+
+At $s=2$ the two ideals above contribute $1/25+1/25=2/25$. For ordinary integers each nonzero ideal consists of all multiples of one positive integer $n$. Why? Choose its smallest positive member $n$. The remainder on dividing any member by $n$ must still belong to the ideal. It is nonnegative and smaller than $n$, so it must be zero. The norm is $n$, and the series recovers the familiar $\sum_{n\ge1}n^{-s}$.
+
+The extended Riemann hypothesis requires that for every number field, any zero of the continued $\zeta_K$ in $0<\mathrm{Re}(s)<1$ satisfy $\mathrm{Re}(s)=1/2$. How can one computation handle divisibility at many primes?
+
+## 3. A matrix with a hidden multiple of three
 
 Look at the rows of $U$. No entry is divisible by three. Yet both rows become $(1,1)$ modulo three, since $4=1+3$. Subtract the first row from the second and then the first column from the second.
 
@@ -12,14 +36,19 @@ U=\begin{pmatrix}1&1\cr1&4\end{pmatrix}
 \to\begin{pmatrix}1&0\cr0&3\end{pmatrix}.
 $$
 
+Step one replaces row two by $(1-1,4-1)=(0,3)$. Step two replaces column two by $(1-1,3-0)=(0,3)$. The two rows now have nonzero entries in different positions. Neither is a multiple of the other. But modulo 3 the second row becomes $(0,0)$.
+
 Over the rational numbers the rank is two. Modulo three it is one. The determinant, $3$, records a divisibility property invisible to an entry-by-entry search for a common factor.
 
-Put the two indices one unit apart. As in Chapter 2, the geometric price $H$ for this matrix is the logarithm of its rank. We use base two throughout. For a prime $p$, the local size of a nonzero integer $x$ is $|x|_p=p^{-v_p(x)}$, where $v_p(x)$ counts how many times $p$ divides $x$. In particular, $|3|_3=1/3$ and $|9|_3=1/9$.
+Put the two indices one unit apart. The geometric price $H$ for this matrix is the logarithm of its rank. We use base two throughout. For a prime $p$, the local size of a nonzero integer $x$ is $|x|_p=p^{-v_p(x)}$, where $v_p(x)$ counts how many times $p$ divides $x$. In particular, $|3|_3=1/3$ and $|9|_3=1/9$.
 
 The reversible integer operations above preserve the local price. Once the matrix is diagonal, the direct-sum rule adds the local sizes before taking the logarithm. For the normalization in [the proof, Section 2.5](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L874-L912), this gives
 
 $$
-H(U)=1,\qquad B_3(U)=\log_2(1+1/3)\approx 0.415.
+\begin{aligned}
+H(U)&=1,\cr
+B_3(U)&=\log_2(1+1/3)\approx 0.415.
+\end{aligned}
 $$
 
 The gap is about $0.585$. Changing the lower-right entry from $4$ to $10$ leaves both ranks unchanged. The exposed diagonal entry becomes $9$, so the local price falls and the gap grows.
@@ -47,7 +76,7 @@ The last column is $1-\log_2(1+3^{-4})\approx0.982298$. The logarithm stays posi
 
 </details>
 
-## 2. One comparison for all primes
+## 4. One comparison for all primes
 
 For a positive integer, the sum of prime multiplicities weighted by $\log_2 p$ equals its logarithm. For example, $12=2^2\cdot3$ gives $2\log_2 2+\log_2 3=\log_2 12$. The tensor version in the proof is an inequality. With the prescribed common geometric functional $H$ and the best allowed local prices $B_p$, a nonzero integral tensor $U$ satisfies
 
@@ -57,35 +86,31 @@ $$
 
 The norm on the right is the square root of the sum of squared entries. Each gap is nonnegative. The choice of basis may change from prime to prime, but every term must use the **same tensor and the same geometric price**. That is what makes the comparison useful.
 
-A related [two-error theorem, Corollary 1.2](https://mathcommunity.github.io/oai-math-revised/papers/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=3) explains why some costs survive approximation. For $n$ copies of a shared-label target $Y$, write
+Evaluate both sides for our matrix. For $p\ne3$, neither 1 nor 3 is divisible by $p$, so both have local size 1. The local cost is $\log_2(1+1)=1$ and the gap vanishes. Only the gap at 3 remains.
 
 $$
-Y^{\otimes n}=Z_n+G_n+L_n.
+\begin{aligned}
+\sum_p(H-B_p)&=1-\log_2(4/3)\cr
+&=\log_2(3/2)\approx0.585,\cr
+\lVert U\rVert_F&=\sqrt{1+1+1+16}=\sqrt{19},\cr
+\log_2\lVert U\rVert_F&=\tfrac12\log_2 19\approx2.124.
+\end{aligned}
 $$
 
-The approximation $Z_n$ lies on a grid of spacing $2^{-b_n}$. Every entry of $G_n$ is divisible by $2^{q_n}$ and may be large. The relative norm of $L_n$ tends to zero. If $b_n/q_n\to0$ and $Z_n$ is a sum of $2^{o(n)}$ locally transformed wire products, some product still costs at least $3n/2-o(n)$ for the common bit on a unit equilateral triangle. Here $o(n)$ means a quantity whose ratio to $n$ tends to zero. This example illustrates stability. The zeta proof needs a stronger comparison across primes.
+The numerical check gives $0\le0.585\le2.124$. If we picked a different table at each prime, the right side would change too. This bound could no longer control the combined sum.
 
-## 3. Where the zeros enter
+## 5. From local comparisons back to zeros
 
-For $\mathrm{Re}(s)>1$, the Riemann zeta function is $\zeta(s)=\sum_{n\ge1}n^{-s}$. The question concerns its analytic continuation. In the strip $0<\mathrm{Re}(s)<1$, are all zeros on the line $\mathrm{Re}(s)=1/2$? The [extended statement](https://github.com/openai/math/tree/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026) replaces the rationals by any number field and uses its Dedekind zeta function.
+Our matrix illustrates one rational case of the [comparison across primes](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L874-L912). The next three steps use substantial theorems in the manuscript.
 
-Follow the rational case. An [explicit formula relating zeros and prime powers](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L614-L658) turns a hypothetical zero off that line into an excess in a weighted prime count. The authors select intervals where the excess persists across a range of rescalings. An isolated numerical fluctuation would be insufficient.
+1. **Detect excess in the count.** A rational prime can split into several prime ideals, as 5 does above. The paper [separates contributions according to splitting behavior](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1564-L1583). Assuming a zero off the critical line, it selects intervals and a class of primes with excess weight across a required range of scales.
+2. **Turn the excess into an upper bound.** Encode many divisibility tests in a single tensor. The [weighted comparison for number fields](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2168-L2196) combines the local gaps, also weighting the right side over the different embeddings of the field. Together with the prime excess this limits the average geometric cost added by recording extra exact digits.
+3. **Get an opposing constraint from geometry.** For the same intervals construct tensors that let one recover many independent labels from the extra digits. Whenever recovery uses permitted local maps, the recovered sharing cost gives a lower bound on the original cost. The construction forces the bounded quantity to grow without limit. As in the classical case both estimates must concern [the same increment](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L920-L963).
 
-The proof then [bounds the same quantity twice](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L920-L964). It measures how much extra geometric price per output comes from recording exact values after accounting for auxiliary remainders.
+[Family 384](https://github.com/openai/math/blob/main/lean/docs/384.md#scope) covers all number fields. [Andrew Sutherland’s verification record](https://math.mit.edu/~drew/erh/) concerns the statements encoded in Lean. Our calculations check the norms of two ideals and local gaps for one matrix.
 
-| Argument | Consequence for that extra price |
-|---|---|
-| The hypothetical prime excess and the arithmetic comparison | Every admissible family has limiting upper bound at most zero. |
-| A geometric construction using $A$ extra independent digits | One admissible family gains at least $cA-o(A)$ for a fixed $c>0$. |
+<details><summary>Self-check · Replace 4 in the bottom-right corner by 7. Does just one prime contribute?</summary>
 
-As $A$ grows these conclusions conflict. Geometry supplies the second family. The analytic argument supplies the prime excess needed for the first bound. Neither step follows from measuring the triangle alone.
+Elimination leaves $7-1=6=2\cdot3$. Both 2 and 3 contribute. Their gaps are $\log_2(2/(1+1/2))=\log_2(4/3)$ and $\log_2(3/2)$. Adding gives $\log_2((4/3)(3/2))=\log_2 2=1$.
 
-## 4. Another use of the comparison
-
-The [abc manuscript](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L3205-L3271) also compares geometric and local prices. Here the question is how large $c$ can be when coprime positive integers satisfy $a+b=c$. Write $\mathrm{rad}(abc)$ for the product of the distinct primes dividing $abc$. For $1+8=9$ this is $2\cdot3=6$. [Family 383](https://github.com/openai/math/blob/main/lean/docs/383.md#scope) reports a formalized bound $c\le K_\varepsilon\mathrm{rad}(abc)^{1+\varepsilon}$ for every $\varepsilon>0$, with the constant depending only on $\varepsilon$. This application has its own proof.
-
-## 5. What can a model designer borrow?
-
-The useful question is which distinctions a representation preserves after a specified operation. Fixed-point wraparound can produce an exact multiple of a modulus. Clipping and floating-point rounding have different error rules. A theorem about the first operation cannot certify a model using the other two.
-
-Try one change in Chapter 5. Keep the 4,096 addresses, query $(40,40)$ and scores fixed. Subtract the maximum before storing scores in binary16 instead of after storage. Predict that five tied winners become one. If ties remain, inspect where the first rounding occurs. This tests a numerical mechanism. It makes no claim about language-model accuracy.
+</details>

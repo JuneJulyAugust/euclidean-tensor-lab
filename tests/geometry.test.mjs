@@ -1,8 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
-import {exponent, prices, retrieve, shadow} from '../site/assets/math.js'
-import {sweep} from '../site/assets/cyclic.js'
+import {crossing, prices, shadow} from '../site/assets/math.js'
 
 test('label costs follow lengths and log2, including degenerate triangles',()=>{
   const triangle = [[0,0],[3,0],[0,4]]
@@ -12,38 +10,28 @@ test('label costs follow lengths and log2, including degenerate triangles',()=>{
   assert.equal(prices([[3,4],[3,4],[3,4]],8).shared,0)
 })
 
-test('rectangular arithmetic exponent meets both endpoints and the dual exponent',()=>{
-  assert.equal(exponent(0),2)
-  assert.equal(exponent(.5),2)
-  assert.equal(exponent(.75),25/12)
-  assert.equal(exponent(1),2.25)
-})
-
-test('softmax is normalized and its best address stays fixed',()=>{
-  for (let i=0;i<8;i++) for(let j=0;j<8;j++){
-    const weights=retrieve(8,i,j,1)
-    assert.ok(Math.abs(weights.reduce((x,y)=>x+y)-1)<1e-14)
-    assert.equal(weights.indexOf(Math.max(...weights)),i*8+j)
-    assert.ok(retrieve(8,i,j,10)[i*8+j]>weights[i*8+j])
+test('two binary splits reconstruct all 16 patterns and fail for three labels',()=>{
+  const pair=(i,j,k,l)=>Number(i===l && j===k)+(i-j)*(k-l)
+  for (let n=0;n<16;n++) {
+    const [i,j,k,l]=n.toString(2).padStart(4,'0').split('').map(Number)
+    assert.equal(pair(i,j,k,l),Number(i===k && j===l))
   }
+  assert.equal(pair(0,2,0,2),4)
 })
 
-test('distinguish a shared rule, a sign error and ties across all queries',()=>{
-  for (const [w,count] of [[[1,1,0,0],64],[[0,1,1,0],16],[[0,1,0,0],0]]) {
-    const {queries}=sweep(w)
-    assert.equal(queries.filter(q=>q.held).length,16)
-    assert.equal(queries.filter(q=>q.gap>0).length,count)
-  }
-})
-
-test('each trained four-feature scorer satisfies the analytic margin bound',()=>{
-  const trials=readFileSync('data/transfer_runs.csv','utf8').trim().split('\n')
-  const candidates=trials.filter(row=>row.startsWith('unseen,candidates,'))
-  assert.equal(candidates.length,5)
-  for (const row of candidates) {
-    const [a,u,v,b]=row.split(',').slice(-4).map(Number)
-    const {minimum,bound}=sweep([a,b,u,v])
-    assert.ok(minimum>=bound && bound>0)
+test('one drawing rules out a budget that the other drawing cannot exclude',()=>{
+  const result=crossing(.5,32)
+  assert.equal(result.target.toFixed(3),'90.510')
+  assert.equal(result.budget.toFixed(3),'89.554')
+  assert.ok(result.bound>1)
+  assert.ok(crossing(1,32).bound<1)
+  assert.ok(crossing(.5,1).bound<1)
+  for (const bits of [1,8,32,1024]) {
+    for (let step=1;step<=20;step++) {
+      const {target,budget,bound}=crossing(step/20,bits)
+      assert.equal(target>budget,bound>1)
+      assert.ok(bound<Math.SQRT2)
+    }
   }
 })
 

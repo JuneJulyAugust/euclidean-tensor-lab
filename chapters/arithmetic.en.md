@@ -4,6 +4,8 @@ A table contains 9.25 where we wanted 1. The difference is 8.25. If a memory kee
 
 Try storing 9.21 in five bits. Use an unsigned register with two fractional bits. We read an integer code by dividing it by 4, so neighboring grid points are $1/4$ apart. There are $2^5=32$ codes, numbered 0 through 31. The largest representable value is $31/4=7.75$.
 
+Work through three steps. Moving the binary point two positions to the right means multiplying by $2^2=4$. The product $9.21\times4=36.84$ is $37-36.84=0.16$ from 37 and 0.84 from 36, so pick 37. Write 37 as $1\times32+5$. Keep the remainder 5 and divide by 4 to get $5/4=1.25$.
+
 First round to the nearest point on an unbounded grid, then keep only the low five bits of the integer code. Moving forward 32 codes brings us back to the same stored code. This is **wraparound**. Python's `Fraction` keeps the calculations exact so that floating-point rounding cannot introduce an extra discrepancy.
 
 ```python
@@ -36,7 +38,7 @@ The last row gives the residual we will control. It depends on the original inpu
 Call the target table $Y$. At every entry, add the grid value $Z$, a correction $G$ by a whole multiple of the modulus and a residual $L$. In our example this reads
 
 $$
-Y=Z+G+L,\qquad 1=9.25-8-0.25.
+Y=Z+G+L,\quad 1=9.25-8-0.25.
 $$
 
 Allow $b$ fractional bits and $q$ integer bits. Each entry of $Z$ is an integer multiple of $2^{-b}$. One wrap spans $2^{b+q}$ grid steps, so each entry of $G$ is a multiple of $2^{b+q}2^{-b}=2^q$. The paper allows any such correction, however large. The residuals follow a different accounting rule.
@@ -48,11 +50,25 @@ $$
 
 Here $s$ runs over all entries. Square the residuals, add them up, take the square root and divide by the size of the target computed in the same way. Squaring keeps errors of opposite signs from canceling.
 
+Take a two-cell target $(1,1)$ and readout $(1.25,0.75)$. The residuals are $1-1.25=-1/4$ and $1-0.75=1/4$. They add to zero even though both entries are wrong.
+
+$$
+\begin{aligned}
+\lVert L\rVert_F^2&=1/16+1/16=2/16,\cr
+\lVert Y\rVert_F^2&=1+1=2,\cr
+\varepsilon&=\frac{\sqrt{2}/4}{\sqrt2}=1/4.
+\end{aligned}
+$$
+
+If the same fraction of cells keeps this error, the relative error persists. Now make the target larger while keeping just one wrong cell.
+
 ## 3. Does the cost of copying a bit disappear?
 
 Put a bit at each vertex of an equilateral triangle of side 1. Require all three bits to agree. In the target table only entries $000$ and $111$ are 1. All others are 0. Sharing this bit among the three vertices costs half the perimeter, or $3/2$.
 
 Repeat the construction independently $n$ times, written $Y^{\otimes n}$. Each vertex now has an $n$-bit string. The table contains a 1 whenever all three strings agree, giving exactly $2^n$ ones. Its size under our rule is $\sqrt{2^n}$.
+
+List the case $n=2$. Each vertex can take $00,01,10,11$. This makes $4\times4\times4=64$ cells. Exactly four hold a 1, at $(00,00,00)$, $(01,01,01)$, $(10,10,10)$ and $(11,11,11)$. The norm is $\sqrt{1+1+1+1}=2$. A single error of size $1/4$ gives relative error $(1/4)/2=1/8$.
 
 Change just one of these ones. Take $b_n=2$, $q_n=n+2$ and replace that entry with the grid value $1+2^{q_n}+1/4$. After subtracting $2^{q_n}$, the residual stays at $-1/4$. Predict what happens to the relative error. We can check without allocating the table.
 
@@ -85,6 +101,20 @@ $$
 
 Here $o(n)$ is a quantity that tends to zero after division by $n$. Suppose we could keep every term at 1.4 per copy. That would save 0.1 per copy. Over $n$ copies the saving would reach $0.1n$. Dividing $0.1n$ by $n$ leaves 0.1, so the bound rules out this sustained saving. The code checks the error conditions. The cost bound comes from the proof in the paper. The [formalization notes](https://github.com/openai/math/blob/main/lean/docs/382.md#scope) place the general tensor bounds outside the Lean comparison targets for this family.
 
+### Why does the number of summands matter?
+
+There is a cheap way to write the table. At $n=2$, give each site a four-entry vector $(0,1,0,0)$ selecting just $01$. Multiply the entries at the three sites. Only $(01,01,01)$ yields 1. We fixed the label in advance at all sites, so this term needs no wire. Add three more terms for the other labels and we recover the exact target.
+
+In general this construction uses $m_n=2^n$ summands, so $\log_2(m_n)/n=n/n=1$, violating the condition. With unrestricted sums we can assemble even the exact answer from terms using zero wires.
+
+### The step from individual terms to their sum
+
+The [argument for the corollary](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L261-L288) assigns each term a separate block of addresses. The quantity before taking logarithms adds across these blocks. With largest value $M$ and $m$ terms, the sum is at most $mM$. Sending the blocks to common output addresses uses local linear maps, so this step cannot raise the cost.
+
+Taking logs gives $\log_2(mM)=\log_2 M+\log_2 m$. The cost includes a fixed scale factor determined by the placement. Thus the extra cost per copy from summing is at most this factor times $\log_2(m_n)/n$, which tends to zero by hypothesis.
+
+A harder step remains. Why must the entire sum still pay roughly $3/2$ per copy under both errors? The [proof outline](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L365-L379) places many copies on a grid, multiplies and sums along internal wires, then recovers shared labels from the boundary. Picture a square of side $k$ with $k^2$ cells and $4k$ outside unit edges. The ratio $4/k$ tends to zero. This count explains the distinction between interior and boundary. Controlling both errors and recovering labels requires the paper’s comparison theorem.
+
 ## Exercise · Find the missing hypothesis
 
 Keep $b_n=2$. If every 1 carries a residual of $-1/4$ and every other entry is exact, does the relative error still vanish? What if we change just one 1 but keep $q_n=3$ forever?
@@ -95,6 +125,6 @@ In the first case the residual has size $\sqrt{2^n}/4$, so dividing by the size 
 
 </details>
 
-## 5. Check how the model stores its numbers
+## 5. What if we change a rule?
 
-Replace `code % 32` with `min(code, 31)` in the first program to clip excess values at the upper limit. Now the stored value is 7.75. The change is $-1.5$, which fails the multiple-of-eight condition. Floating-point spacing also varies with magnitude. To explain the floating-point ties in Chapter 5, check where the computation actually rounds. A bit count alone cannot justify this wraparound model.
+Replace `code % 32` by `min(code, 31)` to clip values to the maximum. The readout is $31/4=7.75$, a change of $7.75-9.25=-1.5$. Dividing gives $-1.5/8=-0.1875$, which fails the integer test. Before applying the bound to a new problem, write the permitted errors as an equation and check every term.

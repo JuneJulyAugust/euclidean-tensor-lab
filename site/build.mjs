@@ -2,14 +2,14 @@ import {cpSync, mkdirSync, writeFileSync, readFileSync, readdirSync, copyFileSyn
 import {contents, num, layout, home} from './layout.mjs'
 import {chapter, topic, labs, sources, guide} from './lessons.mjs'
 import {topics, topicIndex} from './topics.mjs'
-import {benchmark} from './benchmark.mjs'
-import {gallery, studies, experiment} from './studies.mjs'
+import {mnist} from './mnist.mjs'
 import {research} from './research.mjs'
 
 mkdirSync('dist/en',{recursive:true})
 writeFileSync('dist/.nojekyll','')
-cpSync('site/assets','dist/assets',{recursive:true})
-cpSync('data','dist/data',{recursive:true,filter:p=>p==='data'||/\.(csv|json)$/.test(p)})
+const retired = new Set(['benchmark.js','cyclic.js','followups.js','matrix-focus.js','study-math.js','study-ui.js','study.js'])
+cpSync('site/assets','dist/assets',{recursive:true,filter:path=>!path.endsWith('.DS_Store') && !retired.has(path.split('/').at(-1))})
+cpSync('data','dist/data',{recursive:true,filter:p=>p==='data'||/^data\/(mnist|template_).*\.(csv|json)$/.test(p)})
 
 const asset = (from,to) => copyFileSync('node_modules/'+from,'dist/assets/'+to)
 mkdirSync('dist/assets/fonts',{recursive:true})
@@ -40,20 +40,13 @@ for (const lang of ['zh','en']) {
     const localized = lang==='zh' ? html : html.replaceAll('="assets/','="../assets/').replaceAll('="data/','="../data/')
     writeFileSync(`dist/${t('','en/')}${page}.html`,localized.replace(/[ \t]+$/gm,'')+'\n')
   }
-  write('index',t('张量的欧氏几何','Euclidean Geometry of Tensors'),home(t),['triangle'])
-  write('lab',t('交互实验','Playground'),labs(t),['triangle','lab','matrix-focus'])
+  write('index',t('张量的欧氏几何','Euclidean Geometry of Tensors'),home(t),['puzzle'])
+  write('lab',t('几何实验','Geometry lab'),labs(t),['triangle','lab','network'])
   write('sources',t('参考文献','Reading'),sources(t))
-  write('experiments',t('机器学习实验','Machine learning experiments'),gallery(t))
-  studies(t).forEach((study,i)=>{
-    if(!study.page) return
-    const scripts=['study','python']
-    if(['digits','completion','joint'].includes(study.id)) scripts.push('matrix-focus')
-    write(study.id,study.title,experiment(t,study,i),scripts)
-  })
-  write('compare',t('模型对比','Benchmarks'),benchmark(t),['benchmark'])
-  write('prelude',t('把公式读成循环','Read formulas as loops'),chapter(t,-1),['python','lesson'])
-  contents.forEach(([cn,en],i) => write('chapter-'+num(i),t(cn,en),chapter(t,i),['python','lesson']))
-  write('research',t('组合泛化','Compositional generalization'),research(t),['research','matrix-focus'])
+  write('mnist',t('MNIST 手写数字识别','Recognizing MNIST digits'),mnist(t),['mnist','python'])
+  write('prelude',t('四个角的谜题','A four-corner puzzle'),chapter(t,-1),['python','lesson'])
+  contents.forEach(([cn,en],i) => write('chapter-'+num(i),t(cn,en),chapter(t,i),i===4?['python','lesson','network']:['python','lesson']))
+  write('research',t('先减掉共同模板，再压缩','Subtract a common template before compression'),research(t),['python','research'])
   write('frontier',t('数学前沿','Frontier'),topicIndex(t))
   topics.forEach(([slug,cn,en],i)=>write(slug,t(cn,en),topic(t,i),['python']))
 }

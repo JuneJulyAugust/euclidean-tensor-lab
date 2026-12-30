@@ -6,13 +6,21 @@ Write a fraction $0<x<1$ in lowest terms as $x=a/c$. Its logarithmic height is $
 
 Mark $0$, $1$ and one extra point called $\infty$. To include that last point, write $x$ as a pair $[a:c]$ and treat proportional pairs as equal. Thus $[3:128]=[6:256]$, and $[1:0]$ names the point at infinity. This enlarged number line is the **projective line**.
 
+Start with $x=3/128$. The entries of $[3:128]$ have no common factor above 1. Double both and then take remainders modulo 2. You would get the meaningless $[0:0]$. The two pairs describe the same point, but reducing to lowest terms matters before taking remainders.
+
 To test a prime $p$, start with the reduced pair. Replace both entries by their remainders modulo $p$. They cannot both vanish. Here is the complete list of primes that send $[3:128]$ to a mark.
 
-| Prime | Pair of remainders | Mark reached | Reason |
+| $p$ | Pair | Mark | Why |
 | --- | --- | --- | --- |
-| $3$ | $[0:2]$ | $0$ | The numerator vanishes. |
-| $5$ | $[3:3]$ | $1$ | The two entries agree. |
-| $2$ | $[1:0]$ | $\infty$ | The denominator vanishes. |
+| $3$ | $[0:2]$ | $0$ | $a$ gives 0. |
+| $5$ | $[3:3]$ | $1$ | Both give 3. |
+| $2$ | $[1:0]$ | $\infty$ | $c$ gives 0. |
+
+Work through the middle row. Since $128=25\times5+3$ and $3=0\times5+3$, we get $[3:3]$. Equal nonzero entries represent 1. How do we know the list is complete?
+
+- Reaching 0 requires a prime dividing 3. Only 3 works.
+- Reaching 1 requires a prime dividing $128-3=125=5\times5\times5$. Only 5 works.
+- Reaching $\infty$ requires a prime dividing $128=2^7$. Only 2 works.
 
 Each time a point reaches a mark, we say it makes **contact** there. Since $128-3=125=5^3$, the entries even agree modulo $125$. The **truncated count** credits that contact only once, with weight $\log 5$. The total is $N(x)=\log 3+\log 5+\log 2=\log 30$.
 
@@ -24,7 +32,17 @@ $$
 (1-\delta)h(x)\le N(x)+C,\qquad 0<\delta<1.
 $$
 
-Take $\delta=1/6$. Multiply by $6/5$ and exponentiate both sides. Because $h(x)=\log c$, the result is
+Take $\delta=1/6$ and put $R=\mathrm{rad}(abc)$. Replace the height and count by logarithms, then cancel the coefficient on the left.
+
+$$
+\begin{aligned}
+(1-1/6)\log c&\le\log R+C,\cr
+(5/6)\log c&\le\log R+C,\cr
+\log c&\le (6/5)\log R+6C/5.
+\end{aligned}
+$$
+
+The last step multiplies both sides by positive $6/5$. Since $e^t$ increases with $t$, exponentiating preserves the inequality. The left side becomes $e^{\log c}=c$. On the right, addition in the exponent gives two factors, one of which is $e^{(6/5)\log R}=(e^{\log R})^{6/5}=R^{6/5}$. Thus
 
 $$
 c\le e^{6C/5}\,\mathrm{rad}(abc)^{6/5}.
@@ -66,6 +84,19 @@ for point in (Fraction(1, 81), Fraction(3, 128), Fraction(1, 128)):
 
 For $3/128$ the gap is about $0.6422$. At $1/128$ the height stays fixed, but $128-1=127$ is prime. The truncated count increases to $\log 254$, so the gap drops to about $-1.4940$.
 
+Why does the program give a lower bound on the constant? Subtract $N(x)$ from both sides to obtain $C\ge(5/6)h(x)-N(x)$. Substituting the point in our table gives
+
+$$
+\begin{aligned}
+h(x)&=\ln128\approx4.85203,\cr
+N(x)&=\ln30\approx3.40120,\cr
+(5/6)h(x)-N(x)&\approx4.04336-3.40120\cr
+&=0.64216.
+\end{aligned}
+$$
+
+This point forces the constant to be at least this large. To absorb finitely many exceptions take the maximum of the original constant and the individual gaps.
+
 ## Exercise · Move a point without changing the count
 
 Replace $3/128$ by $125/128$. Predict which primes move to another mark. Will the printed gap change?
@@ -100,12 +131,23 @@ Here is the geometric fact we need. This surface is smooth because its four part
 
 **Scope.** [OpenAI's family 383](https://github.com/openai/math/blob/main/lean/docs/383.md#scope) reports Lean formalizations of the bounded-degree truncated inequality and strong Bombieri–Lang. For specified finite input data one can compute an exceptional set and constant for the inequality. The proof does not supply an algorithm listing the canonical geometric exceptions or all the remaining rational points.
 
-## Exercise · Test the exception, then test the model
+### How a height bound gives finiteness
 
-Find another line by changing the order of the coordinates on one side of the fifth-power equation. Why might a random train/test split miss a similar distinction in a learning experiment?
+Return to reduced fractions $0<a/c<1$. Suppose each height is at most $\ln4$. Then $\ln c\le\ln4$, so the denominator can only be 1, 2, 3 or 4.
 
-<details><summary>Check the line and the comparison</summary>
+| $c$ | Possible $a$ | New fractions |
+|---|---|---|
+| 1 | None | None |
+| 2 | 1 | $1/2$ |
+| 3 | 1, 2 | $1/3,2/3$ |
+| 4 | 1, 2, 3 | $1/4,3/4$ |
 
-The points $[t:1:1:t]$ all satisfy the equation. An infinite family of examples can come from one simple rule. A model tested on more points from that line might only have learned to copy coordinates. To test that hypothesis, keep the coordinate range fixed, hold out one entire line and report its errors separately. The lines meet at $t=1$, so omit that overlap. This is a design suggestion for a dataset. The finiteness theorem places no bound on a model's test error.
+Denominator 4 loses $2/4$ because $2/4=1/2$ already appeared. There are $0+1+2+2=5$ points. For any finite bound $H$, the denominator is at most $e^H$ and each denominator gives finitely many numerators. The count stays finite.
+
+[For number fields the manuscript](https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L395-L416) uses Northcott’s finiteness theorem at this step. Both height and algebraic degree must be bounded. A deeper problem is finding a common geometric exceptional set and proving the required height bound away from it. Counting fractions illustrates the final deduction.
+
+<details><summary>Self-check · Swap the two right-hand coordinates. Where do the two lines meet?</summary>
+
+The second line contains $[t:1:1:t]$. Equality with $[u:1:u:1]$ from the first requires proportional coordinates. Both second coordinates are 1, so the ratio must be 1. The third and fourth coordinates then force $u=1$ and $t=1$. They meet at $[1:1:1:1]$. Each line supplies infinitely many solutions.
 
 </details>

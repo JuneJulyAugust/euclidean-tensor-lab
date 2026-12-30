@@ -1,138 +1,127 @@
-In one minute, two traffic cameras count 3 cars and 7 cars. The operator wants the reading from camera 1. You would write `x[1]`. The display has a curious limitation. It can multiply each input by a number and add the results. What two multipliers will make the display read 7?
+Draw a square and write 0 or 1 at each corner. Look for patterns where the two ends of each diagonal agree. Two comparisons solve it. What changes if each part of the calculation can only see adjacent corners? That is the problem we will follow through this course.
 
-## 1. Which number is the address?
+## 1. Read clockwise
 
-Number the cameras from zero, just as you would in Python. The readings in camera order form a list of numbers called a **vector**. Give this particular record the name $x$ and write $x=(3,7)$.
+Call the corners $A,B,C,D$ clockwise from the top left. In the first diagram read 0, 1 across the top from left to right, then 0, 1 across the bottom from right to left. Its name is $0101$. Keep the initial zero.
 
-| Camera | Python lookup | In math | Cars |
-|---|---|---|---|
-| 0 | `x[0]` | $x_0$ | 3 |
-| 1 | `x[1]` | $x_1$ | 7 |
+<!-- example: corners -->
 
-Put your finger on the 1 at the start of the second row and read across. The small 1 in $x_1$ is a **subscript**. It tells you where to look. The value there is 7. In another minute the same camera might count 9 cars. The value of $x_1$ would change while the address stayed 1.
+In the first pattern $A,C$ both hold 0 and $B,D$ both hold 1, so it passes. Change only $C$ in the second pattern. Now $A=0,C=1$ and it fails. We check two equalities. The two diagonals may carry the same label or different ones.
 
-Let $i$ stand for the address you are visiting. When $i=0$, read $x_i$ as $x_0=3$. When $i=1$, the same expression reads $x_1=7$.
+```python
+from itertools import product
 
-## 2. Select a reading by multiplication
+patterns = list(product([0, 1], repeat=4))
+good = []
+for a, b, c, d in patterns:
+    if a == c and b == d:
+        good.append(f"{a}{b}{c}{d}")
+print(len(patterns), good)
+```
 
-Multiplying by zero discards an input. Multiplying by one keeps it. To discard 3 and keep 7, give input 0 a multiplier of 0 and input 1 a multiplier of 1. These multipliers are **weights**. In camera order they form $w=(0,1)$.
+Each corner doubles the possibilities, giving $2,4,8,16$ in turn. For a passing pattern choose $A,B$ and copy them to $C,D$. That gives $2\times2=4$. The program prints `0000, 0101, 1010, 1111`. The count agrees with enumeration.
 
-| $i$ | Reading $x_i$ | Weight $w_i$ | Term $x_i w_i$ | Total |
-|---|---|---|---|---|
-| 0 | 3 | 0 | $3\times0=0$ | $0+0=0$ |
-| 1 | 7 | 1 | $7\times1=7$ | $0+7=7$ |
+Exchanging the rows and columns of a table is called transposing it. If the rows are 2, 3 and 5, 7, the new rows are 2, 5 and 3, 7. Chapter 2 shows that this operation is encoded by our four-corner table. By Chapter 5 we will use distances to prove that certain budgets cannot express even this transpose exactly.
 
-Writing two numbers side by side in algebra means multiplication. So $x_iw_i$ means `x[i] * w[i]`. Multiply matching entries and add the products. This whole operation is the **dot product**, written with a centered dot.
+## 2. Turn a short list into a formula
+
+We will give each pattern a score. Set the square aside for a moment. Write two numbers in order as $x=(3,7)$, a **vector**. Count from 0 as in Python. Read $x_0$ as “entry zero”, here 3. We have $x_1=7$. The letter $i$ in $x_i$ can be 0 or 1. It is an index written as a subscript.
 
 $$
 \begin{aligned}
-x\cdot w &= x_0w_0+x_1w_1 \cr
-&= 3\times0+7\times1 \cr
-&=0+7=7.
+\sum_{i=0}^1 x_i &= x_0+x_1 \cr
+&=3+7=10.
 \end{aligned}
 $$
 
-Replace 3 and 7 by any two readings. You still get $x_0\times0+x_1\times1=0+x_1=x_1$. These weights will work tomorrow as well.
+The Greek capital $\sum$ asks for repeated addition. Start at the 0 below and stop at the 1 above, including both. Python writes `sum(x[i] for i in range(2))`. When an expression gets long, substitute 0 and then 1 for the index.
 
-## 3. Read a sum as a loop
+## 3. What can multiplying two vectors mean?
 
-Run the code. Each line prints the current address, the product and the new total. Check columns one, four and five of the table.
+Use numbers without zeros first, so that multiplying by zero cannot hide a step. Take two vectors $u=(2,3)$ and $v=(5,7)$. Put the first down the left as row labels and the second across the top as column labels. Visit every column of every row.
 
-```python
-x = [3, 7]
-w = [0, 1]
-total = 0
-for i in range(2):
-    term = x[i] * w[i]
-    total += term
-    print(i, term, total)
-assert total == x[1]
-```
-
-Writing out every multiplication gets tedious with more inputs. A capital Greek sigma, $\sum$, abbreviates the loop.
-
-$$
-\sum_{i=0}^{1}x_iw_i=x_0w_0+x_1w_1.
-$$
-
-1. Set the running total to zero. The sigma asks you to add terms.
-2. Read $i=0$ underneath. Start at position 0.
-3. Read $x_iw_i$ on the right. Multiply and add this term to the total.
-4. Increase $i$ by one. The 1 on top is the last index to include, so do the work for $i=1$ too. Python's `range(2)` stops just before 2.
-
-<details><summary>Predict before editing. What would weights (1, 1) display?</summary>
-
-The terms are $3\times1=3$ and $7\times1=7$. Their sum is $3+7=10$. The screen now adds camera readings. If cars can pass both cameras, ten need not count distinct vehicles. Change the last line to `assert total == 10` before running.
-
-</details>
-
-## 4. Run two displays at once
-
-The operator adds a second screen. Screen 0 needs weights $(1,0)$ to read camera 0. Screen 1 needs $(0,1)$ to read camera 1. Write each pair as a column. The resulting rectangular table of numbers is a **matrix**.
-
-| Input row $i$ | Screen column $j=0$ | Screen column $j=1$ |
+| Row and column | $v_0=5$ | $v_1=7$ |
 |---|---|---|
-| 0 | 1 | 0 |
-| 1 | 0 | 1 |
+| $u_0=2$ | $2\times5=10$ | $2\times7=14$ |
+| $u_1=3$ | $3\times5=15$ | $3\times7=21$ |
 
-Call this table $D$. For $D_{ij}$, find row $i$, then column $j$. This is `D[i][j]`. For example, $D_{01}$ is the zero at the top right. Use $y_j$ for the reading on screen $j$.
-
-Holding the screen number fixed selects a column of weights. Replace the previous $w_i$ by the entry $D_{ij}$ in that column.
+Keep each of the four products in its own cell. The resulting table is the **outer product**, written $u\otimes v$. Call it $P$. Pick $u_i$ from row $i$ and $v_j$ from column $j$. The entry at their intersection is $P_{ij}=u_iv_j$.
 
 $$
-y_j=\sum_{i=0}^{1}x_iD_{ij}.
+P=u\otimes v=\begin{pmatrix}10&14\cr15&21\end{pmatrix}.
 $$
+
+Select 14 and then 15. Swapping the indices changes which two numbers meet.
+
+<!-- example: outer -->
+
+For the **dot product**, use only matching positions, the top-left and bottom-right cells, and add their entries.
 
 $$
 \begin{aligned}
-y_0 &= x_0D_{00}+x_1D_{10} \cr
-&=3\times1+7\times0=3+0=3, \cr
-y_1 &= x_0D_{01}+x_1D_{11} \cr
-&=3\times0+7\times1=0+7=7.
+u\cdot v &= u_0v_0+u_1v_1 \cr
+&=2\times5+3\times7 \cr
+&=10+21=31.
 \end{aligned}
 $$
 
 ```python
-x = [3, 7]
-D = [[1, 0],
-     [0, 1]]
-y = []
-for j in range(2):
-    total = 0
-    for i in range(2):
-        total += x[i] * D[i][j]
-    y.append(total)
-print(y)
+u = [2, 3]
+v = [5, 7]
+table = []
+for a in u:
+    row = []
+    for b in v:
+        row.append(a * b)
+    table.append(row)
+dot = sum(a * b for a, b in zip(u, v, strict=True))
+print(table)
+print(dot)
+assert table == [[10, 14], [15, 21]]
+assert dot == 31
 ```
 
-The outer loop picks a screen. The inner loop visits both cameras. Reset the total for each screen or the second will inherit 3 from the first. Once the inner loop finishes, $i$ has done its job. You still need $j$ to say where the result goes. The final list is `[3, 7]`.
+The nested loops vary independently, so all $2\times2=4$ products survive. For the dot product, `zip` advances both lists together. It gives $(2,5)$ and then $(3,7)$. Summing the products returns one number.
 
-## 5. Catch a swapped index
+<details><summary>Change the length · What if the second vector is (5, 7, 9)?</summary>
 
-Both screens look right. Would you notice if a programmer reversed the indices in `D[i][j]`? Replace the table with `[[1, 2], [0, 1]]`. Compute the columns by hand, then swap the indices in the code.
-
-<details><summary>Check all four outputs</summary>
-
-Reading columns gives $(1,0)$, then $(2,1)$.
+The first row gains $2\times9=18$ and the second gains $3\times9=27$. The outer product has two rows and three columns.
 
 $$
-\begin{aligned}
-y_0&=3\times1+7\times0=3, \cr
-y_1&=3\times2+7\times1=6+7=13.
-\end{aligned}
+\begin{pmatrix}10&14&18\cr15&21&27\end{pmatrix}.
 $$
 
-Swapping the indices fixes a row each time. Row 0 is $(1,2)$ and row 1 is $(0,1)$.
-
-$$
-\begin{aligned}
-y_0&=3\times1+7\times2=3+14=17, \cr
-y_1&=3\times0+7\times1=0+7=7.
-\end{aligned}
-$$
-
-The original table is symmetric about its diagonal from top left to bottom right. Swapping rows and columns leaves every entry unchanged, hiding the bug.
+A dot product needs a partner at every position. The 9 has none, so the usual dot product is undefined here. The code uses `strict=True` so a length mismatch raises an error instead of silently skipping 9.
 
 </details>
 
-You can now explain why the display reads 7. The next shift needs to display and archive a reading together. How could a program reject a pair if the screen and the archive chose different cameras? Take that question into Chapter 1.
+## 4. Put a 1 in just one cell
+
+To mark the pair $01$, turn on row 0 and column 1 alone. Use $(1,0)$ for the row labels and $(0,1)$ for the column labels. Multiply all pairs.
+
+$$
+\begin{pmatrix}
+1\times0&1\times1\cr
+0\times0&0\times1
+\end{pmatrix}
+=
+\begin{pmatrix}0&1\cr0&0\end{pmatrix}.
+$$
+
+Replacing 2, 3, 5 and 7 by switches leaves the outer product procedure unchanged. Name the selectors $u,v$. Cell $(i,j)$ is $(u\otimes v)_{ij}=u_i v_j$. A dot product pairs corresponding entries and adds the products into a single number. An outer product keeps every pairing in its own cell.
+
+Call the selector for position 0 $e_0=(1,0)$ and the selector for position 1 $e_1=(0,1)$. The subscript tells you **where the one goes**. They are standard basis vectors because you can assemble any pair of readings from them.
+
+$$
+3e_0+7e_1=(3,0)+(0,7)=(3,7).
+$$
+
+In $3e_0$ multiply each entry by 3 to obtain $(3\times1,3\times0)=(3,0)$. Likewise $7e_1=(0,7)$. Add vectors in matching positions, giving $3+0=3$ and $0+7=7$.
+
+<details><summary>Predict the selectors for 10</summary>
+
+Row 1 uses $e_1$ and column 0 uses $e_0$. The first row is zero and the second is $1\times(1,0)=(1,0)$. Substitute these lists in Python and check where the 1 lands.
+
+</details>
+
+Return to the square. One diagonal accepts $00,11$ and rejects $01,10$. Can a single outer product mark both passing pairs at once?

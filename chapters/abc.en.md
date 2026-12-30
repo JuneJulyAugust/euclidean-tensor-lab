@@ -4,10 +4,12 @@ The equations $1+80=81$ and $3+125=128$ use exactly the same prime numbers. In b
 
 The **radical** of a positive integer is the product of its distinct prime factors. In code, imagine multiplying the keys in a dictionary of prime counts and ignoring the counts. The empty product is one, so $\mathrm{rad}(1)=1$.
 
-| Equation | Factorizations of the three terms | $\mathrm{rad}(abc)$ |
+| Equation | Prime factors | $\mathrm{rad}(abc)$ |
 | --- | --- | ---: |
 | $1+80=81$ | $1,\ 2^4\cdot5,\ 3^4$ | $30$ |
 | $3+125=128$ | $3,\ 5^3,\ 2^7$ | $30$ |
+
+In row one, divide by 2 repeatedly to get $80\to40\to20\to10\to5$. That took four divisions. The remaining 5 is prime. Next $81\to27\to9\to3\to1$ takes four divisions by 3. Keep each prime once to get $2\times5\times3=30$. In row two, $125=5\times5\times5$ and $128=2\times2\times2\times2\times2\times2\times2$. Again we get $3\times5\times2=30$.
 
 One condition matters. We take positive integers $a+b=c$ with $\gcd(a,b)=1$, meaning that no prime divides both addends. A prime dividing $a$ and $c$ would also divide $b=c-a$. So all three pairs are coprime, and we can multiply the three separate radicals to get $R=\mathrm{rad}(abc)$.
 
@@ -17,6 +19,16 @@ Start with $c\le R^{1+1/5}$. Both examples break this rule, since $30^{1.2}$ is 
 
 $$
 c>R^{1+1/q}\quad\Longleftrightarrow\quad c^q>R^{q+1}.
+$$
+
+Both sides are positive, so raising them to a positive integer power preserves order. The exponent on the right becomes $(1+1/q)q=q+1$. At $q=5$ the program compares these numbers.
+
+$$
+\begin{aligned}
+30^6&=729{,}000{,}000,\cr
+81^5&=3{,}486{,}784{,}401,\cr
+128^5&=34{,}359{,}738{,}368.
+\end{aligned}
 $$
 
 The code builds a lookup table of radicals. When it reaches an integer with no smaller prime factor, it has found a prime. It multiplies that prime into each multiple once. The inner search stops halfway because swapping $a$ and $b$ gives the same test.
@@ -63,9 +75,37 @@ At $\varepsilon=1/5$, the second opening example alone forces $K_\varepsilon\ge1
 
 [OpenAI's December 2026 manuscript](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L113-L158) gives an explicit threshold beyond which the multiplier one suffices. The stated threshold involves six nested powers of two. [Family 383's Lean documentation](https://github.com/openai/math/blob/main/lean/docs/383.md#scope) reports the integer bound and, for rational $\varepsilon>0$, an algorithm computing the least multiplier to any precision. Computability gives no assurance that the full search will finish on an ordinary computer. The program here only searches up to the chosen limit.
 
+### Why keep that tiny positive exponent?
+
+For $j=1,2,3,\ldots$ take $m=2^j$ and the coprime sum $1+(3^m-1)=3^m$. We can prove in full that [setting the exponent to exactly 1 fails](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L151-L157), even with a fixed multiplier.
+
+1. Start with $j=1$, giving $m=2$ and $3^2-1=8=2^3$.
+2. Each time $j$ increases by one, $m$ doubles. Factor the difference of squares as $3^{2m}-1=(3^m-1)(3^m+1)$. The last factor is even and supplies at least one more 2.
+3. Thus $3^m-1$ contains at least $j+2$ factors of 2. Keeping only one discards at least $j+1$ of them. The other number $3^m$ has radical 3.
+
+$$
+\begin{aligned}
+R&\le 3(3^m-1)/2^{j+1}\cr
+&<3c/2^{j+1},\cr
+c/R&>2^{j+1}/3.
+\end{aligned}
+$$
+
+For the last line multiply the strict inequality by $2^{j+1}$ and divide by $3R$. The right side eventually exceeds any prescribed number. Hence no single $K$ works in $c\le KR$.
+
 ## 4. Where does tensor geometry enter?
 
 The [direct proof](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L552-L631) asks what would happen if violations persisted at many widely separated sizes. Here is one step, with the arithmetic details suppressed. Put one special block $C$ among copies of a background block $U$. With three positions the possibilities are $CUU$, $UCU$ and $UUC$. Each string denotes a tensor product. Only one site initially records which position is special.
+
+There are two meanings of position here. One is a slot $k$ in the string. The other concerns the sites that possess its label. Initially only one site knows $k$. Two other sites share a guess $j$. The ideal test asks whether $j=k$.
+
+| Block order | $j=1$ | $j=2$ | $j=3$ |
+|---|---|---|---|
+| $CUU$ | 1 | 0 | 0 |
+| $UCU$ | 0 | 1 | 0 |
+| $UUC$ | 0 | 0 | 1 |
+
+In row two only $j=2$ passes. After that test all three sites carry 2. The difficult part is building this test from arithmetic relations using the allowed linear operations.
 
 Two other sites share a trial position. A carefully constructed linear test ideally keeps only a matching position. Now three sites agree on the same label. After accounting for errors and the cost of supplying the trial label, geometry forces a gain growing like the logarithm of the number of positions. Estimates taken across primes bound the same gain by a constant. The conflict rules out the proposed list. Locating the last possible exception needs an additional [effective argument on the line](https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L329-L346).
 
@@ -79,12 +119,12 @@ The exponent grows from $1.2$ to $1.5$, so fewer triples can exceed the bound. T
 
 </details>
 
-## Exercise · What can a classifier recover?
+## 5. From finitely many exceptions to one constant
 
-Give a classifier just the set of prime factors of $abc$. Its task is to predict whether $c>100$. Evaluate on the two opening equations with equal frequency. How well can the classifier do? What changes if it receives the three prime sets separately?
+Suppose the deeper argument above has left only finitely many exceptions to $c\le R^{1+\varepsilon}$. Compute $c/R^{1+\varepsilon}$ for every exception and take the maximum of these numbers and 1. Call it $K_\varepsilon$. Ordinary triples have ratio at most 1. Exceptional ones have ratio at most that maximum. These two cases cover every triple with one constant.
 
-<details><summary>Separate the feature from the task</summary>
+<details><summary>Self-check · If the only exceptions were our first two sums, what multiplier would suffice?</summary>
 
-The combined set is identical and the two answers differ. A classifier using that set reaches at most 50% average accuracy on the balanced pair. Separate sets distinguish these two records because the first addend is 1 in one and 3 in the other. That observation does not establish that separate sets determine every sum. The abc bound restricts possible magnitudes, while the classifier needs enough information to choose one label. This distinction matters when compressing features before training.
+At $\varepsilon=1/5$ both denominators equal $30^{6/5}$. Take the larger numerator 128 to obtain about 2.16105. The program actually finds further exceptions, so these two alone cannot guarantee that this value suffices.
 
 </details>

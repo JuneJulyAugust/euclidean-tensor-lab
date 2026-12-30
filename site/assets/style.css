@@ -94,6 +94,8 @@ nav [aria-current=page]::after{content:'';height:2px;background:currentColor;pos
 .fig-label span{gap:8px}
 .fig-label strong{font:16px var(--mono);color:var(--blue)}
 #course{border-top:1px solid var(--line);padding-top:37px;scroll-margin-top:calc(var(--bar-height) + 12px)}
+.course-point{margin:0 0 23px;max-width:900px;color:var(--muted);line-height:1.85}
+.course-point strong{color:var(--ink)}
 .section-head{margin-bottom:23px;align-items:baseline;gap:14px}
 .section-head>span{color:var(--muted);font-size:14px}
 :lang(en) .section-head h2{font-size:37px}
@@ -156,12 +158,12 @@ summary{cursor:pointer;color:var(--blue);font-weight:570}
 
 
 /* Course outlines, worked cells and self-checks */
-.reader h2,.outline{scroll-margin-top:calc(var(--bar-height) + 24px)}
+article h2,.outline{scroll-margin-top:calc(var(--bar-height) + 24px)}
 .reader h2:target{color:var(--blue)}
 .outline{border-color:var(--line);background:white}
 .outline>div{display:grid;gap:5px;margin:12px 0 5px}
-.reader .outline a{width:fit-content;text-decoration:none;font-size:16px}
-.reader .outline a:hover{text-decoration:underline}
+article .outline a{width:fit-content;text-decoration:none;font-size:16px}
+article .outline a:hover{text-decoration:underline}
 .reader ol{padding-inline-start:1.55em}
 .reader li+li{margin-top:8px}
 .reader td,.reader th{padding:10px 14px}
@@ -182,21 +184,15 @@ summary{cursor:pointer;color:var(--blue);font-weight:570}
 .trace [data-answer]>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:5px}
 .trace [data-answer]>div>span:first-child:not(.katex){font-size:14px;color:var(--muted)}
 .trace b{display:block;margin-top:10px;border-top:1px solid #d9e0f4;padding-top:8px}
-.cameras,.answers,.directions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.answers,.directions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .directions{grid-template-columns:repeat(4,1fr)}
-.cameras{grid-template-columns:1fr 1fr;margin-bottom:12px}
-.feed,.reading{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px 14px}
-.feed{color:var(--muted);font-size:15px}
-.feed.selected{color:#123dba;background:#edf3ff;border-radius:6px}
-.reading{border-top:1px solid var(--line);margin-top:12px;padding-bottom:0;font-weight:600}
 .projection{font:14px/1.7 var(--mono);text-align:center}
 .projection svg{display:block;width:min(100%,360px);margin:8px auto;fill:var(--ink);font:16px var(--mono)}
 .projection text{paint-order:stroke;stroke:white;stroke-width:5px}
 .projection strong{display:block;margin-top:6px}
 .checkpoint [data-answer]{border-left:3px solid var(--blue);padding-left:14px;margin-bottom:0}
 @media(max-width:620px){
-  .reader th,.reader td{padding:8px 5px;font-size:14px}
-  .feed,.reading{padding-inline:5px}
+  .reader th,.reader td,.essay th,.essay td{padding:8px 5px;font-size:14px}
   .reader details{padding:12px 14px}
   .walk-body{grid-template-columns:1fr;gap:4px}
   .trace{padding:12px}
@@ -491,4 +487,63 @@ nav a span+span{display:none}
   .toolbar{gap:5px;padding-inline:8px}
   .toolbar button{padding-inline:5px}
   .toolbar>span{font-size:12px}
+}
+
+/* The same square appears in the puzzle, the proof and the lab. */
+.puzzle,.network,.study-counts{display:grid;gap:24px;align-items:center;padding:clamp(16px,2vw,28px);background:white;border:1px solid var(--line);border-radius:16px}
+.puzzle{grid-template-columns:minmax(0,1.6fr) minmax(126px,1fr);margin-left:16px;gap:clamp(12px,2vw,32px);box-shadow:0 12px 42px #254b9f09}
+.square-board{position:relative;max-width:330px;width:100%;justify-self:center}
+.square-board svg,.network-figure svg,.patterns svg{display:block;width:100%}
+.square-board path{stroke-width:4}
+.hero h1,.page-top h1,article h1{text-wrap:balance}
+.square-board button{position:absolute;transform:translate(-50%,-50%);display:grid;place-content:center;gap:2px;border:1px solid;border-radius:50%;padding:0;width:25%;min-width:46px;aspect-ratio:1;color:var(--blue);font:14px/1.05 var(--mono)}
+.square-board [data-corner=B],.square-board [data-corner=D],.pair-green{color:#007568}
+.square-board button:hover{box-shadow:0 0 0 5px #e3edff}
+.square-board b{font:clamp(20px,1.8vw,27px)/1 var(--mono)}
+.square-readout{font:15px/1.8 var(--mono)}
+.square-readout output{float:right}
+.square-readout .tag{margin-bottom:15px}
+.square-readout strong{display:block;border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.square-readout p,.network-key{margin:10px 0 0;font:14px/1.6 DM,sans-serif;color:var(--muted)}
+.pair-blue{color:var(--blue)}
+.patterns{display:flex;justify-content:space-evenly;margin:24px 0;gap:16px;text-align:center;color:var(--ink)}
+.patterns>div{width:min(40%,190px)}
+.patterns text,.network text{text-anchor:middle;fill:var(--ink);font-family:var(--mono)}
+.patterns b{font-size:15px}
+.network{margin:28px auto;grid-template-columns:minmax(0,1fr) minmax(240px,1fr);max-width:800px;line-height:1.65;font-size:16px}
+.network-figure{width:100%;max-width:325px;justify-self:center}
+.network text{font-size:17px;paint-order:stroke;stroke:white;stroke-width:5px;stroke-linejoin:round}
+.network-input label,.network dl>div,.study-choices{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.network-input label+label{margin-top:12px}
+.network-input input{width:100%;margin:8px 0;accent-color:var(--blue)}
+.network-input p{margin:10px 0}
+.network-input dl{border-block:1px solid var(--line);padding:12px 0;margin:12px 0}
+.network-input dd,.network-input output,.study-counts td{margin:0;font-family:var(--mono);color:var(--blue)}
+.study-counts{margin-block:24px;gap:12px}
+.study-counts table{display:table;width:100%;margin:0}
+.study-counts :is(th,td){padding:8px;text-align:right;white-space:normal}
+.study-counts th:first-child{text-align:left}
+.study-counts tbody tr:nth-child(4){background:var(--pale)}
+@media(min-width:851px) and (max-width:1030px){
+  .square-board button{font-size:11px}
+}
+@media(max-width:850px){
+  .puzzle{width:min(100%,570px);margin:0 auto}
+}
+@media(max-width:630px){
+  .network{grid-template-columns:100%}
+  .network-figure{max-width:240px}
+  .tabbar{gap:12px}
+  .tabbar a{font-size:14px}
+  .study-counts{padding:12px;grid-template-columns:100%;font-size:14px}
+  .study-counts :is(th,td){padding:6px 3px}
+}
+@media(max-width:470px){
+  .puzzle{grid-template-columns:100%;gap:12px}
+  .square-board{width:min(94%,228px)}
+  .square-board button{font-size:12px}
+  .square-readout .tag{display:none}
+  .square-readout{max-width:235px;width:100%;justify-self:center}
+  .square-readout strong{margin-top:6px;padding-top:6px}
+  .square-readout p{margin-top:2px}
 }
