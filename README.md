@@ -81,6 +81,16 @@ The list only sets the review order. Of those 552 changes, 181 fixed errors, 277
 
 [attention_midpoint.csv](data/attention_midpoint.csv) · [attention_midpoint_case.json](data/attention_midpoint_case.json)
 
+### 2.6 [Why does reducing the weight on row relationships fix some errors?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/probe-half.html)
+
+We used 64 frozen features from a dense network and one added feature per digit pair to estimate score gaps from a linear classifier on 784 pixels. Halving the weight given to rows lighting up together retained **65% to 69%** of the reduction in mean squared error from full weighting.
+
+Image 717 is a 0. For the score of 0 minus that of 7, the reference gave +0.138 points. Full weighting estimated −0.427 and selected 7. Half weighting estimated +1.045, farther away but correctly selecting 0.
+
+Each run evaluated 90,000 two-way decisions on the same 10,000 images. Half weighting gave 10 more correct decisions in the first run and 6 and 27 fewer in the other two. Accuracy gains were inconsistent.
+
+[probe_half.csv](data/probe_half.csv) · [probe_half_cases.csv](data/probe_half_cases.csv) · [probe_717.json](data/probe_717.json)
+
 ## 3. Reproduce the measurements
 
 Start at the repository root with Python 3.13. The [data loader](experiments/mnist.py#L25-L35) checks the [SHA-256 digest published by Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60) before reading the arrays.
@@ -160,6 +170,15 @@ cmp data/probe_axis_cases.csv test-results/axes-replay/probe_axis_cases.csv
 python experiments/attention_midpoint.py test-results/mnist-raw/mnist.npz --output test-results/attention-midpoint-replay
 cmp data/attention_midpoint.csv test-results/attention-midpoint-replay/attention_midpoint.csv
 cmp data/attention_midpoint_case.json test-results/attention-midpoint-replay/attention_midpoint_case.json
+```
+
+[Key calculation](experiments/probe_half.py#L15-L21) · Why does reducing the weight on row relationships fix some errors?
+
+```sh
+python experiments/probe_half.py test-results/mnist-raw/mnist.npz --output test-results/probe-half-replay
+cmp data/probe_half.csv test-results/probe-half-replay/probe_half.csv
+cmp data/probe_half_cases.csv test-results/probe-half-replay/probe_half_cases.csv
+cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
 ```
 
 ## 4. Run the packaged site

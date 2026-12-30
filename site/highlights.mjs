@@ -2,6 +2,16 @@
 function findings(t) {
   return [
     {
+      tag:'v0.7.0', date:'2026-12-30', topic:t("全连接网络 · 笔画","Dense networks · Strokes"),
+      title:t("降低行间权重后，为什么有些数字反而识别对了？","Why does reducing the weight on row relationships fix some errors?"),
+      meaning:t("我们用全连接网络的 64 个固定特征，再为每对数字增加一个特征，估计线性分类器根据 784 个像素算出的分差。拟合时，把不同行同时亮起的权重减半，仍保留了完整权重带来的 <strong>65% 至 69%</strong> 的均方误差降幅。","We used 64 frozen features from a dense network and one added feature per digit pair to estimate score gaps from a linear classifier on 784 pixels. Halving the weight given to rows lighting up together retained <strong>65% to 69%</strong> of the reduction in mean squared error from full weighting."),
+      evidence:t("717 号图写的是 0。用 0 的分数减去 7 的分数，线性分类器给出 +0.138 分。完整权重的估计为 −0.427 分，选了 7。减半后的估计为 +1.045 分，离参考值更远，却正确选了 0。","Image 717 is a 0. For the score of 0 minus that of 7, the reference gave +0.138 points. Full weighting estimated −0.427 and selected 7. Half weighting estimated +1.045, farther away but correctly selecting 0."),
+      limit:t("每次训练后，用同一万张图做 90,000 次二选一。与完整权重相比，减半后第一次多识别对 10 次，第二次少 6 次，第三次少 27 次。没有一致的准确率提升。","Each run evaluated 90,000 two-way decisions on the same 10,000 images. Half weighting gave 10 more correct decisions in the first run and 6 and 27 fewer in the other two. Accuracy gains were inconsistent."),
+      links:[['probe-half.html#comparison',t('动手比较','Compare runs')],
+        ['probe-half.html#step-1',t('从一张图看起','Start with one image')]],
+      data:'probe_half.csv'
+    },
+    {
       tag:'v0.6.0', date:'2026-12-30', topic:t("Transformer · 压缩前后的预测","Transformer · Prediction changes"),
       title:t("压缩 Transformer 的注意力后，哪些图片的预测会变？","Which digits will a Transformer classify differently after compression?"),
       meaning:t("我们把单头 Transformer 的注意力分数表压缩到秩 4，比较压缩前后识别出的数字。三次训练中共有 611 次预测变化。每次从同一万张 MNIST 手写数字里优先检查 200 张，用中点斜率排序的名单覆盖了 <strong>552 次</strong>，用起点斜率排序覆盖了 452 次。","We reduced a single-head Transformer’s attention score table to rank four and compared the predicted digits before and after. Across three runs, predictions differed 611 times. With 200 checks per run on the same 10,000 images, the midpoint slope identified <strong>552 changes</strong> and the initial slope identified 452."),

@@ -18,7 +18,8 @@ export const studies = [
   ['attention-bound','一个注意力头至少要多宽？','How wide must one attention head be?'],
   ['attention-distance','更接近的注意力，认得更准吗？','Does closer attention improve recognition?','attention-distance'],
   ['attention-audit','只查一千张，怎样找出改判？','Which 1,000 digits should we check?','attention-audit'],
-  ['attention-midpoint',"压缩 Transformer 的注意力后，哪些图片的预测会变？","Which digits will a Transformer classify differently after compression?",'compare']
+  ['attention-midpoint',"压缩 Transformer 的注意力后，哪些图片的预测会变？","Which digits will a Transformer classify differently after compression?",'compare'],
+  ['probe-half',"降低行间权重后，为什么有些数字反而识别对了？","Why does reducing the weight on row relationships fix some errors?",'compare']
 ]
 
 export function studyNav(t, current) {
@@ -29,6 +30,7 @@ export function studyNav(t, current) {
     ['attention','Transformer','Transformer'],['attention-bound','注意力宽度','Head width'],
     ['attention-distance','改写注意力','Replace attention'],['attention-audit','改判复查','Review'],
     ['attention-midpoint',"只查 200 张","Check 200 images"],
+    ['probe-half',"行间联系减半","Half the weight"],
     ['research','训练后压缩','Compression']
   ]
   return `<nav class="study-nav" aria-label="${t('手写数字学习路径','MNIST study path')}">${links.map(([slug,cn,en],i)=>

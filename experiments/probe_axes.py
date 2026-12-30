@@ -21,11 +21,11 @@ def axis_factors(factors):
                 column=(row_scale, column), full=(row, column))
 
 
-def run_split(split, training, evaluation, audit=None):
+def run_split(split, training, evaluation, audit=None, *, make_factors=axis_factors):
     images, labels = training
     test, targets = evaluation
     train = images.float() / 255
-    factors = axis_factors(row_column_factors(train))
+    factors = make_factors(row_column_factors(train))
     pixels = test.numpy().reshape(len(test), -1).astype(np.float64) / 255
     for seed in mnist.SEEDS:
         teacher = mnist.weights(mnist.fit("dense", seed, train, labels))

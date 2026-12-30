@@ -278,3 +278,5 @@ cmp data/probe_axis_cases.csv test-results/axes-replay/probe_axis_cases.csv
 [秩一神经元的相关研究](https://arxiv.org/abs/1802.05981) · [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [历次研究亮点](highlights.html)
 
 **下一次全连接实验。** 列关系完整保留，只把行表的非对角项减半。固定划分、种子、模板、初始化规则和五轮交替。每个测试种子都要保住从 C 到 F 的至少一半均方误差降幅，同时 45 对的平均原始残差长度要小于 F。任一项失败，就在失败的种子中逐对检查残差增幅最大的方向。
+
+继续看实验结果 [降低行间权重后，为什么有些数字反而识别对了？](probe-half.html)

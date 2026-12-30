@@ -278,3 +278,5 @@ This is matrix approximation for two-way choices. Ten-way recognition compares t
 [Prior work on rank-one neurons](https://arxiv.org/abs/1802.05981) · [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [Research highlights](highlights.html)
 
 **Next dense-network test.** Keep columns intact and halve only the off-diagonal row entries. Hold splits, seeds, templates, initialization rule and five sweeps fixed. Require each test seed to retain at least half the mean squared reduction from C to F and lower the mean original residual length across 45 pairs relative to F. If either test fails, inspect the directions with the largest residual growth for that seed.
+
+See the result [Why does reducing the weight on row relationships fix some errors?](probe-half.html)

@@ -81,6 +81,16 @@
 
 [attention_midpoint.csv](data/attention_midpoint.csv) · [attention_midpoint_case.json](data/attention_midpoint_case.json)
 
+### 2.6 [降低行间权重后，为什么有些数字反而识别对了？](https://junejulyaugust.github.io/euclidean-tensor-lab/probe-half.html)
+
+我们用全连接网络的 64 个固定特征，再为每对数字增加一个特征，估计线性分类器根据 784 个像素算出的分差。拟合时，把不同行同时亮起的权重减半，仍保留了完整权重带来的 **65% 至 69%** 的均方误差降幅。
+
+717 号图写的是 0。用 0 的分数减去 7 的分数，线性分类器给出 +0.138 分。完整权重的估计为 −0.427 分，选了 7。减半后的估计为 +1.045 分，离参考值更远，却正确选了 0。
+
+每次训练后，用同一万张图做 90,000 次二选一。与完整权重相比，减半后第一次多识别对 10 次，第二次少 6 次，第三次少 27 次。没有一致的准确率提升。
+
+[probe_half.csv](data/probe_half.csv) · [probe_half_cases.csv](data/probe_half_cases.csv) · [probe_717.json](data/probe_717.json)
+
 ## 3. 复现实验
 
 在仓库根目录使用 Python 3.13。[数据加载器](experiments/mnist.py#L25-L35)先核对 [Keras 公布的 SHA-256 校验值](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60)，再读取文件。
@@ -160,6 +170,15 @@ cmp data/probe_axis_cases.csv test-results/axes-replay/probe_axis_cases.csv
 python experiments/attention_midpoint.py test-results/mnist-raw/mnist.npz --output test-results/attention-midpoint-replay
 cmp data/attention_midpoint.csv test-results/attention-midpoint-replay/attention_midpoint.csv
 cmp data/attention_midpoint_case.json test-results/attention-midpoint-replay/attention_midpoint_case.json
+```
+
+[核心代码](experiments/probe_half.py#L15-L21) · 降低行间权重后，为什么有些数字反而识别对了？
+
+```sh
+python experiments/probe_half.py test-results/mnist-raw/mnist.npz --output test-results/probe-half-replay
+cmp data/probe_half.csv test-results/probe-half-replay/probe_half.csv
+cmp data/probe_half_cases.csv test-results/probe-half-replay/probe_half_cases.csv
+cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
 ```
 
 ## 4. 在本机运行打包好的网站

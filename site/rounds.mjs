@@ -32,5 +32,20 @@ export function round(t,slug) {
       return {values,total:changed.length,note:t(`中点法多覆盖 ${extra} 次，仍漏掉 ${missed} 次。`,`Starting halfway caught ${extra} more changes and still missed ${missed}.`)}
     })
   }
+  if (slug==='probe-half') return {
+    title:t('行间权重设为多少，分差最接近线性分类器？','How much do we give up by halving the weight?'),
+    description:t('每条横线表示 90,000 次二选一的平均平方误差。越短，估计的分差就越接近线性分类器的分差。','Each bar averages squared gap errors over 90,000 two-way decisions. Shorter means a closer match to the reference scores.'),
+    labels:[t('权重 0','Ignore row links'),t('权重 ½','Half weight'),t('权重 1','Full weight')],
+    digits:4,unit:t('分²','points²'),
+    image:digit('probe_717',t('717 号是 0。第一次训练时，权重设为一半，模型识别为 0。使用完整权重，模型误识别为 7。','Image 717 is a 0. In run 1, half weight picks 0 and full weight picks 7.')),
+    runs:bySeed('probe_half',rows=>{
+      const sum = key=>rows.reduce((total,r)=>total+r[key],0)
+      const values = ['column','half','full'].map(key=>sum(key+'_sse')/sum('images'))
+      const [base,half,full] = values
+      const kept = (100*(base-half)/(base-full)).toFixed(2)
+      const gain = sum('half_correct')-sum('full_correct')
+      return {values,note:t(`保留了 ${kept}% 的误差降幅。与完整权重相比，${gain>0?'多':'少'}答对 ${Math.abs(gain)} 次。`,`Half weight retained ${kept}% of the reduction and gave ${Math.abs(gain)} ${gain>0?'more':'fewer'} correct answers than full weight.`)}
+    })
+  }
   throw new Error('Unknown comparison '+slug)
 }
