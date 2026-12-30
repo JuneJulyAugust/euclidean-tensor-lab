@@ -24,7 +24,7 @@
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
 <div class="reference-bar"><div class="wrap">
-  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.7.0">Latest release <b>v0.7.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.8.0">Latest release <b>v0.8.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
   <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
 </div></div>
 <main id="main" class="wrap"><section class="research-highlights" aria-labelledby="findings-title">
@@ -37,10 +37,24 @@
       <section><h2>How dense networks read strokes</h2><p>We use 64 measurements from a dense network to fit a separate two-way classifier. We measure how closely it reproduces a linear classifier’s score gap and how often it identifies the digit correctly.</p><ol>
         <li><a href="#v0-2-0">Does reproducing score gaps improve recognition?</a></li><li><a href="#v0-5-0">How did a closer score turn a 0 into a 7?</a></li><li><a href="#v0-7-0">Why does reducing the weight on row relationships fix some errors?</a></li>
       </ol></section><section><h2>Transformer predictions before and after compression</h2><p>We simplify the attention score table of a single-head vision Transformer and compare its predictions on the same handwritten digits. A change can correct an error or introduce one.</p><ol>
-        <li><a href="#v0-3-0">Matching the original prediction can preserve its mistakes</a></li><li><a href="#v0-4-0">Which images reveal different predictions after compression?</a></li><li><a href="#v0-6-0">Which digits will a Transformer classify differently after compression?</a></li>
+        <li><a href="#v0-3-0">Matching the original prediction can preserve its mistakes</a></li><li><a href="#v0-4-0">Which images reveal different predictions after compression?</a></li><li><a href="#v0-6-0">Which digits will a Transformer classify differently after compression?</a></li><li><a href="#v0-8-0">Can two sets of scores tell us which predictions will change?</a></li>
       </ol></section>
     </nav>
-    <section class="finding" id="v0-7-0" aria-labelledby="v0-7-0-title">
+    <section class="finding" id="v0-8-0" aria-labelledby="v0-8-0-title">
+        <div class="finding-label"><span class="tag">Transformer · Prediction changes</span><span class="finding-stamp"><b>v0.8.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-8-0-title">Can two sets of scores tell us which predictions will change?</h2>
+          <p class="finding-meaning">We reduced a single-head vision Transformer’s attention scores to rank four. Can we anticipate which digits it will classify differently? We scored each image at the original attention output and at the average of the original and compressed outputs. Three lists of 200 images covered <strong>521 of 611 prediction changes</strong>.</p>
+          <dl>
+            <dt>Evidence</dt><dd>That covers 69 more changes than the initial slope and 31 fewer than the midpoint slope. In run 3, compression corrected image 959. The two-score method ranked it 424th, outside the 200 slots.</dd>
+            <dt>Limits</dt><dd>All three methods inspect the same predictions. They change the order of review and leave accuracy unchanged. We measured no runtime.</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="attention-secant.html#comparison">Compare runs</a><a href="attention-secant.html#step-1">Start with one image</a>
+            <a href="../data/attention_secant.csv" download>Download data · CSV</a>
+          </div>
+        </div>
+      </section><section class="finding" id="v0-7-0" aria-labelledby="v0-7-0-title">
         <div class="finding-label"><span class="tag">Dense networks · Strokes</span><span class="finding-stamp"><b>v0.7.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
           <h2 id="v0-7-0-title">Why does reducing the weight on row relationships fix some errors?</h2>

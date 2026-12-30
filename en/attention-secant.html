@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can two sets of scores tell us which predictions will change? · Tensor Lab</title>
+<meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and a hands-on MNIST study.">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="zh-CN" href="../attention-secant.html">
+<link rel="stylesheet" href="../assets/katex.min.css">
+<script type="module" src="../assets/guide-en.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+
+
+<link rel="stylesheet" href="../assets/compare.css">
+<script type="module" src="../assets/python.js"></script>
+<script type="module" src="../assets/compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="../assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>Course</span><span>Course</span></a><a href="lab.html" ><span>Geometry</span><span>Labs</span></a><a href="mnist.html" aria-current="page"><span>MNIST</span><span>MNIST</span></a><a href="highlights.html" ><span>Research</span><span>Study</span></a><a href="frontier.html" ><span>Proofs</span><span>Math</span></a><a href="sources.html" ><span>Reading</span><span>Refs</span></a></nav>
+<div class="actions"><a id="language" lang="zh" href="../attention-secant.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.8.0">Latest release <b>v0.8.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
+</div></div>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="MNIST study path"><a href="mnist.html" >1 · Templates</a><a href="network.html" >2 · Hidden layer</a><a href="bounds.html" >3 · Lower bound</a><a href="repair.html" >4 · One more reading</a><a href="probe-axes.html" >5 · Rows and columns</a><a href="crossing.html" >6 · Matching</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · Head width</a><a href="attention-distance.html" >9 · Replace attention</a><a href="attention-audit.html" >10 · Review</a><a href="attention-midpoint.html" >11 · Check 200 images</a><a href="probe-half.html" >12 · Half the weight</a><a href="attention-secant.html" aria-current="page">13 · Two score readings</a><a href="research.html" >14 · Compression</a></nav><article>
+    <a class="eyebrow" href="mnist.html">MNIST / From digits to lower bounds</a>
+    <h1>Can two sets of scores tell us which predictions will change?</h1>
+    <p>We reduced the attention score table of a single-head vision Transformer to rank four. That can change the predicted digit. Can we prioritize 200 images for review using just two sets of class scores? Over three training runs this method covered 521 of 611 prediction changes. The midpoint slope covered 552.</p><details class="outline" id="outline">
+    <summary>In this lesson · 4 steps</summary>
+    <div><a href="#step-1">1. A handwritten 4 that slipped through</a><a href="#step-2">2. Where do the two sets of scores come from?</a><a href="#step-3">3. How do we compare the three lists?</a><a href="#step-4">4. What does each rule miss?</a></div>
+  </details>
+<h2 id="step-1">1. A handwritten 4 that slipped through</h2>
+<p>Image 959 from the MNIST test set is a 4. The original model in run 3 read it as a 9. The model splits an image into 16 patches. We kept the learned weights and changed how the patches share information. For each image, subtract the mean of each row of the 16 by 16 attention score table and approximate it with four rank-one tables. Each row of a rank-one table is a multiple of one list. The compressed model correctly recognized the 4.</p>
+<p>Once all compressed predictions are available, direct comparison identifies every change. We reserve those results for evaluation and ask how well we can anticipate them. We limit the number of images selected for review. The experiment establishes no computational saving.</p>
+<h2 id="step-2">2. Where do the two sets of scores come from?</h2>
+<p>After the patches exchange information, each patch has a list of numbers. Compute the first class scores from the original lists. For the second, average corresponding entries of the original and compressed lists before passing them through the rest of the classifier. This is the midpoint. The later computations are nonlinear, so midpoint scores can differ from the average of the two endpoint scores.</p>
+<p>For the moment subtract the score of 9 from that of 4. The <a href="../data/attention_path.json">original scores</a> and <a href="../data/attention_midpoint_case.json">midpoint scores</a> give these rounded gaps.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mn>5.4545</mn><mo>−</mo><mn>5.7827</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mn>0.3282</mn><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mn>5.9101</mn><mo>−</mo><mn>6.3653</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mn>0.4552.</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+5.4545-5.7827&amp;=-0.3282,\cr
+5.9101-6.3653&amp;=-0.4552.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">5.4545</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">5.7827</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">5.9101</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">6.3653</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">0.3282</span><span class="mpunct">,</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">0.4552.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>The 4 fell a further 0.127 points behind in the first half. Repeating that change in the second half gives</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>−</mo><mn>0.4552</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.3282</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mn>0.1270</mn><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>−</mo><mn>0.4552</mn><mo>+</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.1270</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mn>0.5822.</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+-0.4552-(-0.3282)&amp;=-0.1270,\cr
+-0.4552+(-0.1270)&amp;=-0.5822.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mord">0.4552</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.3282</span><span class="mclose">)</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mord">0.4552</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.1270</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">0.1270</span><span class="mpunct">,</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">0.5822.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>The actual result was a lead of about 0.1965 for 4. The average change concealed a reversal. By the midpoint the 4 was already catching up. The <a href="attention-midpoint.html#step-2">midpoint slope</a> uses that local rate and predicts a lead of about 0.1336.</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> Reset</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>Run</span></button></div>
+      <textarea aria-label="Editable Python code" spellcheck="false" rows="5" wrap="off">start = 5.4545 - 5.7827
+middle = 5.9101 - 6.3653
+slope = 0.6956 - (-0.4820)
+print(round(middle + (middle - start), 4))
+print(round(middle + slope / 2, 4))</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.</small>
+    </section><p><strong>Exercise.</strong> Set <code>middle</code> to zero and leave the start unchanged. The two-reading method predicts a lead of 0.3282 for 4. Closing the original gap in the first half and repeating that change creates a lead.</p>
+<h2 id="step-3">3. How do we compare the three lists?</h2>
+<p>Train for five passes over the same 60,000 images. Seeds 0, 1 and 2 control initialization and training order. Compare three methods on the same 10,000 test images. The initial slope projects the original rate over the full interval. The midpoint slope projects the local rate over half the interval. The two-reading method uses the addition and subtraction above.</p>
+<p>Estimate ten scores per method. Subtract the estimated score of the original winner from the highest estimate among its nine rivals. Rank larger differences first and break ties by lower image index. Take 200 per method. We required the two-reading method to beat the initial slope in every run. Separately, we checked whether it at least matched the midpoint slope in each run.</p>
+<section id="comparison" aria-labelledby="compare-title">
+    <h3 id="compare-title">How many changes did each list cover?</h3>
+    <p>Each method selects 200 out of 10,000 images. The denominator counts all images with changed predictions.</p>
+    <figure>
+      <script type="application/json">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,86,0,0,0,86,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,0,0,0,170,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,198,0,0,114,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,255,198,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,29,0,86,255,170,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,114,0,86,255,198,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,170,255,255,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,255,114,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,141,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,226,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,226,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]</script>
+      <canvas width="28" height="28" role="img" aria-labelledby="compare-caption"></canvas>
+      <figcaption id="compare-caption">Image 959 is a 4. In run 3, compression changed a 9 to a 4.</figcaption>
+    </figure>
+    <fieldset>
+      <legend>Choose a training run</legend>
+      <div class="compare-controls">
+        <label><input type="radio" name="compare-run" value="0" checked>
+          Run 1</label><label><input type="radio" name="compare-run" value="1" >
+          Run 2</label><label><input type="radio" name="compare-run" value="2" >
+          Run 3</label>
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="compare-run" >
+        <dl><div>
+          <dt>Initial slope</dt>
+          <dd>146 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:66.36363636363636%"></i></span></dd>
+        </div><div>
+          <dt>Two readings</dt>
+          <dd>172 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:78.18181818181819%"></i></span></dd>
+        </div><div>
+          <dt>Midpoint slope</dt>
+          <dd>183 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div></dl>
+        <p>Two readings captured 26 more changes than the initial slope and 11 fewer than the midpoint slope.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>Initial slope</dt>
+          <dd>151 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:68.63636363636364%"></i></span></dd>
+        </div><div>
+          <dt>Two readings</dt>
+          <dd>172 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:78.18181818181819%"></i></span></dd>
+        </div><div>
+          <dt>Midpoint slope</dt>
+          <dd>183 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div></dl>
+        <p>Two readings captured 21 more changes than the initial slope and 11 fewer than the midpoint slope.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>Initial slope</dt>
+          <dd>155 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:70.45454545454545%"></i></span></dd>
+        </div><div>
+          <dt>Two readings</dt>
+          <dd>177 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:80.45454545454545%"></i></span></dd>
+        </div><div>
+          <dt>Midpoint slope</dt>
+          <dd>186 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:84.54545454545455%"></i></span></dd>
+        </div></dl>
+        <p>Two readings captured 22 more changes than the initial slope and 9 fewer than the midpoint slope.</p>
+      </div>
+    </div>
+    <small>Every bar uses the same scale · 0 – 220 </small>
+  </section>
+<ul>
+<li>In run 1, 192 predictions changed. The three lists captured 146, 172 and 183 of them. Run 2 gave 151, 172 and 183. Run 3 gave 155, 177 and 186. The primary prediction held and the secondary prediction failed three times.</li>
+<li>Among cases selected by the two-reading rule, compression corrected 169 errors, introduced 261 and changed one wrong digit to another 91 times. Ranking determines only the review order.</li>
+</ul>
+<h2 id="step-4">4. What does each rule miss?</h2>
+<p>In run 3 the midpoint slope placed image 959 at rank 176. Two readings put it at 424. Image 3749 went the other way. Compression turned a correct 6 into a 0. Its rank improved from 201 to 197. Across runs, two readings missed 35 changes covered by the midpoint slope and added 4 that the midpoint slope missed, for a net loss of 31.</p>
+<p>Match <code>secant_rank</code> below with the <a href="../data/attention_midpoint.csv">two previous rankings</a> by <code>seed</code> and <code>index</code>. Image indices start at zero and ranks start at one.</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.8.0/README.md#3-reproduce-the-measurements">Environment and dataset</a> · <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.8.0/experiments/attention_secant.py#L15-L25">Key calculation</a></p>
+<p>Run from the repository root.</p>
+<pre><code class="language-sh">python experiments/attention_secant.py test-results/mnist-raw/mnist.npz --output test-results/attention-secant-replay
+cmp data/attention_secant.csv test-results/attention-secant-replay/attention_secant.csv
+</code></pre>
+<p><a href="../data/attention_secant.csv">attention_secant.csv</a></p>
+<p><a href="https://keras.io/api/datasets/mnist/">MNIST</a> © Yann LeCun &amp; Corinna Cortes · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="highlights.html">All findings</a></p>
+<p>Next, move the second reading from 50% to 75% along the same segment. Hold training and images fixed. Require more changes within 200 slots in all three runs. Otherwise inspect the displaced images.</p>
+
+    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="research.html">Compression →</a></div>
+  </article></div></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">Math help</h2>
+    <button>Close</button>
+  </form>
+  <label for="guide-query">Find an example by name or symbol</label>
+  <input id="guide-query" type="search" autofocus placeholder="Outer product, gradient, ∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>
