@@ -71,6 +71,16 @@ The [original prediction](https://github.com/JuneJulyAugust/euclidean-tensor-lab
 
 Using both axes minimized gap error in 122 of 135 comparisons. Compared with the diagonal control, 37 groups had smaller errors and fewer correct answers. Each image enters nine two-way choices. On image 717, the gap moved closer to the teacher while a correct 0 became a 7. [Four fits](data/probe_axes.csv) · [Three changed decisions](data/probe_axis_cases.csv)
 
+### 2.5 [Which digits will a Transformer classify differently after compression?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-midpoint.html)
+
+We reduced a single-head Transformer’s attention score table to rank four and compared the predicted digits before and after. Across three runs, predictions differed 611 times. With 200 checks per run on the same 10,000 images, the midpoint slope identified **552 changes** and the initial slope identified 452.
+
+In run 3, compression corrected image 959 from 9 to 4. Estimating score trends at the average of the two attention outputs moved it from priority 1,356 to 176, inside the 200 slots.
+
+The list only sets the review order. Of those 552 changes, 181 fixed errors, 277 introduced errors and 94 switched between wrong digits. We did not measure runtime.
+
+[attention_midpoint.csv](data/attention_midpoint.csv) · [attention_midpoint_case.json](data/attention_midpoint_case.json)
+
 ## 3. Reproduce the measurements
 
 Start at the repository root with Python 3.13. The [data loader](experiments/mnist.py#L25-L35) checks the [SHA-256 digest published by Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60) before reading the arrays.
@@ -142,6 +152,14 @@ Retrain on both splits from the same archive. The [row and column experiment](ex
 python experiments/probe_axes.py test-results/mnist-raw/mnist.npz --output test-results/axes-replay
 cmp data/probe_axes.csv test-results/axes-replay/probe_axes.csv
 cmp data/probe_axis_cases.csv test-results/axes-replay/probe_axis_cases.csv
+```
+
+[Key calculation](experiments/attention_midpoint.py#L16-L37) · Which digits will a Transformer classify differently after compression?
+
+```sh
+python experiments/attention_midpoint.py test-results/mnist-raw/mnist.npz --output test-results/attention-midpoint-replay
+cmp data/attention_midpoint.csv test-results/attention-midpoint-replay/attention_midpoint.csv
+cmp data/attention_midpoint_case.json test-results/attention-midpoint-replay/attention_midpoint_case.json
 ```
 
 ## 4. Run the packaged site

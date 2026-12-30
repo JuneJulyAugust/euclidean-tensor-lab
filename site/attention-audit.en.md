@@ -173,3 +173,5 @@ Prior work studied [attention weights and vector norms](https://aclanthology.org
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
 **Next Transformer study.** Freeze the three seeds, images and four-term replacements. Move the expansion point to $t=0.5$ and use the measured midpoint scores and slopes to estimate the remaining half step. Two runs already caught every change at 1,000, so compare both methods at a fixed budget of 200 per run. Support the midpoint method only if all three runs catch more changes. Otherwise inspect which competitors switch order between midpoint and endpoint.
+
+See the result [Which digits will a Transformer classify differently after compression?](attention-midpoint.html)

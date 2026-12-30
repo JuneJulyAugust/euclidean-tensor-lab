@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import {comparison as compareRuns} from './compare.mjs'
 import {axisPanel} from './probe-axes.mjs'
 import {withOutline} from './lessons.mjs'
 import {reviewPanel} from './attention-audit.mjs'
@@ -16,7 +17,8 @@ export const studies = [
   ['attention','Transformer 怎样读一张 7？','How does a Transformer read a 7?','attention'],
   ['attention-bound','一个注意力头至少要多宽？','How wide must one attention head be?'],
   ['attention-distance','更接近的注意力，认得更准吗？','Does closer attention improve recognition?','attention-distance'],
-  ['attention-audit','只查一千张，怎样找出改判？','Which 1,000 digits should we check?','attention-audit']
+  ['attention-audit','只查一千张，怎样找出改判？','Which 1,000 digits should we check?','attention-audit'],
+  ['attention-midpoint',"压缩 Transformer 的注意力后，哪些图片的预测会变？","Which digits will a Transformer classify differently after compression?",'compare']
 ]
 
 export function studyNav(t, current) {
@@ -26,6 +28,7 @@ export function studyNav(t, current) {
     ['crossing','匹配层','Matching'],
     ['attention','Transformer','Transformer'],['attention-bound','注意力宽度','Head width'],
     ['attention-distance','改写注意力','Replace attention'],['attention-audit','改判复查','Review'],
+    ['attention-midpoint',"只查 200 张","Check 200 images"],
     ['research','训练后压缩','Compression']
   ]
   return `<nav class="study-nav" aria-label="${t('手写数字学习路径','MNIST study path')}">${links.map(([slug,cn,en],i)=>
@@ -94,7 +97,7 @@ export function neuralStudy(t, index) {
   const [slug,cn,en] = studies[index]
   const source = readFileSync(`site/${slug}.${t('zh','en')}.md`,'utf8')
     .replace('<!-- forward -->',()=> '```python\n'+readFileSync('experiments/attention_forward.py','utf8')+'```')
-  const figures = {hidden, runs, axisPanel, attention, reviewPanel, pathPanel, distancePanel, minimax:boundPanel, pair:pairPanel, comparison, joint:jointPanel}
+  const figures = {compareRuns:()=>compareRuns(t,slug), hidden, runs, axisPanel, attention, reviewPanel, pathPanel, distancePanel, minimax:boundPanel, pair:pairPanel, comparison, joint:jointPanel}
   const body = withOutline(t, source).replace(/<!-- (\w+) -->/g, (_,name)=>figures[name](t))
   const next = studies[index+1]
   return `<div class="essay">${studyNav(t,slug)}<article>

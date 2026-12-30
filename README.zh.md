@@ -71,6 +71,16 @@
 
 两侧合用在 135 组里有 122 组分差误差最小。与对角权重相比，有 37 组的误差下降，答对数也下降。每张图参与九次二选一。测试图 717 的分差更接近老师，却从正确的 0 变成了 7。[四种拟合](data/probe_axes.csv) · [三张分歧图的分差](data/probe_axis_cases.csv)
 
+### 2.5 [压缩 Transformer 的注意力后，哪些图片的预测会变？](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-midpoint.html)
+
+我们把单头 Transformer 的注意力分数表压缩到秩 4，比较压缩前后识别出的数字。三次训练中共有 611 次预测变化。每次从同一万张手写数字里优先检查 200 张，用中点斜率排序的名单覆盖了 **552 次**，用起点斜率排序覆盖了 452 次。
+
+以第三次训练的 959 号图为例。压缩前预测为 9，压缩后正确识别为 4。将两种注意力输出取平均，在这个中点估计各类别分数的变化速度，这张图就从第 1,356 位升到第 176 位，进入前 200 张。
+
+筛查名单只决定先检查哪些图。名单内的 552 次预测变化中，181 次纠正错误，277 次引入错误，94 次前后都错。没有测量计算耗时。
+
+[attention_midpoint.csv](data/attention_midpoint.csv) · [attention_midpoint_case.json](data/attention_midpoint_case.json)
+
 ## 3. 复现实验
 
 在仓库根目录使用 Python 3.13。[数据加载器](experiments/mnist.py#L25-L35)先核对 [Keras 公布的 SHA-256 校验值](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60)，再读取文件。
@@ -142,6 +152,14 @@ cmp data/attention_path.json test-results/audit-replay/attention_path.json
 python experiments/probe_axes.py test-results/mnist-raw/mnist.npz --output test-results/axes-replay
 cmp data/probe_axes.csv test-results/axes-replay/probe_axes.csv
 cmp data/probe_axis_cases.csv test-results/axes-replay/probe_axis_cases.csv
+```
+
+[核心代码](experiments/attention_midpoint.py#L16-L37) · 压缩 Transformer 的注意力后，哪些图片的预测会变？
+
+```sh
+python experiments/attention_midpoint.py test-results/mnist-raw/mnist.npz --output test-results/attention-midpoint-replay
+cmp data/attention_midpoint.csv test-results/attention-midpoint-replay/attention_midpoint.csv
+cmp data/attention_midpoint_case.json test-results/attention-midpoint-replay/attention_midpoint_case.json
 ```
 
 ## 4. 在本机运行打包好的网站

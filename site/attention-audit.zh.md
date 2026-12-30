@@ -173,3 +173,5 @@ python -m unittest discover -s experiments -p 'test_attention_audit.py'
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
 **下一轮 Transformer 研究。** 固定原有三个种子、图片和四项替换。只把估计的起点移到 $t=0.5$，从中点的实测分数沿中点斜率走剩下半步。原先两组在 1,000 张时已找齐所有改判，因此两种方法都改用事先固定的 200 张预算。只有三组都比起点估计找到更多改判，才支持中点方案。若失败，就核对中点与终点之间哪些竞争数字改变了名次。
+
+继续看实验结果 [压缩 Transformer 的注意力后，哪些图片的预测会变？](attention-midpoint.html)

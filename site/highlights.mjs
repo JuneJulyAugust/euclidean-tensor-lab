@@ -2,40 +2,50 @@
 function findings(t) {
   return [
     {
+      tag:'v0.6.0', date:'2026-12-30', topic:t("Transformer · 压缩前后的预测","Transformer · Prediction changes"),
+      title:t("压缩 Transformer 的注意力后，哪些图片的预测会变？","Which digits will a Transformer classify differently after compression?"),
+      meaning:t("我们把单头 Transformer 的注意力分数表压缩到秩 4，比较压缩前后识别出的数字。三次训练中共有 611 次预测变化。每次从同一万张 MNIST 手写数字里优先检查 200 张，用中点斜率排序的名单覆盖了 <strong>552 次</strong>，用起点斜率排序覆盖了 452 次。","We reduced a single-head Transformer’s attention score table to rank four and compared the predicted digits before and after. Across three runs, predictions differed 611 times. With 200 checks per run on the same 10,000 images, the midpoint slope identified <strong>552 changes</strong> and the initial slope identified 452."),
+      evidence:t("以第三次训练的 959 号图为例。压缩前预测为 9，压缩后正确识别为 4。将两种注意力输出取平均，在这个中点估计各类别分数的变化速度，这张图就从第 1,356 位升到第 176 位，进入前 200 张。","In run 3, compression corrected image 959 from 9 to 4. Estimating score trends at the average of the two attention outputs moved it from priority 1,356 to 176, inside the 200 slots."),
+      limit:t("筛查名单只决定先检查哪些图。名单内的 552 次预测变化中，181 次纠正错误，277 次引入错误，94 次前后都错。没有测量计算耗时。","The list only sets the review order. Of those 552 changes, 181 fixed errors, 277 introduced errors and 94 switched between wrong digits. We did not measure runtime."),
+      links:[['attention-midpoint.html#comparison',t('动手比较','Compare runs')],
+        ['attention-midpoint.html#step-1',t('从一张图看起','Start with one image')]],
+      data:'attention_midpoint.csv'
+    },
+    {
       tag:'v0.5.0', date:'2026-12-30', topic:t('全连接网络 · 行与列','Dense networks · Rows and columns'),
-      title:t('行和列都有用，收益能相加吗？','Do the gains from rows and columns add up?'),
-      meaning:t('只增加一个读数，三次训练中，单独利用行与行或列与列的关系，都让分差更接近原模型。两者合用在 <strong>135 组中有 122 组</strong>误差最小，但把两项收益直接相加，三次都高估了总体改善。',
-        'With one extra measurement, using relationships between rows or between columns helped reproduce score gaps in all three runs. Using both gave the smallest error in <strong>122 of 135 comparisons</strong>. Adding the separate gains overestimated the overall reduction in every run.'),
-      evidence:t('每次把 45 个数字对的 90,000 次判断合并。种子 0 只恢复行关系，均方误差下降 0.35004 分²。已有列关系时，再恢复行关系只下降 0.18340 分²。',
-        'Each run pooled 90,000 decisions across 45 digit pairs. With seed 0, restoring row relationships reduced mean squared error by 0.35004 points². With column relationships already in place, the reduction was 0.18340 points².'),
-      limit:t('每张图参与九次二选一。与只留对角线相比，37 组的分差误差下降，答对数也下降。测试图 717 上，分差更接近老师，答案却从正确的 0 变成 7。',
-        'Each image enters nine two-way decisions. Compared with the diagonal control, 37 groups had smaller errors and fewer correct answers. On test image 717, the gap moved closer to the teacher’s, but a correct 0 became a 7.'),
+      title:t('为什么更接近原模型的分数，却把 0 认成了 7？','How did a closer score turn a 0 into a 7?'),
+      meaning:t('在 MNIST 手写数字测试集上，我们让一个线性分类器用 784 个像素给 0 到 9 各打一个分。另一个全连接网络提供 64 个固定特征。每一对数字都再加一个特征，试四种办法估计两者的分数差。45 对数字各测三次，<strong>135 组中有 122 组</strong>同时考虑行和列的亮度关系时，分差误差最小。',
+        'A linear classifier scores digits 0 through 9 from the 784 pixels of each MNIST test image. We took 64 fixed features from a separate dense network and added one feature per digit pair. We tried four ways to estimate the difference between the two scores. Across 45 pairs and three training runs, using both row and column relationships gave the smallest error in <strong>122 of 135 comparisons</strong>.'),
+      evidence:t('第一次训练的测试图 717 写的是 0。用 0 的分数减去 7 的分数，正数选 0，负数选 7。原分类器给出 +0.138 分。只考虑每行、每列各自的亮度，估计值为 +2.501 分。再考虑哪些行、哪些列常一起亮，估计值为 −0.427 分。它离 +0.138 更近，却落到了零的另一侧。',
+        'In run 1, image 717 shows a 0. Subtract the score for 7 from the score for 0. A positive gap favors 0 and a negative gap favors 7. The original gap was +0.138 points. Using each row and column’s brightness alone gave +2.501. Including which rows and columns light up together gave −0.427. That is closer to +0.138 but crosses zero.'),
+      limit:t('在这次训练的 2,008 张 0 或 7 中，只看各自亮度时认对 2,001 张，加入行列关系后认对 1,998 张。全部 135 组中，有 37 组的分差误差减小，识别正确的张数也减少了。',
+        'Among the 2,008 images of 0 or 7 in this run, the brightness-only fit got 2,001 right. Adding row and column relationships gave 1,998 correct. Across all 135 groups, 37 had smaller gap errors and fewer correct predictions.'),
       links:[['probe-axes.html#axis-lab',t('比较四种加权','Compare the four fits')],
         ['probe-axes.html#step-1',t('查看第 717 号图的分差','Trace image 717')]],
       data:'probe_axes.csv'
     },
     {
       tag:'v0.4.0', date:'2026-12-30', topic:t('Transformer · 预测变化','Transformer · Prediction changes'),
-      title:t('找出可能改判的图片，先看前两名的分差','Check the closest calls first'),
-      meaning:t('把 Transformer 的注意力分数表压缩到四项，每轮只复查 10% 的图片。优先检查原模型前两名分差最小的图片，三轮共找出 <strong>611 次改判中的 580 次</strong>。',
-        'After reducing a Transformer’s attention scores to four terms, we checked 10% of images per run. Taking the smallest gaps between the original top two scores caught <strong>580 of 611 prediction changes</strong> across three runs.'),
-      evidence:t('611 次改判涉及 539 张不同的图。每轮选 1,000 张。按注意力距离选，三轮共找到 85 次改判。按加权取值后的输出距离选，找到 100 次，但第一轮从 25 次降到 19 次，未达到每轮都要改善的标准。',
-        'The 611 changes involve 539 distinct images. Each method selected 1,000 images per run. Ranking by attention distance caught 85 changes in total. Ranking by the change in the weighted values caught 100 but fell from 25 to 19 in the first run, failing the test of improvement in every run.'),
-      limit:t('分差筛选和估计分数变化方向都属于探索性对照。后者找到 610 次改判，但选中的 3,000 次预测里仍有 2,390 次没变。改判也可能纠正原来的错误。',
-        'The score gap and an estimate of how the scores would move were exploratory checks. The estimate caught 610 changes, leaving 2,390 of its 3,000 selections unchanged. A change can also fix a mistake.'),
+      title:t('复查哪些图片，最容易发现模型压缩前后的预测不同？','Which images reveal different predictions after compression?'),
+      meaning:t('单头 Transformer 把每张 MNIST 手写数字图分成 16 块。我们简化了决定各图块如何交换信息的注意力分数表，比较简化前后模型认出的数字。每次从一万张图里挑出原模型第一名和第二名分数最接近的 1,000 张。三次训练中，<strong>这三份名单覆盖了 611 次预测变化中的 580 次</strong>。',
+        'A single-head Transformer splits each MNIST digit into 16 patches. We simplified the attention scores that govern how patches exchange information and checked which digit the model predicted before and after. In each run we picked the 1,000 of 10,000 images with the smallest gap between the original top two scores. Across three runs this caught <strong>580 of 611 differences</strong>.'),
+      evidence:t('第一次训练的测试图 73 写的是 9。原模型选 9，领先第二名仅 0.377 分。把注意力分数表换成四张表的和后，模型选了 7。每张替代用的表中，各行都是同一串数的倍数。按领先分数从小到大排，它是第 212 张。按注意力分数表的变化从大到小排，它是第 2,454 张，进不了前一千名。按表的变化幅度筛选，三份名单只覆盖了 85 次预测变化。',
+        'In run 1, image 73 shows a 9. The original model chose 9 by just 0.377 points. After we replaced the attention scores with the sum of four tables, it predicted 7. In each table all rows are multiples of one list. This image ranked 212th by smallest score gap but 2,454th by largest change in the attention scores. The latter rule caught 85 differences across the three runs.'),
+      limit:t('三次训练重复使用同一批图，611 次差异涉及 539 张不同的图。其中 310 次从对到错，198 次从错到对，103 次前后都错。筛选方法只决定优先检查哪些图，不能直接提高识别率。',
+        'The same images were tested three times. The 611 differences involved 539 distinct images. In 310 cases the model lost a correct prediction, in 198 it corrected an error, and in 103 both predictions were wrong. Ranking images only determines which ones to inspect first.'),
       links:[['attention-audit.html#review-lab',t('挑选复查图像','Select images to check')],
         ['attention-audit.html#missed-case',t('查看漏掉的 4','See the missed 4')]],
       data:'attention_audit.csv'
     },
     {
       tag:'v0.3.0', date:'2026-12-30', topic:t('Transformer · 注意力','Transformer · Attention'),
-      title:t('保留更多原预测，也会保留原来的错误','Keeping more predictions can preserve mistakes'),
-      meaning:t('压缩注意力表时，既要和原模型比较，也要核对图片上的真实数字。',
-        'When approximating attention, check predictions against both the original model and the digit labels.'),
-      evidence:t('同样保留四项，种子 1 的模型从减去末列换为减去行均值后，与原预测不同的图片从 238 张降到 220 张，答对数却从 9,421 降到 9,419。',
-        'At four terms and seed 1, subtracting the row mean instead of the last column reduced disagreements with the original model from 238 to 220. Correct answers fell from 9,421 to 9,419.'),
-      limit:t('三次训练各试三种项数。九组中七组答对更多，一组打平，只有上面一组下降。',
-        'Three training runs and three term counts gave nine comparisons. Seven improved accuracy, one tied and only the example above lost ground.'),
+      title:t('更常选中原模型预测的数字，也会保留它的错误','Matching the original prediction can preserve its mistakes'),
+      meaning:t('一张 MNIST 手写数字图分成 16 块。单头 Transformer 用一张 16 × 16 的注意力分数表表示每块图对其他图块的关注程度。我们把每行都减去该行末项，或都减去该行平均值，再用相同数量的表相加来近似它。每张小表的所有行都由同一串数乘上不同系数得到。三次训练各试 1、4、8 张表。<strong>九组中，减均值都更常保留原预测，但只有七组认对了更多图片。</strong>',
+        'A single-head Transformer splits each MNIST digit into 16 patches. A 16 × 16 table scores how much each patch attends to each other patch. We subtracted either the last score or the mean score from each row, then approximated it by adding tables where every row is a scaled copy of one list. Across three training runs with 1, 4 or 8 such tables, <strong>subtracting the mean matched more original predictions in all nine comparisons but improved accuracy in only seven.</strong>'),
+      evidence:t('第二次训练保留四项时，340 号图写的是 5，原模型认成了 3。减去末项后模型选 5，减去均值后仍选 3。在一万张测试图上，两种近似分别有 238 张和 220 张与原预测不同，分别认对 9,421 张和 9,419 张。',
+        'In run 2 with four terms, image 340 shows a 5. The original model predicted 3. Subtracting the last score gave 5. Subtracting the mean kept the 3. On 10,000 test images these two methods differed from the original on 238 and 220 images respectively, and got 9,421 and 9,419 right.'),
+      limit:t('少认对两张只发生在这一组。另有一组两种办法都认对 9,513 张。要评价识别效果，仍需逐图核对真实数字。',
+        'Only this comparison lost two correct predictions. In one other comparison both methods got 9,513 right. To measure recognition accuracy, check the predicted digits against their actual labels.'),
       links:[['attention-distance.html#attention-replay',t('比较两种近似','Compare approximations')],
         ['attention.html#attention-trace',t('跟踪一张 7','Trace a 7')],
         ['attention-bound.html',t('推导宽度下界','Derive the width bound')]],
@@ -43,13 +53,13 @@ function findings(t) {
     },
     {
       tag:'v0.2.0', date:'2026-12-30', topic:t('全连接网络 · 信息下界','Dense networks · Information limits'),
-      title:t('分数算得更接近，仍可能认错更多数字','A closer score can still give more wrong answers'),
-      meaning:t('给网络多读一个数的机会，先决定要保住两个数字的分差，还是要认对图片上的数字。',
-        'Before adding one more measurement, decide whether the goal is to reproduce the score gap between two digits or to identify the correct digit.'),
-      evidence:t('用三次训练得到的模型分别比较 45 个数字对。按训练图中行和列的关系加权后，135 组的分差误差都下降，其中 28 组答对数也下降了。',
-        'Across 45 digit pairs and three training runs, weighting by row and column patterns lowered the score gap error in all 135 comparisons. In 28, the number correct also fell.'),
-      limit:t('同一张图会出现在多个数字对中。这些二选一的结果不能直接预测十分类准确率。',
-        'Images recur across digit pairs. These two-choice results do not give the accuracy for all ten digits together.'),
+      title:t('模仿数字之间的分数差，能让识别更准吗？','Does reproducing score gaps improve recognition?'),
+      meaning:t('在 MNIST 上，一个线性分类器根据 784 个像素给十个数字打分。我们用另一个全连接网络的 64 个固定特征，再为每对数字增加一个特征，估计这两个数字的分数差。拟合时，一种办法同等看待每个位置的权重误差，另一种考虑训练图中哪些行、哪些列常一起亮。<strong>第二种办法在 135 组中都让分差更接近原模型，但有 28 组认对的图片更少。</strong>',
+        'A linear classifier uses 784 pixels to score ten digits on MNIST. We used 64 fixed features from a separate dense network plus one new feature per digit pair to estimate the difference between two scores. One fit penalized errors in pixel weights equally. The other accounted for rows and columns that often light up together during training. <strong>The second fit reduced gap error in all 135 groups but got fewer images right in 28.</strong>'),
+      evidence:t('第三次训练时，只看写着 1 或 7 的 2,163 张测试图。用 1 的分数减去 7 的分数，分差越大越倾向于 1。两种办法估计分差的误差分别为 2.534 分和 0.583 分，认对的张数却从 2,152 降到 2,142。这里的误差是逐张算出估计值与原分差的差，平方取平均后再开方。',
+        'In run 3 we examined the 2,163 test images of 1 or 7. Subtract the score for 7 from the score for 1. A positive gap favors 1. The gap error fell from 2.534 points to 0.583, while correct decisions fell from 2,152 to 2,142. We measured error by squaring each difference from the original gap, averaging the squares and taking the square root.'),
+      limit:t('三次训练各比较 45 对数字，共有 135 组。同一万张测试图中，每张都参加九次二选一。这个结果无法直接推算同时识别十个数字的正确率。',
+        'The ten digits give 45 pairs across three training runs, or 135 groups. Each of the same 10,000 test images enters nine two-way choices. These results cannot tell us the accuracy of choosing among all ten digits at once.'),
       links:[['repair.html#pair-results',t('查看数字对','Inspect digit pairs')],
         ['network.html#hidden-trace',t('跟踪神经元','Trace neurons')],
         ['bounds.html#blind-pair',t('检验下界','Test the bound')]],
@@ -75,14 +85,27 @@ export function highlightStrip(t) {
 }
 
 export function highlights(t) {
+  const entries = findings(t)
+  const tracks = [
+    ['probe_',t('全连接网络如何读取笔画','How dense networks read strokes'),
+      t('我们从全连接网络取出 64 个读数，另外拟合一个二分类器，让它模仿线性分类器给两个数字的分差。分差更接近、数字识别正确，是两个不同的评价标准。',
+        'We use 64 measurements from a dense network to fit a separate two-way classifier. We measure how closely it reproduces a linear classifier’s score gap and how often it identifies the digit correctly.')],
+    ['attention_',t('Transformer 压缩前后的预测','Transformer predictions before and after compression'),
+      t('我们简化一个单头视觉 Transformer 的注意力分数表，比较同一张手写数字在简化前后的预测。预测变化可能纠正错误，也可能引入错误。',
+        'We simplify the attention score table of a single-head vision Transformer and compare its predictions on the same handwritten digits. A change can correct an error or introduce one.')]
+  ]
   return `<section class="research-highlights" aria-labelledby="findings-title">
     <div class="page-top">
       <div class="eyebrow">${t('MNIST · 手写数字识别','MNIST · Handwritten digits')}</div>
       <h1 id="findings-title">${t('研究亮点','Research highlights')}</h1>
-      <p>${t('从全连接网络到 Transformer，我们反复用同一万张手写数字做对照。比较时要分清两个问题。它是否保留了原来的判断？它是否认对了图上的数字？',
-        'We compare dense networks and Transformers on the same 10,000 handwritten digits. How often does a model change its answer, and when does that change accuracy?')}</p>
+      <p>${t('两组实验都使用 MNIST 手写数字。每组链接按研究顺序排列，下方保留各版本的实验记录。','Both lines of work use MNIST handwritten digits. Follow the links in study order or browse individual releases below.')}</p>
     </div>
-    ${findings(t).map(entry=>{
+    <nav class="study-index" aria-label="${t('按研究问题阅读','Read by question')}">
+      ${tracks.map(([prefix,title,description])=>`<section><h2>${title}</h2><p>${description}</p><ol>
+        ${entries.filter(entry=>entry.data.startsWith(prefix)).reverse().map(entry=>`<li><a href="#${entry.tag.replaceAll('.','-')}">${entry.title}</a></li>`).join('')}
+      </ol></section>`).join('')}
+    </nav>
+    ${entries.map(entry=>{
       const id = entry.tag.replaceAll('.','-')
       return `<section class="finding" id="${id}" aria-labelledby="${id}-title">
         <div class="finding-label"><span class="tag">${entry.topic}</span>${stamp(entry)}</div>

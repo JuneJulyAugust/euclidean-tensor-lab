@@ -3,7 +3,7 @@ import {puzzle} from './diagrams.mjs'
 
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
-export const release = {tag:'v0.5.0', date:'2026-12-30'}
+export const release = {tag:'v0.6.0', date:'2026-12-30'}
 
 export const contents = [
   ['一条线要几个乘积？','How many products for a wire?','从四个格子证明一个下界。认识外积、矩阵秩和收缩。','Use four cells to prove a lower bound. Meet outer products, matrix rank and contraction.'],
@@ -32,7 +32,7 @@ export function layout(t, page, title, main, scripts=[]) {
   const zh = t(true,false)
   const nav = [['index.html#course',t('课程','Course')],['lab.html',t('几何实验','Geometry')],['mnist.html',t('手写识别','MNIST')],['highlights.html',t('研究亮点','Research')],['frontier.html',t('数学证明','Proofs')],['sources.html',t('参考文献','Reading')]]
   const chapter = page.startsWith('chapter') || page==='prelude'
-  const studyStyle = scripts.find(name=>['hidden','probes','probe-axes','attention','attention-distance','attention-audit'].includes(name))
+  const studyStyle = scripts.find(name=>['hidden','probes','probe-axes','compare','attention','attention-distance','attention-audit'].includes(name))
   const neural = studyStyle || page==='attention-bound'
   const topic = !neural && !chapter && page!=='research' && !nav.some(([path])=>path.startsWith(page))
   return `<!doctype html>
@@ -150,7 +150,8 @@ export function home(t) {
       ['attention.html','拆开 Transformer','Inside a Transformer'],
       ['attention-bound.html','推导注意力宽度','Bound attention width'],
       ['attention-distance.html','改写注意力表','Replace attention scores'],
-      ['attention-audit.html','复查哪些图片？','Which images to check?']
+      ['attention-audit.html','复查哪些图片？','Which images to check?'],
+      ['attention-midpoint.html',"只查 200 张","Check 200 images"]
     ].map(([url,cn,en],j)=>`<a href="${url}"><span class="tag">${num(j)}</span> ${t(cn,en)} ${icon('arrow')}</a>`).join('')}</div>
   </section>
   <section class="next-grid">
