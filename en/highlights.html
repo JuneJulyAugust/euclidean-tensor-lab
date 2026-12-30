@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research highlights · Tensor Lab</title>
+<meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and a hands-on MNIST study.">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="zh-CN" href="../highlights.html">
+<link rel="stylesheet" href="../assets/katex.min.css">
+<script type="module" src="../assets/guide-en.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/highlights.css">
+
+
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="../assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>Course</span><span>Course</span></a><a href="lab.html" ><span>Geometry</span><span>Labs</span></a><a href="mnist.html" ><span>MNIST</span><span>MNIST</span></a><a href="highlights.html" aria-current="page"><span>Research</span><span>Study</span></a><a href="frontier.html" ><span>Proofs</span><span>Math</span></a><a href="sources.html" ><span>Reading</span><span>Refs</span></a></nav>
+<div class="actions"><a id="language" lang="zh" href="../highlights.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.4.0">Latest release <b>v0.4.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
+</div></div>
+<main id="main" class="wrap"><section class="research-highlights" aria-labelledby="findings-title">
+    <div class="page-top">
+      <div class="eyebrow">MNIST · Handwritten digits</div>
+      <h1 id="findings-title">Research highlights</h1>
+      <p>We compare dense networks and Transformers on the same 10,000 handwritten digits. How often does a model change its answer, and when does that change accuracy?</p>
+    </div>
+    <section class="finding" id="v0-4-0" aria-labelledby="v0-4-0-title">
+        <div class="finding-label"><span class="tag">Transformer · Prediction changes</span><span class="finding-stamp"><b>v0.4.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-4-0-title">Check the closest calls first</h2>
+          <p class="finding-meaning">After reducing a Transformer’s attention scores to four terms, we checked 10% of images per run. Taking the smallest gaps between the original top two scores caught <strong>580 of 611 prediction changes</strong> across three runs.</p>
+          <dl>
+            <dt>Evidence</dt><dd>The 611 changes involve 539 distinct images. Each method selected 1,000 images per run. Ranking by attention distance caught 85 changes in total. Ranking by the change in the weighted values caught 100 but fell from 25 to 19 in the first run, failing the test of improvement in every run.</dd>
+            <dt>Limits</dt><dd>The score gap and an estimate of how the scores would move were exploratory checks. The estimate caught 610 changes, leaving 2,390 of its 3,000 selections unchanged. A change can also fix a mistake.</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="attention-audit.html#review-lab">Select images to check</a><a href="attention-audit.html#missed-case">See the missed 4</a>
+            <a href="../data/attention_audit.csv" download>Download data · CSV</a>
+          </div>
+        </div>
+      </section><section class="finding" id="v0-3-0" aria-labelledby="v0-3-0-title">
+        <div class="finding-label"><span class="tag">Transformer · Attention</span><span class="finding-stamp"><b>v0.3.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-3-0-title">Keeping more predictions can preserve mistakes</h2>
+          <p class="finding-meaning">When approximating attention, check predictions against both the original model and the digit labels.</p>
+          <dl>
+            <dt>Evidence</dt><dd>At four terms and seed 1, subtracting the row mean instead of the last column reduced disagreements with the original model from 238 to 220. Correct answers fell from 9,421 to 9,419.</dd>
+            <dt>Limits</dt><dd>Three training runs and three term counts gave nine comparisons. Seven improved accuracy, one tied and only the example above lost ground.</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="attention-distance.html#attention-replay">Compare approximations</a><a href="attention.html#attention-trace">Trace a 7</a><a href="attention-bound.html">Derive the width bound</a>
+            <a href="../data/attention_summary.csv" download>Download data · CSV</a>
+          </div>
+        </div>
+      </section><section class="finding" id="v0-2-0" aria-labelledby="v0-2-0-title">
+        <div class="finding-label"><span class="tag">Dense networks · Information limits</span><span class="finding-stamp"><b>v0.2.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-2-0-title">A closer score can still give more wrong answers</h2>
+          <p class="finding-meaning">Before adding one more measurement, decide whether the goal is to reproduce the score gap between two digits or to identify the correct digit.</p>
+          <dl>
+            <dt>Evidence</dt><dd>Across 45 digit pairs and three training runs, weighting by row and column patterns lowered the score gap error in all 135 comparisons. In 28, the number correct also fell.</dd>
+            <dt>Limits</dt><dd>Images recur across digit pairs. These two-choice results do not give the accuracy for all ten digits together.</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="repair.html#pair-results">Inspect digit pairs</a><a href="network.html#hidden-trace">Trace neurons</a><a href="bounds.html#blind-pair">Test the bound</a>
+            <a href="../data/probe_runs.csv" download>Download data · CSV</a>
+          </div>
+        </div>
+      </section>
+  </section></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">Math help</h2>
+    <button>Close</button>
+  </form>
+  <label for="guide-query">Find an example by name or symbol</label>
+  <input id="guide-query" type="search" autofocus placeholder="Outer product, gradient, ∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>

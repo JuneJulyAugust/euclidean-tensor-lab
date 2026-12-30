@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>研究亮点 · Tensor Lab</title>
+<meta name="description" content="在浏览器中学习张量的欧氏几何。从交叉连线的下界到 MNIST 手写数字实验。">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="en/highlights.html">
+<link rel="stylesheet" href="assets/katex.min.css">
+<script type="module" src="assets/guide-zh.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlights.css">
+
+
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>课程</span><span>课程</span></a><a href="lab.html" ><span>几何实验</span><span>实验</span></a><a href="mnist.html" ><span>手写识别</span><span>手写</span></a><a href="highlights.html" aria-current="page"><span>研究亮点</span><span>研究</span></a><a href="frontier.html" ><span>数学证明</span><span>证明</span></a><a href="sources.html" ><span>参考文献</span><span>文献</span></a></nav>
+<div class="actions"><a id="language" lang="en" href="en/highlights.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> English</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.4.0">最新发布 <b>v0.4.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">数学速查</button>
+</div></div>
+<main id="main" class="wrap"><section class="research-highlights" aria-labelledby="findings-title">
+    <div class="page-top">
+      <div class="eyebrow">MNIST · 手写数字识别</div>
+      <h1 id="findings-title">研究亮点</h1>
+      <p>从全连接网络到 Transformer，我们反复用同一万张手写数字做对照。比较时要分清两个问题。它是否保留了原来的判断？它是否认对了图上的数字？</p>
+    </div>
+    <section class="finding" id="v0-4-0" aria-labelledby="v0-4-0-title">
+        <div class="finding-label"><span class="tag">Transformer · 预测变化</span><span class="finding-stamp"><b>v0.4.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-4-0-title">找出可能改判的图片，先看前两名的分差</h2>
+          <p class="finding-meaning">把 Transformer 的注意力分数表压缩到四项，每轮只复查 10% 的图片。优先检查原模型前两名分差最小的图片，三轮共找出 <strong>611 次改判中的 580 次</strong>。</p>
+          <dl>
+            <dt>实验结果</dt><dd>611 次改判涉及 539 张不同的图。每轮选 1,000 张。按注意力距离选，三轮共找到 85 次改判。按加权取值后的输出距离选，找到 100 次，但第一轮从 25 次降到 19 次，未达到每轮都要改善的标准。</dd>
+            <dt>适用范围</dt><dd>分差筛选和估计分数变化方向都属于探索性对照。后者找到 610 次改判，但选中的 3,000 次预测里仍有 2,390 次没变。改判也可能纠正原来的错误。</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="attention-audit.html#review-lab">挑选复查图像</a><a href="attention-audit.html#missed-case">查看漏掉的 4</a>
+            <a href="data/attention_audit.csv" download>下载数据 · CSV</a>
+          </div>
+        </div>
+      </section><section class="finding" id="v0-3-0" aria-labelledby="v0-3-0-title">
+        <div class="finding-label"><span class="tag">Transformer · 注意力</span><span class="finding-stamp"><b>v0.3.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-3-0-title">保留更多原预测，也会保留原来的错误</h2>
+          <p class="finding-meaning">压缩注意力表时，既要和原模型比较，也要核对图片上的真实数字。</p>
+          <dl>
+            <dt>实验结果</dt><dd>同样保留四项，种子 1 的模型从减去末列换为减去行均值后，与原预测不同的图片从 238 张降到 220 张，答对数却从 9,421 降到 9,419。</dd>
+            <dt>适用范围</dt><dd>三次训练各试三种项数。九组中七组答对更多，一组打平，只有上面一组下降。</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="attention-distance.html#attention-replay">比较两种近似</a><a href="attention.html#attention-trace">跟踪一张 7</a><a href="attention-bound.html">推导宽度下界</a>
+            <a href="data/attention_summary.csv" download>下载数据 · CSV</a>
+          </div>
+        </div>
+      </section><section class="finding" id="v0-2-0" aria-labelledby="v0-2-0-title">
+        <div class="finding-label"><span class="tag">全连接网络 · 信息下界</span><span class="finding-stamp"><b>v0.2.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-2-0-title">分数算得更接近，仍可能认错更多数字</h2>
+          <p class="finding-meaning">给网络多读一个数的机会，先决定要保住两个数字的分差，还是要认对图片上的数字。</p>
+          <dl>
+            <dt>实验结果</dt><dd>用三次训练得到的模型分别比较 45 个数字对。按训练图中行和列的关系加权后，135 组的分差误差都下降，其中 28 组答对数也下降了。</dd>
+            <dt>适用范围</dt><dd>同一张图会出现在多个数字对中。这些二选一的结果不能直接预测十分类准确率。</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="repair.html#pair-results">查看数字对</a><a href="network.html#hidden-trace">跟踪神经元</a><a href="bounds.html#blind-pair">检验下界</a>
+            <a href="data/probe_runs.csv" download>下载数据 · CSV</a>
+          </div>
+        </div>
+      </section>
+  </section></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> 开放学习与研究项目</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">代码与数据 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">数学速查</h2>
+    <button>关闭</button>
+  </form>
+  <label for="guide-query">按中文、英文或符号查找例子</label>
+  <input id="guide-query" type="search" autofocus placeholder="外积、梯度、∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>
