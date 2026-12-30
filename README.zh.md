@@ -91,6 +91,16 @@
 
 [probe_half.csv](data/probe_half.csv) · [probe_half_cases.csv](data/probe_half_cases.csv) · [probe_717.json](data/probe_717.json)
 
+### 2.7 [只用两组分类分数，能预判哪些图片会受压缩影响吗？](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-secant.html)
+
+把单头视觉 Transformer 的注意力分数表压缩到秩 4 后，我们想知道哪些手写数字的预测会改变。只用原模型的分类分数和两种注意力输出取平均后的分类分数，每次选 200 张复查。三次训练的名单合计覆盖了 **611 次预测变化中的 521 次**。
+
+这比按原始分数的瞬时变化率筛选多覆盖 69 次，比按中点的瞬时变化率筛选少覆盖 31 次。第三次训练中，压缩纠正了 959 号图上的错误。只用两组分数时，它排第 424，没能进入前 200。
+
+三种筛选方法使用完全相同的预测结果。筛选方法决定先检查哪些图，分类准确率保持不变。我们没有测量运行时间。
+
+[attention_secant.csv](data/attention_secant.csv)
+
 ## 3. 复现实验
 
 在仓库根目录使用 Python 3.13。[数据加载器](experiments/mnist.py#L25-L35)先核对 [Keras 公布的 SHA-256 校验值](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60)，再读取文件。
@@ -179,6 +189,13 @@ python experiments/probe_half.py test-results/mnist-raw/mnist.npz --output test-
 cmp data/probe_half.csv test-results/probe-half-replay/probe_half.csv
 cmp data/probe_half_cases.csv test-results/probe-half-replay/probe_half_cases.csv
 cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
+```
+
+[核心代码](experiments/attention_secant.py#L15-L25) · 只用两组分类分数，能预判哪些图片会受压缩影响吗？
+
+```sh
+python experiments/attention_secant.py test-results/mnist-raw/mnist.npz --output test-results/attention-secant-replay
+cmp data/attention_secant.csv test-results/attention-secant-replay/attention_secant.csv
 ```
 
 ## 4. 在本机运行打包好的网站

@@ -19,17 +19,23 @@ function bySeed(name,measure) {
   return [0,1,2].map(seed=>measure(rows.filter(r=>r.seed===seed && (!r.split || r.split==='test'))))
 }
 
+function reviewCounts(name,fields) {
+  return bySeed(name,rows=>{
+    const changed = rows.filter(r=>r.full!==r.approx)
+    const values = fields.map(key=>changed.filter(r=>r[key]<=200).length)
+    return {values,total:changed.length}
+  })
+}
+
 export function round(t,slug) {
   if (slug==='attention-midpoint') return {
     title:t('检查 200 张，能覆盖多少次预测变化？','How many changes can 200 checks catch?'),
     description:t('左边是名单内预测发生变化的图片数，右边是所有测试图中预测发生变化的图片数。','Each fraction counts changes found out of all changes in that run. Each list contains 200 images.'),
     labels:[t('起点斜率','From the start'),t('中点斜率','From halfway')],
     image:digit('attention_path',t('959 号是 4。第三次训练中，压缩前预测为 9，压缩后预测为 4。中点名单把它排在第 176 位。','Image 959 is a 4. In run 3 the model changed from 9 to 4. The midpoint list put it at rank 176.')),
-    runs:bySeed('attention_midpoint',rows=>{
-      const changed = rows.filter(r=>r.full!==r.approx)
-      const values = ['start_rank','mid_rank'].map(key=>changed.filter(r=>r[key]<=200).length)
-      const extra = values[1]-values[0], missed = changed.length-values[1]
-      return {values,total:changed.length,note:t(`中点法多覆盖 ${extra} 次，仍漏掉 ${missed} 次。`,`Starting halfway caught ${extra} more changes and still missed ${missed}.`)}
+    runs:reviewCounts('attention_midpoint',['start_rank','mid_rank']).map(({values,total})=>{
+      const extra = values[1]-values[0], missed = total-values[1]
+      return {values,total,note:t(`中点法多覆盖 ${extra} 次，仍漏掉 ${missed} 次。`,`Starting halfway caught ${extra} more changes and still missed ${missed}.`)}
     })
   }
   if (slug==='probe-half') return {
@@ -46,6 +52,19 @@ export function round(t,slug) {
       const gain = sum('half_correct')-sum('full_correct')
       return {values,note:t(`保留了 ${kept}% 的误差降幅。与完整权重相比，${gain>0?'多':'少'}答对 ${Math.abs(gain)} 次。`,`Half weight retained ${kept}% of the reduction and gave ${Math.abs(gain)} ${gain>0?'more':'fewer'} correct answers than full weight.`)}
     })
+  }
+  if (slug==='attention-secant') {
+    const controls = reviewCounts('attention_midpoint',['start_rank','mid_rank'])
+    return {
+      title:t('三份名单分别覆盖了多少张预测不同的图片？','How many changes did each list cover?'),
+      description:t('每种方法从一万张图中选 200 张。分母是压缩前后预测不同的图片总数。','Each method selects 200 out of 10,000 images. The denominator counts all images with changed predictions.'),
+      labels:[t('起点斜率','Initial slope'),t('两组分数','Two readings'),t('中点斜率','Midpoint slope')],
+      image:digit('attention_path',t('959 号手写的是 4。第三次训练中，压缩前预测为 9，压缩后预测为 4。','Image 959 is a 4. In run 3, compression changed a 9 to a 4.')),
+      runs:reviewCounts('attention_secant',['secant_rank']).map(({values:[two],total},i)=>{
+        const [start,mid] = controls[i].values
+        return {values:[start,two,mid],total,note:t(`用两组分数筛选，比起点斜率法多覆盖 ${two-start} 张，比中点斜率法少覆盖 ${mid-two} 张。`,`Two readings captured ${two-start} more changes than the initial slope and ${mid-two} fewer than the midpoint slope.`)}
+      })
+    }
   }
   throw new Error('Unknown comparison '+slug)
 }

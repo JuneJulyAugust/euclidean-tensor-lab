@@ -85,3 +85,5 @@ cmp data/attention_midpoint_case.json test-results/attention-midpoint-replay/att
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [All findings](highlights.html)
 
 Next, extrapolate from the initial and halfway scores. Require the 200 slots to cover more changes than the initial slope in each run. Otherwise inspect the misses.
+
+See the result [Can two sets of scores tell us which predictions will change?](attention-secant.html)

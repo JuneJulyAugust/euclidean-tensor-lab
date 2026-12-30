@@ -91,6 +91,16 @@ Each run evaluated 90,000 two-way decisions on the same 10,000 images. Half weig
 
 [probe_half.csv](data/probe_half.csv) · [probe_half_cases.csv](data/probe_half_cases.csv) · [probe_717.json](data/probe_717.json)
 
+### 2.7 [Can two sets of scores tell us which predictions will change?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-secant.html)
+
+We reduced a single-head vision Transformer’s attention scores to rank four. Can we anticipate which digits it will classify differently? We scored each image at the original attention output and at the average of the original and compressed outputs. Three lists of 200 images covered **521 of 611 prediction changes**.
+
+That covers 69 more changes than the initial slope and 31 fewer than the midpoint slope. In run 3, compression corrected image 959. The two-score method ranked it 424th, outside the 200 slots.
+
+All three methods inspect the same predictions. They change the order of review and leave accuracy unchanged. We measured no runtime.
+
+[attention_secant.csv](data/attention_secant.csv)
+
 ## 3. Reproduce the measurements
 
 Start at the repository root with Python 3.13. The [data loader](experiments/mnist.py#L25-L35) checks the [SHA-256 digest published by Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60) before reading the arrays.
@@ -179,6 +189,13 @@ python experiments/probe_half.py test-results/mnist-raw/mnist.npz --output test-
 cmp data/probe_half.csv test-results/probe-half-replay/probe_half.csv
 cmp data/probe_half_cases.csv test-results/probe-half-replay/probe_half_cases.csv
 cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
+```
+
+[Key calculation](experiments/attention_secant.py#L15-L25) · Can two sets of scores tell us which predictions will change?
+
+```sh
+python experiments/attention_secant.py test-results/mnist-raw/mnist.npz --output test-results/attention-secant-replay
+cmp data/attention_secant.csv test-results/attention-secant-replay/attention_secant.csv
 ```
 
 ## 4. Run the packaged site

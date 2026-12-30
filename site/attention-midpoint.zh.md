@@ -85,3 +85,5 @@ cmp data/attention_midpoint_case.json test-results/attention-midpoint-replay/att
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [历次研究亮点](highlights.html)
 
 下一次 Transformer 实验用起点和中点的两次读数估计最终得分。只有三次训练的前 200 张名单都比起点斜率法覆盖更多预测变化，才支持新方法。否则检查遗漏的图片。
+
+继续看实验结果 [只用两组分类分数，能预判哪些图片会受压缩影响吗？](attention-secant.html)

@@ -2,6 +2,16 @@
 function findings(t) {
   return [
     {
+      tag:'v0.8.0', date:'2026-12-30', topic:t("Transformer · 预测变化","Transformer · Prediction changes"),
+      title:t("只用两组分类分数，能预判哪些图片会受压缩影响吗？","Can two sets of scores tell us which predictions will change?"),
+      meaning:t("把单头视觉 Transformer 的注意力分数表压缩到秩 4 后，我们想知道哪些手写数字的预测会改变。只用原模型的分类分数和两种注意力输出取平均后的分类分数，每次选 200 张复查。三次训练的名单合计覆盖了 <strong>611 次预测变化中的 521 次</strong>。","We reduced a single-head vision Transformer’s attention scores to rank four. Can we anticipate which digits it will classify differently? We scored each image at the original attention output and at the average of the original and compressed outputs. Three lists of 200 images covered <strong>521 of 611 prediction changes</strong>."),
+      evidence:t("这比按原始分数的瞬时变化率筛选多覆盖 69 次，比按中点的瞬时变化率筛选少覆盖 31 次。第三次训练中，压缩纠正了 959 号图上的错误。只用两组分数时，它排第 424，没能进入前 200。","That covers 69 more changes than the initial slope and 31 fewer than the midpoint slope. In run 3, compression corrected image 959. The two-score method ranked it 424th, outside the 200 slots."),
+      limit:t("三种筛选方法使用完全相同的预测结果。筛选方法决定先检查哪些图，分类准确率保持不变。我们没有测量运行时间。","All three methods inspect the same predictions. They change the order of review and leave accuracy unchanged. We measured no runtime."),
+      links:[['attention-secant.html#comparison',t('动手比较','Compare runs')],
+        ['attention-secant.html#step-1',t('从一张图看起','Start with one image')]],
+      data:'attention_secant.csv'
+    },
+    {
       tag:'v0.7.0', date:'2026-12-30', topic:t("全连接网络 · 笔画","Dense networks · Strokes"),
       title:t("降低行间权重后，为什么有些数字反而识别对了？","Why does reducing the weight on row relationships fix some errors?"),
       meaning:t("我们用全连接网络的 64 个固定特征，再为每对数字增加一个特征，估计线性分类器根据 784 个像素算出的分差。拟合时，把不同行同时亮起的权重减半，仍保留了完整权重带来的 <strong>65% 至 69%</strong> 的均方误差降幅。","We used 64 frozen features from a dense network and one added feature per digit pair to estimate score gaps from a linear classifier on 784 pixels. Halving the weight given to rows lighting up together retained <strong>65% to 69%</strong> of the reduction in mean squared error from full weighting."),
