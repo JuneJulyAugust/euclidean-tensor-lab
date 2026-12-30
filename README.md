@@ -65,6 +65,12 @@ The [original prediction](https://github.com/JuneJulyAugust/euclidean-tensor-lab
 
 [Review code](experiments/attention_audit.py#L19-L82) · [Image records](data/attention_audit.csv) · [101 interpolation points](data/attention_path.json)
 
+### 2.4 Do row relationships alone help?
+
+[Separate rows from columns](https://junejulyaugust.github.io/euclidean-tensor-lab/en/probe-axes.html#axis-lab) with 64 frozen readings and one extra rank-one template per digit pair. The diagonal control keeps the sum of squared intensities for each row and column. Either axis alone reduced pooled gap error across 90,000 decisions in each of three runs. For seed 0, adding row relationships reduced mean squared error by 0.35004 points². With column relationships already present, the reduction was only 0.18340 points².
+
+Using both axes minimized gap error in 122 of 135 comparisons. Compared with the diagonal control, 37 groups had smaller errors and fewer correct answers. Each image enters nine two-way choices. On image 717, the gap moved closer to the teacher while a correct 0 became a 7. [Four fits](data/probe_axes.csv) · [Three changed decisions](data/probe_axis_cases.csv)
+
 ## 3. Reproduce the measurements
 
 Start at the repository root with Python 3.13. The [data loader](experiments/mnist.py#L25-L35) checks the [SHA-256 digest published by Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60) before reading the arrays.
@@ -128,6 +134,14 @@ The next command retrains the three wide heads from the same seeds. Tests check 
 python experiments/attention_audit.py test-results/mnist-raw/mnist.npz --output test-results/audit-replay
 cmp data/attention_audit.csv test-results/audit-replay/attention_audit.csv
 cmp data/attention_path.json test-results/audit-replay/attention_path.json
+```
+
+Retrain on both splits from the same archive. The [row and column experiment](experiments/probe_axes.py#L16-L73) reuses [pair scoring](experiments/probes.py#L134-L155). The tests check both archived controls and all three changed decisions for 0 versus 7.
+
+```sh
+python experiments/probe_axes.py test-results/mnist-raw/mnist.npz --output test-results/axes-replay
+cmp data/probe_axes.csv test-results/axes-replay/probe_axes.csv
+cmp data/probe_axis_cases.csv test-results/axes-replay/probe_axis_cases.csv
 ```
 
 ## 4. Run the packaged site

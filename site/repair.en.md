@@ -157,8 +157,10 @@ python experiments/probes.py test-results/mnist-raw/mnist.npz --output test-resu
 python experiments/probe_validation.py test-results/mnist-raw/mnist.npz --output test-results/replay
 ```
 
-The [pair and ten-way implementation](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/probes.py#L115-L165) records seven pairwise and six ten-way settings. The `sse` field sums squared gap errors, and `norm` measures residual length in the original pixel coordinates. Weighting changes both the coefficients on the old readings and the extra direction. Gains cannot all be credited to the extra reading.
+The [pair and ten-way implementation](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/probes.py#L115-L175) records seven pairwise and six ten-way settings. The `sse` field sums squared gap errors, and `norm` measures residual length in the original pixel coordinates. Weighting changes both the coefficients on the old readings and the extra direction. Gains cannot all be credited to the extra reading.
 
-Prior work studies [rank-one neurons](https://arxiv.org/abs/1802.05981) and [adding rank-one matrices](https://arxiv.org/abs/1404.1377). We apply related ideas to recovering a trained model’s score gaps. The comparison is reproducible. Priority has not been established. This page uses matrix approximation. The next [matching layer bound](crossing.html) directly uses multi-site tensor geometry.
+Prior work studies [rank-one neurons](https://arxiv.org/abs/1802.05981) and [adding rank-one matrices](https://arxiv.org/abs/1404.1377). We apply related ideas to recovering a trained model’s score gaps. The comparison is reproducible. Priority has not been established. This page uses matrix approximation. The later [matching layer bound](crossing.html) directly uses multi-site tensor geometry.
 
 These pooled results support a benefit from intensity and a further gain from retaining relationships. They cannot distinguish row effects from column effects. Next, restore only the row relationships under the same split and budget. If all seeds beat the diagonal control, rows contribute independently. Otherwise test whether they need the column relationships as well.
+
+[Test each axis separately](probe-axes.html). Keep the same readings, restore the relationships on each side, and see whether the gains add up.

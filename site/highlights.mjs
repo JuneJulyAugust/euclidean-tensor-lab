@@ -2,6 +2,19 @@
 function findings(t) {
   return [
     {
+      tag:'v0.5.0', date:'2026-12-30', topic:t('全连接网络 · 行与列','Dense networks · Rows and columns'),
+      title:t('行和列都有用，收益能相加吗？','Do the gains from rows and columns add up?'),
+      meaning:t('只增加一个读数，三次训练中，单独利用行与行或列与列的关系，都让分差更接近原模型。两者合用在 <strong>135 组中有 122 组</strong>误差最小，但把两项收益直接相加，三次都高估了总体改善。',
+        'With one extra measurement, using relationships between rows or between columns helped reproduce score gaps in all three runs. Using both gave the smallest error in <strong>122 of 135 comparisons</strong>. Adding the separate gains overestimated the overall reduction in every run.'),
+      evidence:t('每次把 45 个数字对的 90,000 次判断合并。种子 0 只恢复行关系，均方误差下降 0.35004 分²。已有列关系时，再恢复行关系只下降 0.18340 分²。',
+        'Each run pooled 90,000 decisions across 45 digit pairs. With seed 0, restoring row relationships reduced mean squared error by 0.35004 points². With column relationships already in place, the reduction was 0.18340 points².'),
+      limit:t('每张图参与九次二选一。与只留对角线相比，37 组的分差误差下降，答对数也下降。测试图 717 上，分差更接近老师，答案却从正确的 0 变成 7。',
+        'Each image enters nine two-way decisions. Compared with the diagonal control, 37 groups had smaller errors and fewer correct answers. On test image 717, the gap moved closer to the teacher’s, but a correct 0 became a 7.'),
+      links:[['probe-axes.html#axis-lab',t('比较四种加权','Compare the four fits')],
+        ['probe-axes.html#step-1',t('查看第 717 号图的分差','Trace image 717')]],
+      data:'probe_axes.csv'
+    },
+    {
       tag:'v0.4.0', date:'2026-12-30', topic:t('Transformer · 预测变化','Transformer · Prediction changes'),
       title:t('找出可能改判的图片，先看前两名的分差','Check the closest calls first'),
       meaning:t('把 Transformer 的注意力分数表压缩到四项，每轮只复查 10% 的图片。优先检查原模型前两名分差最小的图片，三轮共找出 <strong>611 次改判中的 580 次</strong>。',

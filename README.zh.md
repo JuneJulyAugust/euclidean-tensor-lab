@@ -65,6 +65,12 @@
 
 [复查代码](experiments/attention_audit.py#L19-L82) · [逐图记录](data/attention_audit.csv) · [101 个插值点](data/attention_path.json)
 
+### 2.4 只恢复行关系，能改善分差吗？
+
+[行列对照实验](https://junejulyaugust.github.io/euclidean-tensor-lab/probe-axes.html#axis-lab)固定 64 个读数，每对数字再加一张秩 1 模板。以保留各行、各列亮度平方和的对角权重为基准。三次训练中，单独恢复行关系或列关系，都降低了 90,000 次判断的总体分差误差。种子 0 恢复行关系，均方误差下降 0.35004 分²。若已有列关系，只再下降 0.18340 分²。
+
+两侧合用在 135 组里有 122 组分差误差最小。与对角权重相比，有 37 组的误差下降，答对数也下降。每张图参与九次二选一。测试图 717 的分差更接近老师，却从正确的 0 变成了 7。[四种拟合](data/probe_axes.csv) · [三张分歧图的分差](data/probe_axis_cases.csv)
+
 ## 3. 复现实验
 
 在仓库根目录使用 Python 3.13。[数据加载器](experiments/mnist.py#L25-L35)先核对 [Keras 公布的 SHA-256 校验值](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60)，再读取文件。
@@ -128,6 +134,14 @@ done
 python experiments/attention_audit.py test-results/mnist-raw/mnist.npz --output test-results/audit-replay
 cmp data/attention_audit.csv test-results/audit-replay/attention_audit.csv
 cmp data/attention_path.json test-results/audit-replay/attention_path.json
+```
+
+用同一份归档从头训练两种划分的模型。[行列实验](experiments/probe_axes.py#L16-L73)复用[逐对计分](experiments/probes.py#L134-L155)。测试逐项核对旧的对角与完整加权结果，并检查 0 和 7 的三次分歧。
+
+```sh
+python experiments/probe_axes.py test-results/mnist-raw/mnist.npz --output test-results/axes-replay
+cmp data/probe_axes.csv test-results/axes-replay/probe_axes.csv
+cmp data/probe_axis_cases.csv test-results/axes-replay/probe_axis_cases.csv
 ```
 
 ## 4. 在本机运行打包好的网站

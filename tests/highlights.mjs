@@ -3,7 +3,11 @@ import assert from 'node:assert/strict'
 export async function checkHighlights(page) {
   const entries = page.locator('.research-highlights .finding')
   const versions = await entries.locator('.finding-stamp b').allTextContents()
-  assert.deepEqual(versions.slice(-3),['v0.4.0','v0.3.0','v0.2.0'])
+  assert.deepEqual(versions.slice(-4),['v0.5.0','v0.4.0','v0.3.0','v0.2.0'])
+  const axes = page.locator('#v0-5-0')
+  assert.match(await axes.locator('.finding-meaning').textContent(),/122.*135|135.*122/)
+  assert.equal(await axes.locator('a').first().getAttribute('href'),'probe-axes.html#axis-lab')
+  assert.match(await axes.locator('a[download]').getAttribute('href'),/^(?:\.\.\/)?data\/probe_axes\.csv$/)
   const audit = page.locator('#v0-4-0')
   assert.match(await audit.locator('.finding-meaning').textContent(),/580.*611|611.*580/)
   assert.equal(await audit.locator('a').first().getAttribute('href'),'attention-audit.html#review-lab')

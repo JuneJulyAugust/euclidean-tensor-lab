@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import {axisPanel} from './probe-axes.mjs'
 import {withOutline} from './lessons.mjs'
 import {reviewPanel} from './attention-audit.mjs'
 import {pathPanel} from './attention-path.mjs'
@@ -10,6 +11,7 @@ export const studies = [
   ['network','64 个神经元怎样认出 7？','How do 64 neurons recognize a 7?','hidden'],
   ['bounds','网络看不见的两张图','Two images a network cannot distinguish','probes'],
   ['repair','只加一次测量，应该读哪里？','What should one more measurement read?','probes'],
+  ['probe-axes','行和列各帮了多少忙？','How much do rows and columns help?','probe-axes'],
   ['crossing','用欧氏距离约束匹配层','A geometric bound for a matching layer','probes'],
   ['attention','Transformer 怎样读一张 7？','How does a Transformer read a 7?','attention'],
   ['attention-bound','一个注意力头至少要多宽？','How wide must one attention head be?'],
@@ -20,7 +22,8 @@ export const studies = [
 export function studyNav(t, current) {
   const links = [
     ['mnist','分解模板','Templates'],['network','隐藏层','Hidden layer'],['bounds','信息下界','Lower bound'],
-    ['repair','补一次测量','One more reading'],['crossing','匹配层','Matching'],
+    ['repair','补一次测量','One more reading'],['probe-axes','行和列','Rows and columns'],
+    ['crossing','匹配层','Matching'],
     ['attention','Transformer','Transformer'],['attention-bound','注意力宽度','Head width'],
     ['attention-distance','改写注意力','Replace attention'],['attention-audit','改判复查','Review'],
     ['research','训练后压缩','Compression']
@@ -91,7 +94,7 @@ export function neuralStudy(t, index) {
   const [slug,cn,en] = studies[index]
   const source = readFileSync(`site/${slug}.${t('zh','en')}.md`,'utf8')
     .replace('<!-- forward -->',()=> '```python\n'+readFileSync('experiments/attention_forward.py','utf8')+'```')
-  const figures = {hidden, runs, attention, reviewPanel, pathPanel, distancePanel, minimax:boundPanel, pair:pairPanel, comparison, joint:jointPanel}
+  const figures = {hidden, runs, axisPanel, attention, reviewPanel, pathPanel, distancePanel, minimax:boundPanel, pair:pairPanel, comparison, joint:jointPanel}
   const body = withOutline(t, source).replace(/<!-- (\w+) -->/g, (_,name)=>figures[name](t))
   const next = studies[index+1]
   return `<div class="essay">${studyNav(t,slug)}<article>

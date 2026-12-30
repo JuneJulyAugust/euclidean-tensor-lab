@@ -157,8 +157,10 @@ python experiments/probes.py test-results/mnist-raw/mnist.npz --output test-resu
 python experiments/probe_validation.py test-results/mnist-raw/mnist.npz --output test-results/replay
 ```
 
-[逐对比较和十分类实现](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/probes.py#L115-L165)保留了七种二分类设置和六种十分类设置的中间量。每行的 `sse` 是分差误差平方和，`norm` 是原像素坐标下的残差长度。加权改变了近似旧表的系数和新增方向两者，不能把所有收益归给新增的一项。
+[逐对比较和十分类实现](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/probes.py#L115-L175)保留了七种二分类设置和六种十分类设置的中间量。每行的 `sse` 是分差误差平方和，`norm` 是原像素坐标下的残差长度。加权改变了近似旧表的系数和新增方向两者，不能把所有收益归给新增的一项。
 
-已有工作研究过[秩 1 神经元](https://arxiv.org/abs/1802.05981)和[逐个添加秩 1 矩阵](https://arxiv.org/abs/1404.1377)。本页把这些思路用于已训练网络的分差复现，报告可重跑的比较，尚未确立方法的首创性。这里使用矩阵逼近。下一节的[匹配层下界](crossing.html)才直接使用多位置张量欧氏几何。
+已有工作研究过[秩 1 神经元](https://arxiv.org/abs/1802.05981)和[逐个添加秩 1 矩阵](https://arxiv.org/abs/1404.1377)。本页把这些思路用于已训练网络的分差复现，报告可重跑的比较，尚未确立方法的首创性。这里使用矩阵逼近。后面的[匹配层下界](crossing.html)才直接使用多位置张量欧氏几何。
 
 三组汇总数据都支持行列亮度有用，保留行列间关系还有额外收益。这里尚未分清额外收益主要来自行还是列。下一次在同一划分和预算下，只恢复行之间的联系。如果三个种子的误差都比只留对角线更低，行的联系就有独立贡献。否则应检验它是否需要与列的联系同时使用。
+
+[下一节拆开行和列](probe-axes.html)。我们保留同一批旧读数，逐一恢复两侧关系，再检查它们的作用能否相加。

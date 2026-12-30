@@ -8,6 +8,7 @@ import {checkPath} from './attention-path.mjs'
 import {checkDistance} from './attention-distance.mjs'
 import {studies} from '../site/neural.mjs'
 import {checkHidden} from './hidden.mjs'
+import {checkAxes} from './probe-axes.mjs'
 import {checkProbes} from './probes.mjs'
 import {checkMnist} from './mnist.mjs'
 import {checkPythonCells} from './python-cells.mjs'
@@ -103,6 +104,7 @@ try {
       if (file === 'network.html') await checkHidden(page)
       if (file === 'attention.html') await checkAttention(page)
       if (file === 'attention-distance.html') await checkDistance(page)
+      if (file === 'probe-axes.html') await checkAxes(page)
       await checkProbes(page,file)
       if (studies.some(([slug])=>file===slug+'.html')){
         await page.locator('article details').evaluateAll(details=>details.forEach(item=>{item.open=true}))

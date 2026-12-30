@@ -117,6 +117,21 @@ def count_pairs(weights, bias, basis, pixels, labels, seed, factors):
     # The diagonal control preserves each row/column's energy, discarding cross terms.
     diagonal = tuple(np.diag(np.linalg.norm(f, axis=1)) for f in factors)
     diagonal_basis = weighted_space(basis, diagonal)
+
+    def methods(target):
+        yield from compare_metrics(basis, weighted_basis, target, factors)
+        fits = dict(approximations(diagonal_basis, transform(target, diagonal)))
+        control = restore(fits['projected'].reshape(target.shape), diagonal)
+        yield 'diagonal', control.ravel()
+
+    rows = evaluate_pairs(weights, bias, pixels, labels, seed, methods)
+    for row in rows:
+        assert row['projected_norm'] <= row['leading_norm'] + 1e-10
+        assert row['leading_norm'] <= row['base_norm'] + 1e-10
+    return rows
+
+
+def evaluate_pairs(weights, bias, pixels, labels, seed, methods, audit=None):
     rows = []
     for a, b in combinations(range(10), 2):
         mask = (labels == a) | (labels == b)
@@ -124,22 +139,18 @@ def count_pairs(weights, bias, basis, pixels, labels, seed, factors):
         offset = bias[a] - bias[b]
         truth = labels[mask] == a
         x = pixels[mask]
-        teacher = (x @ target.ravel() + offset) >= 0
+        margins = dict(teacher=x @ target.ravel() + offset)
+        teacher = margins['teacher'] >= 0
         row = dict(seed=seed, a=a, b=b, images=len(truth), teacher_correct=int((teacher == truth).sum()))
-        errors = []
-        methods = list(compare_metrics(basis, weighted_basis, target, factors))
-        fits = dict(approximations(diagonal_basis, transform(target, diagonal)))
-        control = restore(fits['projected'].reshape(target.shape), diagonal)
-        methods.append(('diagonal', control.ravel()))
-        for method, residual in methods:
-            difference = x @ (target.ravel() - residual) + offset
-            predicted = difference >= 0
+        for method, residual in methods(target):
+            margins[method] = x @ (target.ravel() - residual) + offset
+            predicted = margins[method] >= 0
             row[method + '_sse'] = float(np.sum((x @ residual)**2))
             row[method + '_norm'] = float(np.linalg.norm(residual))
             row[method + '_agree'] = int((teacher == predicted).sum())
             row[method + '_correct'] = int((truth == predicted).sum())
-            errors.append(row[method + '_norm'])
-        assert errors[2] <= errors[1] + 1e-10 and errors[1] <= errors[0] + 1e-10
+        if audit is not None:
+            audit(seed, a, b, mask, margins)
         rows.append(row)
     return rows
 

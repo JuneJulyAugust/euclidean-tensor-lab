@@ -3,7 +3,7 @@ import {puzzle} from './diagrams.mjs'
 
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
-export const release = {tag:'v0.4.0', date:'2026-12-30'}
+export const release = {tag:'v0.5.0', date:'2026-12-30'}
 
 export const contents = [
   ['一条线要几个乘积？','How many products for a wire?','从四个格子证明一个下界。认识外积、矩阵秩和收缩。','Use four cells to prove a lower bound. Meet outer products, matrix rank and contraction.'],
@@ -32,7 +32,7 @@ export function layout(t, page, title, main, scripts=[]) {
   const zh = t(true,false)
   const nav = [['index.html#course',t('课程','Course')],['lab.html',t('几何实验','Geometry')],['mnist.html',t('手写识别','MNIST')],['highlights.html',t('研究亮点','Research')],['frontier.html',t('数学证明','Proofs')],['sources.html',t('参考文献','Reading')]]
   const chapter = page.startsWith('chapter') || page==='prelude'
-  const studyStyle = scripts.find(name=>['hidden','probes','attention','attention-distance','attention-audit'].includes(name))
+  const studyStyle = scripts.find(name=>['hidden','probes','probe-axes','attention','attention-distance','attention-audit'].includes(name))
   const neural = studyStyle || page==='attention-bound'
   const topic = !neural && !chapter && page!=='research' && !nav.some(([path])=>path.startsWith(page))
   return `<!doctype html>
@@ -145,12 +145,13 @@ export function home(t) {
       ['network.html','跟踪 64 个神经元','Trace 64 neurons'],
       ['bounds.html','找出看不见的变化','Find an invisible change'],
       ['repair.html','再增加一个读数','Add one more reading'],
+      ['probe-axes.html','拆开行和列的作用','Test rows and columns'],
       ['crossing.html','证明匹配层下界','Bound a matching layer'],
       ['attention.html','拆开 Transformer','Inside a Transformer'],
       ['attention-bound.html','推导注意力宽度','Bound attention width'],
       ['attention-distance.html','改写注意力表','Replace attention scores'],
       ['attention-audit.html','复查哪些图片？','Which images to check?']
-    ].map(([url,cn,en],j)=>`<a href="${url}"><span class="tag">0${j+1}</span> ${t(cn,en)} ${icon('arrow')}</a>`).join('')}</div>
+    ].map(([url,cn,en],j)=>`<a href="${url}"><span class="tag">${num(j)}</span> ${t(cn,en)} ${icon('arrow')}</a>`).join('')}</div>
   </section>
   <section class="next-grid">
   <a href="research.html"><span class="tag">${t('研究 · MNIST','Research · MNIST')}</span><h2>${t('先减掉共同模板，再压缩','Subtract a common template before compression')} ${icon('arrow')}</h2><p>${t('固定训练好的权重，比较同一万张图上的正确数、改错数与可以保证不变的预测。','Freeze the weights. Track corrections, new errors and guarantees across the same 10,000 images.')}</p></a>
