@@ -101,6 +101,16 @@
 
 [attention_secant.csv](data/attention_secant.csv)
 
+### 2.8 [每个像素最多变一个灰度级，手写的 7 还会被识别成 7 吗？](https://junejulyaugust.github.io/euclidean-tensor-lab/probe-pixel.html)
+
+两种二分类器都用全连接网络的 64 个特征和一个额外特征来区分 0 和 7。它们拟合线性分类器的分差时，对不同行同时亮起的重视程度不同。在 3767 号图上，两者都认出了 7。每个像素最多变一个灰度级，**只有行间权重减半的分类器可能把它误识别成 0**。
+
+用 0 的分数减 7 的分数。即使按最有利于 0 的方式调整像素，完整权重的分差最多达到 −0.322 分。减半后最高可达 +0.181 分，越过了两类分数相等的界线。
+
+允许整张图的像素同时改变。这个计算判断是否存在能改变预测的图像，不代表日常噪声会让模型出错的概率。
+
+[probe_pixel.csv](data/probe_pixel.csv) · [probe_pixel_cases.csv](data/probe_pixel_cases.csv) · [probe_3767.json](data/probe_3767.json)
+
 ## 3. 复现实验
 
 在仓库根目录使用 Python 3.13。[数据加载器](experiments/mnist.py#L25-L35)先核对 [Keras 公布的 SHA-256 校验值](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60)，再读取文件。
@@ -196,6 +206,15 @@ cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
 ```sh
 python experiments/attention_secant.py test-results/mnist-raw/mnist.npz --output test-results/attention-secant-replay
 cmp data/attention_secant.csv test-results/attention-secant-replay/attention_secant.csv
+```
+
+[核心代码](experiments/probe_pixel.py#L18-L61) · 每个像素最多变一个灰度级，手写的 7 还会被识别成 7 吗？
+
+```sh
+python experiments/probe_pixel.py test-results/mnist-raw/mnist.npz --output test-results/probe-pixel-replay
+cmp data/probe_pixel.csv test-results/probe-pixel-replay/probe_pixel.csv
+cmp data/probe_pixel_cases.csv test-results/probe-pixel-replay/probe_pixel_cases.csv
+cmp data/probe_3767.json test-results/probe-pixel-replay/probe_3767.json
 ```
 
 ## 4. 在本机运行打包好的网站

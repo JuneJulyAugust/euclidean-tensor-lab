@@ -101,6 +101,16 @@ All three methods inspect the same predictions. They change the order of review 
 
 [attention_secant.csv](data/attention_secant.csv)
 
+### 2.8 [Can a one-level change per pixel turn a 7 into a 0?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/probe-pixel.html)
+
+Two classifiers use 64 dense network features and one extra feature to distinguish 0 from 7. They weight shared row patterns differently when fitting a linear classifier’s score gap. Both recognized the 7 in image 3767. With up to one gray level of change per pixel, **only the half-weight fit could switch to 0**.
+
+Even when pixels favor 0 as much as allowed, the score of 0 minus that of 7 can reach only −0.322 points at full weight. At half weight it can reach +0.181, enough to reverse the result.
+
+All pixels may change together. The calculation checks whether such an edit exists. It gives no probability of error under everyday noise.
+
+[probe_pixel.csv](data/probe_pixel.csv) · [probe_pixel_cases.csv](data/probe_pixel_cases.csv) · [probe_3767.json](data/probe_3767.json)
+
 ## 3. Reproduce the measurements
 
 Start at the repository root with Python 3.13. The [data loader](experiments/mnist.py#L25-L35) checks the [SHA-256 digest published by Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60) before reading the arrays.
@@ -196,6 +206,15 @@ cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
 ```sh
 python experiments/attention_secant.py test-results/mnist-raw/mnist.npz --output test-results/attention-secant-replay
 cmp data/attention_secant.csv test-results/attention-secant-replay/attention_secant.csv
+```
+
+[Key calculation](experiments/probe_pixel.py#L18-L61) · Can a one-level change per pixel turn a 7 into a 0?
+
+```sh
+python experiments/probe_pixel.py test-results/mnist-raw/mnist.npz --output test-results/probe-pixel-replay
+cmp data/probe_pixel.csv test-results/probe-pixel-replay/probe_pixel.csv
+cmp data/probe_pixel_cases.csv test-results/probe-pixel-replay/probe_pixel_cases.csv
+cmp data/probe_3767.json test-results/probe-pixel-replay/probe_3767.json
 ```
 
 ## 4. Run the packaged site

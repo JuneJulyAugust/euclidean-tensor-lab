@@ -20,7 +20,8 @@ export const studies = [
   ['attention-audit','只查一千张，怎样找出改判？','Which 1,000 digits should we check?','attention-audit'],
   ['attention-midpoint',"压缩 Transformer 的注意力后，哪些图片的预测会变？","Which digits will a Transformer classify differently after compression?",'compare'],
   ['probe-half',"降低行间权重后，为什么有些数字反而识别对了？","Why does reducing the weight on row relationships fix some errors?",'compare'],
-  ['attention-secant',"只用两组分类分数，能预判哪些图片会受压缩影响吗？","Can two sets of scores tell us which predictions will change?",'compare']
+  ['attention-secant',"只用两组分类分数，能预判哪些图片会受压缩影响吗？","Can two sets of scores tell us which predictions will change?",'compare'],
+  ['probe-pixel',"每个像素最多变一个灰度级，手写的 7 还会被识别成 7 吗？","Can a one-level change per pixel turn a 7 into a 0?",'compare']
 ]
 
 export function studyNav(t, current) {
@@ -33,6 +34,7 @@ export function studyNav(t, current) {
     ['attention-midpoint',"只查 200 张","Check 200 images"],
     ['probe-half',"行间联系减半","Half the weight"],
     ['attention-secant',"两次计算分类分数","Two score readings"],
+    ['probe-pixel',"一个灰度级的影响","One gray level"],
     ['research','训练后压缩','Compression']
   ]
   return `<nav class="study-nav" aria-label="${t('手写数字学习路径','MNIST study path')}">${links.map(([slug,cn,en],i)=>

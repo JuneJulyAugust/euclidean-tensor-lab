@@ -3,7 +3,7 @@ import {puzzle} from './diagrams.mjs'
 
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
-export const release = {tag:'v0.8.0', date:'2026-12-30'}
+export const release = {tag:'v0.9.0', date:'2026-12-30'}
 
 export const contents = [
   ['一条线要几个乘积？','How many products for a wire?','从四个格子证明一个下界。认识外积、矩阵秩和收缩。','Use four cells to prove a lower bound. Meet outer products, matrix rank and contraction.'],
@@ -153,7 +153,8 @@ export function home(t) {
       ['attention-audit.html','复查哪些图片？','Which images to check?'],
       ['attention-midpoint.html',"只查 200 张","Check 200 images"],
       ['probe-half.html',"行间联系减半","Half the weight"],
-      ['attention-secant.html',"两次计算分类分数","Two score readings"]
+      ['attention-secant.html',"两次计算分类分数","Two score readings"],
+      ['probe-pixel.html',"一个灰度级的影响","One gray level"]
     ].map(([url,cn,en],j)=>`<a href="${url}"><span class="tag">${num(j)}</span> ${t(cn,en)} ${icon('arrow')}</a>`).join('')}</div>
   </section>
   <section class="next-grid">

@@ -99,3 +99,5 @@ cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [All findings](highlights.html)
 
 Next, allow each pixel to move by at most one gray level within 0 to 255. Require a smaller average worst change in gap error under half weight in all three runs. If it fails, inspect the pairs that reverse the comparison.
+
+See the result [Can a one-level change per pixel turn a 7 into a 0?](probe-pixel.html)

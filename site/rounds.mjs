@@ -66,5 +66,18 @@ export function round(t,slug) {
       })
     }
   }
+  if (slug==='probe-pixel') return {
+    title:t('像素最多变一级，哪些二分类结果可能改变？','Which predictions can change under a one-level edit?'),
+    description:t('每次实验有 90,000 次二选一。我们逐次检查，在允许的像素变化范围内，能否让分类器选择另一个数字。','For each of 90,000 decisions per run, we check whether any allowed set of pixel edits can change the predicted digit.'),
+    labels:[t('完整行间权重','Full row weight'),t('一半行间权重','Half row weight')],
+    unit:t('次','decisions'),
+    image:digit('probe_3767',t('3767 号手写的是 7。第一次训练中，两种分类器都识别正确。允许每个像素最多变化一级后，只有行间权重减半的分类器可能把它识别为 0。','Image 3767 is a 7. Both fits recognize it in run 1. Only the half-weight fit can switch to 0 under the allowed edits.')),
+    runs:bySeed('probe_pixel',rows=>{
+      const sum = key=>rows.reduce((total,r)=>total+r[key],0)
+      const values = ['full','half'].map(key=>sum(key+'_can_flip'))
+      const [full,half] = ['full','half'].map(key=>sum(key+'_correct_can_flip'))
+      return {values,note:t(`其中原来识别正确、调整亮度后可能出错的判断，完整权重有 ${full} 次，减半后有 ${half} 次。`,`Of the initially correct decisions, ${full} at full weight and ${half} at half weight could become errors.`)}
+    })
+  }
   throw new Error('Unknown comparison '+slug)
 }

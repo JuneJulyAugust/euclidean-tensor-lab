@@ -2,6 +2,16 @@
 function findings(t) {
   return [
     {
+      tag:'v0.9.0', date:'2026-12-30', topic:t("全连接网络 · 亮度变化","Dense networks · Pixel edits"),
+      title:t("每个像素最多变一个灰度级，手写的 7 还会被识别成 7 吗？","Can a one-level change per pixel turn a 7 into a 0?"),
+      meaning:t("两种二分类器都用全连接网络的 64 个特征和一个额外特征来区分 0 和 7。它们拟合线性分类器的分差时，对不同行同时亮起的重视程度不同。在 3767 号图上，两者都认出了 7。每个像素最多变一个灰度级，<strong>只有行间权重减半的分类器可能把它误识别成 0</strong>。","Two classifiers use 64 dense network features and one extra feature to distinguish 0 from 7. They weight shared row patterns differently when fitting a linear classifier’s score gap. Both recognized the 7 in image 3767. With up to one gray level of change per pixel, <strong>only the half-weight fit could switch to 0</strong>."),
+      evidence:t("用 0 的分数减 7 的分数。即使按最有利于 0 的方式调整像素，完整权重的分差最多达到 −0.322 分。减半后最高可达 +0.181 分，越过了两类分数相等的界线。","Even when pixels favor 0 as much as allowed, the score of 0 minus that of 7 can reach only −0.322 points at full weight. At half weight it can reach +0.181, enough to reverse the result."),
+      limit:t("允许整张图的像素同时改变。这个计算判断是否存在能改变预测的图像，不代表日常噪声会让模型出错的概率。","All pixels may change together. The calculation checks whether such an edit exists. It gives no probability of error under everyday noise."),
+      links:[['probe-pixel.html#comparison',t('动手比较','Compare runs')],
+        ['probe-pixel.html#step-1',t('从一张图看起','Start with one image')]],
+      data:'probe_pixel.csv'
+    },
+    {
       tag:'v0.8.0', date:'2026-12-30', topic:t("Transformer · 预测变化","Transformer · Prediction changes"),
       title:t("只用两组分类分数，能预判哪些图片会受压缩影响吗？","Can two sets of scores tell us which predictions will change?"),
       meaning:t("把单头视觉 Transformer 的注意力分数表压缩到秩 4 后，我们想知道哪些手写数字的预测会改变。只用原模型的分类分数和两种注意力输出取平均后的分类分数，每次选 200 张复查。三次训练的名单合计覆盖了 <strong>611 次预测变化中的 521 次</strong>。","We reduced a single-head vision Transformer’s attention scores to rank four. Can we anticipate which digits it will classify differently? We scored each image at the original attention output and at the average of the original and compressed outputs. Three lists of 200 images covered <strong>521 of 611 prediction changes</strong>."),

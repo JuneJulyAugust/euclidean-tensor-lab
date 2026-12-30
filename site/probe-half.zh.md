@@ -99,3 +99,5 @@ cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [历次研究亮点](highlights.html)
 
 下一次全连接实验让每格亮度最多改变一级，限制在 0 到 255。减半后，最坏情况下分差误差的变化量，平均起来能否三次都更小？若失败，就找出让平均值反向的数字对。
+
+继续看实验结果 [每个像素最多变一个灰度级，手写的 7 还会被识别成 7 吗？](probe-pixel.html)
