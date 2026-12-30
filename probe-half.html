@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>降低行间权重后，为什么有些数字反而识别对了？ · Tensor Lab</title>
+<meta name="description" content="在浏览器中学习张量的欧氏几何。从交叉连线的下界到 MNIST 手写数字实验。">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="en/probe-half.html">
+<link rel="stylesheet" href="assets/katex.min.css">
+<script type="module" src="assets/guide-zh.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+
+
+<link rel="stylesheet" href="assets/compare.css">
+<script type="module" src="assets/python.js"></script>
+<script type="module" src="assets/compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>课程</span><span>课程</span></a><a href="lab.html" ><span>几何实验</span><span>实验</span></a><a href="mnist.html" aria-current="page"><span>手写识别</span><span>手写</span></a><a href="highlights.html" ><span>研究亮点</span><span>研究</span></a><a href="frontier.html" ><span>数学证明</span><span>证明</span></a><a href="sources.html" ><span>参考文献</span><span>文献</span></a></nav>
+<div class="actions"><a id="language" lang="en" href="en/probe-half.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> English</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.7.0">最新发布 <b>v0.7.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">数学速查</button>
+</div></div>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="手写数字学习路径"><a href="mnist.html" >1 · 分解模板</a><a href="network.html" >2 · 隐藏层</a><a href="bounds.html" >3 · 信息下界</a><a href="repair.html" >4 · 补一次测量</a><a href="probe-axes.html" >5 · 行和列</a><a href="crossing.html" >6 · 匹配层</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · 注意力宽度</a><a href="attention-distance.html" >9 · 改写注意力</a><a href="attention-audit.html" >10 · 改判复查</a><a href="attention-midpoint.html" >11 · 只查 200 张</a><a href="probe-half.html" aria-current="page">12 · 行间联系减半</a><a href="research.html" >13 · 训练后压缩</a></nav><article>
+    <a class="eyebrow" href="mnist.html">MNIST / 从识别到下界</a>
+    <h1>降低行间权重后，为什么有些数字反而识别对了？</h1>
+    <p>怎样让一个小分类器模仿另一个分类器的打分方式？我们试着降低相邻或相隔较远的两行像素同时亮起时的权重。小分类器对图像变化的平均敏感程度降低了，但三次训练中，只有第一次的二分类准确率提高了。</p><details class="outline" id="outline">
+    <summary>本章的 4 个步骤</summary>
+    <div><a href="#step-1">1. 先看 717 号图上的 0 和 7</a><a href="#step-2">2. 行间权重减半，减的是什么？</a><a href="#step-3">3. 把所有测试图放在一起比较</a><a href="#step-4">4. 识别准确率也提高了吗？</a></div>
+  </details>
+<h2 id="step-1">1. 先看 717 号图上的 0 和 7</h2>
+<p>下图是 MNIST 测试集的 717 号图片，编号从 0 开始。它写的是 0。我们训练了两个不同的模型。</p>
+<ul>
+<li><strong>参考模型是线性分类器。</strong> 一张图有 28 行、28 列，共 784 个像素。每个数字都有 784 个权重。把对应像素和权重相乘，全部相加，再加一个常数，得到这个数字的分数。十个数字各有一个分数。</li>
+<li><strong>另一个模型是全连接神经网络。</strong> 第一层的 64 个神经元各自读取整张图。我们取出这 64 个值，扣掉各自的常数，保留负数。随后固定这 64 个特征，给每对数字补一个特征，另外拟合一个二分类器。它要估计参考模型给两个数字的分差。</li>
+</ul>
+<p>看第一次训练的结果。用 0 的分数减去 7 的分数。大于或等于零就选 0，否则选 7。参考模型给出 +0.138 分。我们改变拟合时对行与行之间关系的重视程度，得到两种估计。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">行间权重</th>
+<th style="text-align:right">估计分差</th>
+<th style="text-align:right">预测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:right">−0.427</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td style="text-align:left">½</td>
+<td style="text-align:right">+1.045</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>两种估计离参考值各有多远？先相减，再用绝对值去掉正负号。</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∣</mi><mo>−</mo><mn>0.427</mn><mo>−</mo><mn>0.138</mn><mi mathvariant="normal">∣</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.565</mn><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∣</mi><mn>1.045</mn><mo>−</mo><mn>0.138</mn><mi mathvariant="normal">∣</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.907.</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+|-0.427-0.138|&amp;=0.565,\cr
+|1.045-0.138|&amp;=0.907.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.427</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.138∣</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣1.045</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.138∣</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0.565</span><span class="mpunct">,</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0.907.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>按表中保留三位小数的值计算，第一种更接近参考分差。第二种虽然偏得更多，却和正确答案在零的同一侧。换一张图，结果还会这样吗？</p>
+<h2 id="step-2">2. 行间权重减半，减的是什么？</h2>
+<p>举一个只有两行的例子。某一列上下两个像素经常一起亮，拟合时这两处的权重误差分别记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>。一起亮时，两处误差会相加。展开平方。</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>+</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><msup><mi>p</mi><mn>2</mn></msup><mo>+</mo><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>p</mi><mi>q</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">(p+q)^2=p^2+q^2+2pq.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">pq</span><span class="mord">.</span></span></span></span></span></p>
+<p>最后一项来自两行之间的联系。设它的权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span>，保留每一行自己的平方项。</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>+</mo><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>w</mi><mi>p</mi><mi>q</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">p^2+q^2+2wpq.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mord mathnormal" style="margin-right:0.0359em;">pq</span><span class="mord">.</span></span></span></span></span></p>
+<p>如果 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mi>q</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p=1,q=-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>，两处误差能互相抵消。上式就等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>2</mn><mi>w</mi></mrow><annotation encoding="application/x-tex">2-2w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span>。权重取 0、½、1 时，代价依次是 2、1、0。运行下面的代码，再把第二个误差改成 1，看它们相互放大时会发生什么。</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> 恢复</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>运行</span></button></div>
+      <textarea aria-label="可编辑的 Python 代码" spellcheck="false" rows="4" wrap="off">p, q = 1, -1
+for weight in [0, 0.5, 1]:
+    cost = p*p + q*q + 2*weight*p*q
+    print(weight, cost)</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter 运行。编辑会停止当前运行并清除输出。首次加载约 12 MB。</small>
+    </section><p>真图中，不同行的联系强度由训练图决定。把两行在同一列的亮度相乘，对所有列求和，再对训练图取平均。所有行两两计算，得到一张表。我们保留表中每行与自己的乘积，只把不同行的乘积减半。列与列的计算保持不变。三组都用相同的旧特征、相同的初始化方法和五轮交替拟合。<a href="probe-axes.html#step-4">完整推导</a>给出了每个像素的权重。</p>
+<h2 id="step-3">3. 把所有测试图放在一起比较</h2>
+<p>每张图都让真实数字分别和其他九个数字比较。10,000 张图产生 90,000 次判断。每次用估计分差减去参考分差，把结果平方，再对全部判断取平均，得到<strong>均方误差</strong>。</p>
+<p>实验前规定，减半后要保留完整权重带来的至少一半误差降幅。同时，原图上权重误差的平均长度要低于完整权重。三个训练种子 0、1、2 都要满足这两点。</p>
+<section id="comparison" aria-labelledby="compare-title">
+    <h3 id="compare-title">行间权重设为多少，分差最接近线性分类器？</h3>
+    <p>每条横线表示 90,000 次二选一的平均平方误差。越短，估计的分差就越接近线性分类器的分差。</p>
+    <figure>
+      <script type="application/json">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,84,197,118,171,197,48,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,107,253,253,253,253,253,98,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,206,253,253,253,253,228,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,139,228,253,253,253,253,253,98,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,184,253,253,253,253,253,253,253,245,224,66,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,91,253,253,233,98,98,98,98,98,249,253,253,243,156,30,0,0,0,0,0,0,0,0,0,0,0,0,0,143,253,218,43,0,0,0,0,0,7,119,203,253,253,248,246,209,83,5,0,0,0,0,0,0,0,0,0,255,253,146,0,0,0,0,0,0,0,0,32,81,81,215,253,253,253,177,66,0,0,0,0,0,0,0,0,254,253,146,0,0,0,0,0,0,0,0,0,0,0,26,154,241,253,253,253,0,0,0,0,0,0,0,0,132,253,226,58,0,0,0,0,0,0,0,0,0,0,0,13,225,253,253,253,0,0,0,0,0,0,0,0,50,220,253,235,116,93,0,0,0,0,0,0,12,116,116,186,253,253,253,178,0,0,0,0,0,0,0,0,0,45,212,244,253,244,205,205,205,205,205,205,210,253,253,253,217,212,58,17,0,0,0,0,0,0,0,0,0,0,0,95,185,253,253,253,253,253,253,253,253,253,146,122,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,32,32,32,32,32,138,32,32,32,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]</script>
+      <canvas width="28" height="28" role="img" aria-labelledby="compare-caption"></canvas>
+      <figcaption id="compare-caption">717 号是 0。第一次训练时，权重设为一半，模型识别为 0。使用完整权重，模型误识别为 7。</figcaption>
+    </figure>
+    <fieldset>
+      <legend>选择一次训练</legend>
+      <div class="compare-controls">
+        <label><input type="radio" name="compare-run" value="0" checked>
+          第 1 次</label><label><input type="radio" name="compare-run" value="1" >
+          第 2 次</label><label><input type="radio" name="compare-run" value="2" >
+          第 3 次</label>
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="compare-run" >
+        <dl><div>
+          <dt>权重 0</dt>
+          <dd>0.5831 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:95.58252745443293%"></i></span></dd>
+        </div><div>
+          <dt>权重 ½</dt>
+          <dd>0.4576 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:75.01768800872257%"></i></span></dd>
+        </div><div>
+          <dt>权重 1</dt>
+          <dd>0.3997 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:65.51963669981792%"></i></span></dd>
+        </div></dl>
+        <p>保留了 68.41% 的误差降幅。与完整权重相比，多答对 10 次。</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>权重 0</dt>
+          <dd>0.5898 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:96.68852397005627%"></i></span></dd>
+        </div><div>
+          <dt>权重 ½</dt>
+          <dd>0.4458 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:73.06870413441207%"></i></span></dd>
+        </div><div>
+          <dt>权重 1</dt>
+          <dd>0.3694 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:60.54746923277454%"></i></span></dd>
+        </div></dl>
+        <p>保留了 65.35% 的误差降幅。与完整权重相比，少答对 6 次。</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>权重 0</dt>
+          <dd>0.6100 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:100%"></i></span></dd>
+        </div><div>
+          <dt>权重 ½</dt>
+          <dd>0.4272 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:70.0204577468448%"></i></span></dd>
+        </div><div>
+          <dt>权重 1</dt>
+          <dd>0.3443 分²
+            <span class="compare-track" aria-hidden="true"><i style="width:56.437978213051665%"></i></span></dd>
+        </div></dl>
+        <p>保留了 68.82% 的误差降幅。与完整权重相比，少答对 27 次。</p>
+      </div>
+    </div>
+    <small>所有横条使用相同刻度 · 0 – 0.6100 分²</small>
+  </section>
+<ul>
+<li>第一组中，行间权重从 0 变到 1，均方误差从 0.5831 降到 0.3997 分²。设为一半时降到 0.4576 分²。横条只表示分差的拟合误差。</li>
+</ul>
+<p>把减半时的降幅除以完整权重的降幅，得到保留的比例。下面用六位小数计算。</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> 恢复</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>运行</span></button></div>
+      <textarea aria-label="可编辑的 Python 代码" spellcheck="false" rows="2" wrap="off">base, half, full = 0.583096, 0.457641, 0.399699
+print(round(100 * (base - half) / (base - full), 2))</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter 运行。编辑会停止当前运行并清除输出。首次加载约 12 MB。</small>
+    </section><p>结果是 68.41%。再看第二个条件。每个数字对对应一张误差表，把 784 个权重误差分别平方，求和，开平方，就得到欧氏长度。这个长度告诉我们，如果只限制像素变化的总长度为 1，允许任意方向，分差误差最多能变化多少。对 45 个数字对取平均，得到下表的两列长度。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">训练</th>
+<th style="text-align:right">保留比例</th>
+<th style="text-align:right">完整长度</th>
+<th style="text-align:right">减半长度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:right">68.41%</td>
+<td style="text-align:right">7.897</td>
+<td style="text-align:right">7.202</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:right">65.35%</td>
+<td style="text-align:right">7.680</td>
+<td style="text-align:right">7.075</td>
+</tr>
+<tr>
+<td style="text-align:left">3</td>
+<td style="text-align:right">68.82%</td>
+<td style="text-align:right">7.166</td>
+<td style="text-align:right">6.932</td>
+</tr>
+</tbody>
+</table>
+<p>两项条件都通过。另用训练集前 55,000 张重训，在末尾 5,000 张验证，三次保留比例为 69.42%、64.96%、70.68%，平均长度也都下降。两个划分以前都使用过。</p>
+<h2 id="step-4">4. 识别准确率也提高了吗？</h2>
+<p>第一次训练，完整权重答对 88,561 次，减半答对 88,571 次。第二次从 88,545 降为 88,539，第三次从 88,574 降为 88,547。每次都是 90,000 次二选一。717 号图上的改善没有稳定地推广到整个测试集。</p>
+<p>135 组比较中还有 34 组的误差表长度增加。更重要的是，刚才的最坏方向可能让黑色像素继续变暗，超出真实亮度范围。下一步要把这个限制加回来。</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.7.0/README.zh.md#3-%E5%A4%8D%E7%8E%B0%E5%AE%9E%E9%AA%8C">训练环境和原始数据</a> · <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.7.0/experiments/probe_half.py#L15-L21">核心代码</a></p>
+<p>从仓库根目录复跑。</p>
+<pre><code class="language-sh">python experiments/probe_half.py test-results/mnist-raw/mnist.npz --output test-results/probe-half-replay
+cmp data/probe_half.csv test-results/probe-half-replay/probe_half.csv
+cmp data/probe_half_cases.csv test-results/probe-half-replay/probe_half_cases.csv
+cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
+</code></pre>
+<p><a href="data/probe_half.csv">probe_half.csv</a> · <a href="data/probe_half_cases.csv">probe_half_cases.csv</a> · <a href="data/probe_717.json">probe_717.json</a></p>
+<p><a href="https://keras.io/api/datasets/mnist/">MNIST</a> © Yann LeCun &amp; Corinna Cortes · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="highlights.html">历次研究亮点</a></p>
+<p>下一次全连接实验让每格亮度最多改变一级，限制在 0 到 255。减半后，最坏情况下分差误差的变化量，平均起来能否三次都更小？若失败，就找出让平均值反向的数字对。</p>
+
+    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="research.html">训练后压缩 →</a></div>
+  </article></div></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> 开放学习与研究项目</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">代码与数据 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">数学速查</h2>
+    <button>关闭</button>
+  </form>
+  <label for="guide-query">按中文、英文或符号查找例子</label>
+  <input id="guide-query" type="search" autofocus placeholder="外积、梯度、∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>

@@ -24,7 +24,7 @@
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
 <div class="reference-bar"><div class="wrap">
-  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.6.0">Latest release <b>v0.6.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.7.0">Latest release <b>v0.7.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
   <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
 </div></div>
 <main id="main" class="wrap"><section class="research-highlights" aria-labelledby="findings-title">
@@ -35,12 +35,26 @@
     </div>
     <nav class="study-index" aria-label="Read by question">
       <section><h2>How dense networks read strokes</h2><p>We use 64 measurements from a dense network to fit a separate two-way classifier. We measure how closely it reproduces a linear classifier’s score gap and how often it identifies the digit correctly.</p><ol>
-        <li><a href="#v0-2-0">Does reproducing score gaps improve recognition?</a></li><li><a href="#v0-5-0">How did a closer score turn a 0 into a 7?</a></li>
+        <li><a href="#v0-2-0">Does reproducing score gaps improve recognition?</a></li><li><a href="#v0-5-0">How did a closer score turn a 0 into a 7?</a></li><li><a href="#v0-7-0">Why does reducing the weight on row relationships fix some errors?</a></li>
       </ol></section><section><h2>Transformer predictions before and after compression</h2><p>We simplify the attention score table of a single-head vision Transformer and compare its predictions on the same handwritten digits. A change can correct an error or introduce one.</p><ol>
         <li><a href="#v0-3-0">Matching the original prediction can preserve its mistakes</a></li><li><a href="#v0-4-0">Which images reveal different predictions after compression?</a></li><li><a href="#v0-6-0">Which digits will a Transformer classify differently after compression?</a></li>
       </ol></section>
     </nav>
-    <section class="finding" id="v0-6-0" aria-labelledby="v0-6-0-title">
+    <section class="finding" id="v0-7-0" aria-labelledby="v0-7-0-title">
+        <div class="finding-label"><span class="tag">Dense networks · Strokes</span><span class="finding-stamp"><b>v0.7.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-7-0-title">Why does reducing the weight on row relationships fix some errors?</h2>
+          <p class="finding-meaning">We used 64 frozen features from a dense network and one added feature per digit pair to estimate score gaps from a linear classifier on 784 pixels. Halving the weight given to rows lighting up together retained <strong>65% to 69%</strong> of the reduction in mean squared error from full weighting.</p>
+          <dl>
+            <dt>Evidence</dt><dd>Image 717 is a 0. For the score of 0 minus that of 7, the reference gave +0.138 points. Full weighting estimated −0.427 and selected 7. Half weighting estimated +1.045, farther away but correctly selecting 0.</dd>
+            <dt>Limits</dt><dd>Each run evaluated 90,000 two-way decisions on the same 10,000 images. Half weighting gave 10 more correct decisions in the first run and 6 and 27 fewer in the other two. Accuracy gains were inconsistent.</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="probe-half.html#comparison">Compare runs</a><a href="probe-half.html#step-1">Start with one image</a>
+            <a href="../data/probe_half.csv" download>Download data · CSV</a>
+          </div>
+        </div>
+      </section><section class="finding" id="v0-6-0" aria-labelledby="v0-6-0-title">
         <div class="finding-label"><span class="tag">Transformer · Prediction changes</span><span class="finding-stamp"><b>v0.6.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
           <h2 id="v0-6-0-title">Which digits will a Transformer classify differently after compression?</h2>

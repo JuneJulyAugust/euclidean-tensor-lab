@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does reducing the weight on row relationships fix some errors? · Tensor Lab</title>
+<meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and a hands-on MNIST study.">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="zh-CN" href="../probe-half.html">
+<link rel="stylesheet" href="../assets/katex.min.css">
+<script type="module" src="../assets/guide-en.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+
+
+<link rel="stylesheet" href="../assets/compare.css">
+<script type="module" src="../assets/python.js"></script>
+<script type="module" src="../assets/compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="../assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>Course</span><span>Course</span></a><a href="lab.html" ><span>Geometry</span><span>Labs</span></a><a href="mnist.html" aria-current="page"><span>MNIST</span><span>MNIST</span></a><a href="highlights.html" ><span>Research</span><span>Study</span></a><a href="frontier.html" ><span>Proofs</span><span>Math</span></a><a href="sources.html" ><span>Reading</span><span>Refs</span></a></nav>
+<div class="actions"><a id="language" lang="zh" href="../probe-half.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.7.0">Latest release <b>v0.7.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
+</div></div>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="MNIST study path"><a href="mnist.html" >1 · Templates</a><a href="network.html" >2 · Hidden layer</a><a href="bounds.html" >3 · Lower bound</a><a href="repair.html" >4 · One more reading</a><a href="probe-axes.html" >5 · Rows and columns</a><a href="crossing.html" >6 · Matching</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · Head width</a><a href="attention-distance.html" >9 · Replace attention</a><a href="attention-audit.html" >10 · Review</a><a href="attention-midpoint.html" >11 · Check 200 images</a><a href="probe-half.html" aria-current="page">12 · Half the weight</a><a href="research.html" >13 · Compression</a></nav><article>
+    <a class="eyebrow" href="mnist.html">MNIST / From digits to lower bounds</a>
+    <h1>Why does reducing the weight on row relationships fix some errors?</h1>
+    <p>Can a small classifier imitate another classifier’s scores while being less sensitive to image changes? We halved the weight assigned to pairs of rows lighting up together, whether near or far apart. Average sensitivity of the score error fell, but two-way accuracy improved in only one of three runs.</p><details class="outline" id="outline">
+    <summary>In this lesson · 4 steps</summary>
+    <div><a href="#step-1">1. Compare 0 and 7 on image 717</a><a href="#step-2">2. What exactly gets halved?</a><a href="#step-3">3. Compare the full test set</a><a href="#step-4">4. Did accuracy improve too?</a></div>
+  </details>
+<h2 id="step-1">1. Compare 0 and 7 on image 717</h2>
+<p>Image 717 in the MNIST test set is a 0. Indices start at zero. We trained two different models.</p>
+<ul>
+<li><strong>The reference is a linear classifier.</strong> A 28 by 28 image contains 784 pixels. Each digit has 784 weights. Multiply matching pixels and weights, sum the products and add a constant. This gives one score for each of ten digits.</li>
+<li><strong>The other model is a dense neural network.</strong> Each of its 64 first-layer neurons reads the entire image. Subtract each neuron’s constant and retain negative values. Freeze these features, add one feature per pair and fit a separate two-way classifier to estimate the reference score gap.</li>
+</ul>
+<p>Take run 1. Subtract the score for 7 from that for 0. Choose 0 at zero or above and 7 otherwise. The reference gap is +0.138 points. We changed how much the fit values relationships between rows.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Row weight</th>
+<th style="text-align:right">Gap</th>
+<th style="text-align:right">Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:right">−0.427</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td style="text-align:left">½</td>
+<td style="text-align:right">+1.045</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>To measure distance from the reference, subtract and take the absolute value.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∣</mi><mo>−</mo><mn>0.427</mn><mo>−</mo><mn>0.138</mn><mi mathvariant="normal">∣</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.565</mn><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∣</mi><mn>1.045</mn><mo>−</mo><mn>0.138</mn><mi mathvariant="normal">∣</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.907.</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+|-0.427-0.138|&amp;=0.565,\cr
+|1.045-0.138|&amp;=0.907.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.427</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.138∣</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣1.045</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.138∣</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0.565</span><span class="mpunct">,</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0.907.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>Using the displayed rounded values, the first estimate is closer. The second is farther away but falls on the correct side of zero. Does this hold on other images?</p>
+<h2 id="step-2">2. What exactly gets halved?</h2>
+<p>In a two-row example, two pixels in one column often light up together. Call their errors in the fitted weights <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>. The effects add when both light up. Expand the square.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>+</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><msup><mi>p</mi><mn>2</mn></msup><mo>+</mo><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>p</mi><mi>q</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">(p+q)^2=p^2+q^2+2pq.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">pq</span><span class="mord">.</span></span></span></span></span></p>
+<p>The last term links the two rows. Give it weight <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> while preserving each row’s own square.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>+</mo><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>w</mi><mi>p</mi><mi>q</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">p^2+q^2+2wpq.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mord mathnormal" style="margin-right:0.0359em;">pq</span><span class="mord">.</span></span></span></span></span></p>
+<p>With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mi>q</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p=1,q=-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>, the errors cancel. The expression becomes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>2</mn><mi>w</mi></mrow><annotation encoding="application/x-tex">2-2w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span>. At weights 0, ½ and 1 the costs are 2, 1 and 0. Change the second error to 1 below and see what happens when the errors reinforce each other.</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> Reset</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>Run</span></button></div>
+      <textarea aria-label="Editable Python code" spellcheck="false" rows="4" wrap="off">p, q = 1, -1
+for weight in [0, 0.5, 1]:
+    cost = p*p + q*q + 2*weight*p*q
+    print(weight, cost)</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.</small>
+    </section><p>In real images, multiply intensities in matching columns of two rows, sum over columns and average over training images. Do this for every pair of rows. Preserve each row’s product with itself and halve only the products between different rows. Keep column relationships fixed. All three fits use the same old features, initialization rule and five alternating sweeps. The <a href="probe-axes.html#step-4">derivation</a> gives the full weighting rule.</p>
+<h2 id="step-3">3. Compare the full test set</h2>
+<p>Each image pairs the true digit with its nine alternatives. The 10,000 images yield 90,000 decisions. For each, subtract the reference gap from the estimate and square the result. Their average is the <strong>mean squared error</strong>.</p>
+<p>We required half weighting to preserve at least half the error reduction from full weighting, and to reduce the average length of the weight errors in pixel coordinates. Training seeds 0, 1 and 2 must each pass both tests.</p>
+<section id="comparison" aria-labelledby="compare-title">
+    <h3 id="compare-title">How much do we give up by halving the weight?</h3>
+    <p>Each bar averages squared gap errors over 90,000 two-way decisions. Shorter means a closer match to the reference scores.</p>
+    <figure>
+      <script type="application/json">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,84,197,118,171,197,48,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,107,253,253,253,253,253,98,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,206,253,253,253,253,228,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,139,228,253,253,253,253,253,98,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,184,253,253,253,253,253,253,253,245,224,66,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,91,253,253,233,98,98,98,98,98,249,253,253,243,156,30,0,0,0,0,0,0,0,0,0,0,0,0,0,143,253,218,43,0,0,0,0,0,7,119,203,253,253,248,246,209,83,5,0,0,0,0,0,0,0,0,0,255,253,146,0,0,0,0,0,0,0,0,32,81,81,215,253,253,253,177,66,0,0,0,0,0,0,0,0,254,253,146,0,0,0,0,0,0,0,0,0,0,0,26,154,241,253,253,253,0,0,0,0,0,0,0,0,132,253,226,58,0,0,0,0,0,0,0,0,0,0,0,13,225,253,253,253,0,0,0,0,0,0,0,0,50,220,253,235,116,93,0,0,0,0,0,0,12,116,116,186,253,253,253,178,0,0,0,0,0,0,0,0,0,45,212,244,253,244,205,205,205,205,205,205,210,253,253,253,217,212,58,17,0,0,0,0,0,0,0,0,0,0,0,95,185,253,253,253,253,253,253,253,253,253,146,122,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,32,32,32,32,32,138,32,32,32,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]</script>
+      <canvas width="28" height="28" role="img" aria-labelledby="compare-caption"></canvas>
+      <figcaption id="compare-caption">Image 717 is a 0. In run 1, half weight picks 0 and full weight picks 7.</figcaption>
+    </figure>
+    <fieldset>
+      <legend>Choose a training run</legend>
+      <div class="compare-controls">
+        <label><input type="radio" name="compare-run" value="0" checked>
+          Run 1</label><label><input type="radio" name="compare-run" value="1" >
+          Run 2</label><label><input type="radio" name="compare-run" value="2" >
+          Run 3</label>
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="compare-run" >
+        <dl><div>
+          <dt>Ignore row links</dt>
+          <dd>0.5831 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:95.58252745443293%"></i></span></dd>
+        </div><div>
+          <dt>Half weight</dt>
+          <dd>0.4576 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:75.01768800872257%"></i></span></dd>
+        </div><div>
+          <dt>Full weight</dt>
+          <dd>0.3997 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:65.51963669981792%"></i></span></dd>
+        </div></dl>
+        <p>Half weight retained 68.41% of the reduction and gave 10 more correct answers than full weight.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>Ignore row links</dt>
+          <dd>0.5898 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:96.68852397005627%"></i></span></dd>
+        </div><div>
+          <dt>Half weight</dt>
+          <dd>0.4458 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:73.06870413441207%"></i></span></dd>
+        </div><div>
+          <dt>Full weight</dt>
+          <dd>0.3694 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:60.54746923277454%"></i></span></dd>
+        </div></dl>
+        <p>Half weight retained 65.35% of the reduction and gave 6 fewer correct answers than full weight.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>Ignore row links</dt>
+          <dd>0.6100 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:100%"></i></span></dd>
+        </div><div>
+          <dt>Half weight</dt>
+          <dd>0.4272 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:70.0204577468448%"></i></span></dd>
+        </div><div>
+          <dt>Full weight</dt>
+          <dd>0.3443 points²
+            <span class="compare-track" aria-hidden="true"><i style="width:56.437978213051665%"></i></span></dd>
+        </div></dl>
+        <p>Half weight retained 68.82% of the reduction and gave 27 fewer correct answers than full weight.</p>
+      </div>
+    </div>
+    <small>Every bar uses the same scale · 0 – 0.6100 points²</small>
+  </section>
+<ul>
+<li>In run 1, full weighting reduces mean squared error from 0.5831 to 0.3997 points². Half weighting reaches 0.4576. The bars measure only the fit to the reference gaps.</li>
+</ul>
+<p>Divide the reduction at half weight by the reduction at full weight. Use six decimal places here.</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> Reset</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>Run</span></button></div>
+      <textarea aria-label="Editable Python code" spellcheck="false" rows="2" wrap="off">base, half, full = 0.583096, 0.457641, 0.399699
+print(round(100 * (base - half) / (base - full), 2))</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.</small>
+    </section><p>The result is 68.41%. For the second condition, square all 784 weight errors of each pair, sum and take the square root. This Euclidean length measures the maximum change in gap error over unrestricted directions of unit length. The two length columns average over the 45 pairs.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Run</th>
+<th style="text-align:right">Kept</th>
+<th style="text-align:right">Full</th>
+<th style="text-align:right">Half</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:right">68.41%</td>
+<td style="text-align:right">7.897</td>
+<td style="text-align:right">7.202</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:right">65.35%</td>
+<td style="text-align:right">7.680</td>
+<td style="text-align:right">7.075</td>
+</tr>
+<tr>
+<td style="text-align:left">3</td>
+<td style="text-align:right">68.82%</td>
+<td style="text-align:right">7.166</td>
+<td style="text-align:right">6.932</td>
+</tr>
+</tbody>
+</table>
+<p>Both conditions held. Retraining on the first 55,000 training images and checking the last 5,000 retained 69.42%, 64.96% and 70.68%. Both splits have been used before. Mean lengths also fell in all three checks.</p>
+<h2 id="step-4">4. Did accuracy improve too?</h2>
+<p>Run 1 went from 88,561 correct decisions at full weight to 88,571 at half. Run 2 went from 88,545 to 88,539 and run 3 from 88,574 to 88,547. Each run contains 90,000 two-way decisions. The correction on image 717 did not translate into consistent gains.</p>
+<p>In 34 of 135 comparisons the weight error length increased. Also, the worst direction might darken a black pixel beyond its valid range. We need to put the actual intensity limits back into the calculation.</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.7.0/README.md#3-reproduce-the-measurements">Environment and dataset</a> · <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.7.0/experiments/probe_half.py#L15-L21">Key calculation</a></p>
+<p>Run from the repository root.</p>
+<pre><code class="language-sh">python experiments/probe_half.py test-results/mnist-raw/mnist.npz --output test-results/probe-half-replay
+cmp data/probe_half.csv test-results/probe-half-replay/probe_half.csv
+cmp data/probe_half_cases.csv test-results/probe-half-replay/probe_half_cases.csv
+cmp data/probe_717.json test-results/probe-half-replay/probe_717.json
+</code></pre>
+<p><a href="../data/probe_half.csv">probe_half.csv</a> · <a href="../data/probe_half_cases.csv">probe_half_cases.csv</a> · <a href="../data/probe_717.json">probe_717.json</a></p>
+<p><a href="https://keras.io/api/datasets/mnist/">MNIST</a> © Yann LeCun &amp; Corinna Cortes · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="highlights.html">All findings</a></p>
+<p>Next, allow each pixel to move by at most one gray level within 0 to 255. Require a smaller average worst change in gap error under half weight in all three runs. If it fails, inspect the pairs that reverse the comparison.</p>
+
+    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="research.html">Compression →</a></div>
+  </article></div></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">Math help</h2>
+    <button>Close</button>
+  </form>
+  <label for="guide-query">Find an example by name or symbol</label>
+  <input id="guide-query" type="search" autofocus placeholder="Outer product, gradient, ∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>
