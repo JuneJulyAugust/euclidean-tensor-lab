@@ -49,6 +49,14 @@ For a [second check at four terms](data/template_validation.csv), train again on
 
 [The matching layer](https://junejulyaugust.github.io/euclidean-tensor-lab/en/crossing.html) returns to multi-site tensor prices. For one pair of 28 × 28 images, a three-index argument requires at least 38 terms in two prescribed coefficient groupings. For five pairs under two global groupings, Euclidean pricing rules out exact solutions below 46,696,356 total terms. Ordinary dot products and independent pairwise evaluation need not use these groupings.
 
+### 2.2 Where does a Transformer look on the same 7?
+
+[Open the attention experiment](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention.html#attention-trace), select image 0 at width eight and reverse the 16 patches. The seed 0 model switches from 7 to 4. Across 10,000 test images, the model with position vectors changed 8,175 predictions. The model trained without them changed none. Reversal can destroy the digit, so this measures dependence on order.
+
+[How wide must one head be?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-bound.html) derives a query and key width bound from three patches. [Replace the attention scores](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-distance.html) freezes a trained network. Subtract the final column or the row mean before finding a low-rank approximation per image. At one, four and eight terms over three seeds, row centering changed fewer predictions in all nine groups. It improved accuracy in seven groups, tied once and lost once. This comparison requires full scores and gives no timing result.
+
+[Training counts](data/attention_runs.csv) · [Predictions](data/attention_predictions.csv) · [Attention on four images](data/attention_trace.json) · [Runnable weights](data/attention_k8.json) · [Singular values](data/attention_spectrum.json) · [Replacement counts](data/attention_summary.csv) · [Individual distances and decisions](data/attention_distances.csv)
+
 ## 3. Reproduce the measurements
 
 Start at the repository root with Python 3.13. The [data loader](experiments/mnist.py#L25-L35) checks the [SHA-256 digest published by Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60) before reading the arrays.
@@ -91,6 +99,19 @@ cmp data/probe_pair.json test-results/hidden-replay/probe_pair.json
 cmp data/probe_runs.csv test-results/hidden-replay/probe_runs.csv
 cmp data/probe_validation.csv test-results/hidden-replay/probe_validation.csv
 cmp data/probe_ten.csv test-results/hidden-replay/probe_ten.csv
+```
+
+For inference only, run `python3 experiments/attention_forward.py` at the repository root. It uses the standard library, saved weights and four images. Set `index` to 0 through 3 and change `reverse` to `True` to reverse the patches.
+
+To [train the single-head Transformer](experiments/attention.py#L22-L75) and [compare score replacements](experiments/attention_distance.py#L19-L66), use the same environment and verified archive. The second training command independently refits the width 32 models. The original predictions from both runs should agree image by image.
+
+```sh
+python experiments/attention.py test-results/mnist-raw/mnist.npz --output test-results/attention-replay
+python experiments/attention_distance.py test-results/mnist-raw/mnist.npz --output test-results/attention-replay
+for name in attention_runs.csv attention_predictions.csv attention_trace.json attention_k8.json attention_spectrum.json attention_summary.csv attention_distances.csv
+do
+    cmp "data/$name" "test-results/attention-replay/$name" || break
+done
 ```
 
 ## 4. Run the packaged site

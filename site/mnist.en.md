@@ -240,6 +240,6 @@ For seed 0, compare [the two predictions on each test image](data/mnist_predicti
 
 [Training code](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/mnist.py#L38-L126) · [Reproduction instructions](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/mnist.md) · [All 15 runs](data/mnist_runs.csv) · [Per-image predictions](data/mnist_predictions.csv)
 
-[How do 64 neurons recognize a 7?](network.html) · [Two images a network cannot distinguish](bounds.html)
+[How do 64 neurons recognize a 7?](network.html) · [Two images a network cannot distinguish](bounds.html) · [How does a Transformer read the same 7?](attention.html)
 
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The images derive from NIST datasets. Original samples retain their pixel values. Edits affect only the browser copy.

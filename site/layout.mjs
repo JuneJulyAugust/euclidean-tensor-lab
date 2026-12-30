@@ -2,7 +2,7 @@ import {puzzle} from './diagrams.mjs'
 
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
-export const release = {tag:'v0.2.0', date:'2026-12-30'}
+export const release = {tag:'v0.3.0', date:'2026-12-30'}
 
 export const contents = [
   ['一条线要几个乘积？','How many products for a wire?','从四个格子证明一个下界。认识外积、矩阵秩和收缩。','Use four cells to prove a lower bound. Meet outer products, matrix rank and contraction.'],
@@ -31,7 +31,8 @@ export function layout(t, page, title, main, scripts=[]) {
   const zh = t(true,false)
   const nav = [['index.html#course',t('课程','Course')],['lab.html',t('几何实验','Geometry')],['mnist.html',t('手写识别','MNIST')],['research.html',t('研究笔记','Research')],['frontier.html',t('数学证明','Proofs')],['sources.html',t('参考文献','Reading')]]
   const chapter = page.startsWith('chapter') || page==='prelude'
-  const neural = ['network','bounds','repair','crossing'].includes(page)
+  const studyStyle = scripts.find(name=>['hidden','probes','attention','attention-distance'].includes(name))
+  const neural = studyStyle || page==='attention-bound'
   const topic = !neural && !chapter && !nav.some(([path])=>path.startsWith(page))
   return `<!doctype html>
 <html lang="${t('zh-CN','en')}">
@@ -46,7 +47,7 @@ export function layout(t, page, title, main, scripts=[]) {
 <script type="module" src="assets/guide-${t('zh','en')}.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 ${page==='mnist'?'<link rel="stylesheet" href="assets/mnist.css">':''}
-${neural?'<link rel="stylesheet" href="assets/'+(page==='network'?'hidden':'probes')+'.css">':''}
+${studyStyle?'<link rel="stylesheet" href="assets/'+studyStyle+'.css">':''}
 ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\n')}
 </head>
 <body>
@@ -135,13 +136,16 @@ export function home(t) {
     <h3>${t(cn,en)} ${icon('arrow')}</h3><p>${t(brief,desc)}</p></a>`).join('')}</div></section>
   <section class="pathway">
     <div class="section-head"><h2>${t('从像素到神经网络','From pixels to networks')}</h2><span>MNIST · ${release.tag}</span></div>
-    <p class="course-point">${t('先用一张 7 跟踪一次推理。再换个问题，如果两张图在第一层就读出了相同的数，后面的网络还能分清它们吗？','Trace a single 7 through a network. Then ask what happens if two different images give every neuron in the first layer the same reading.')}</p>
+    <p class="course-point">${t('跟着一张 7 走两次。先看 64 个神经元如何读取整张图，再看 Transformer 怎样让 16 个图块交换信息。把图块顺序倒过来，它还能认出 7 吗？','Follow a 7 through 64 neurons that read the whole image. Then see how a Transformer exchanges information between 16 patches. Will it still recognize the 7 if we reverse their order?')}</p>
     <div class="paths">${[
       ['mnist.html#mnist-factors','拆开秩 1、4、8','Unpack ranks 1, 4 and 8'],
       ['network.html','跟踪 64 个神经元','Trace 64 neurons'],
       ['bounds.html','找出看不见的变化','Find an invisible change'],
       ['repair.html','再增加一个读数','Add one more reading'],
-      ['crossing.html','证明匹配层下界','Bound a matching layer']
+      ['crossing.html','证明匹配层下界','Bound a matching layer'],
+      ['attention.html','拆开 Transformer','Inside a Transformer'],
+      ['attention-bound.html','推导注意力宽度','Bound attention width'],
+      ['attention-distance.html','改写注意力表','Replace attention scores']
     ].map(([url,cn,en],j)=>`<a href="${url}"><span class="tag">0${j+1}</span> ${t(cn,en)} ${icon('arrow')}</a>`).join('')}</div>
   </section>
   <section class="next-grid">

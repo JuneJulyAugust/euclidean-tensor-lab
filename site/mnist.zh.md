@@ -240,6 +240,6 @@ MNIST 提供 60,000 张训练图和 10,000 张独立的测试图。训练时每�
 
 [训练程序](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/mnist.py#L38-L126) · [复现实验](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/mnist.zh.md) · [15 次训练记录](data/mnist_runs.csv) · [每张测试图的预测](data/mnist_predictions.csv)
 
-[64 个神经元怎样认出 7？](network.html) · [网络看不见的两张图](bounds.html)
+[64 个神经元怎样认出 7？](network.html) · [网络看不见的两张图](bounds.html) · [Transformer 如何读同一张 7？](attention.html)
 
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。图像源于 NIST 数据集，初始样例保留原始像素。编辑只改变浏览器中的副本。

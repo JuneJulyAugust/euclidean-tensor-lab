@@ -49,6 +49,14 @@
 
 [匹配层](https://junejulyaugust.github.io/euclidean-tensor-lab/crossing.html)回到多位置张量定价。单对 28 × 28 图像在规定的两类系数分组下，三指标论证给出至少 38 项。联合匹配五对时，欧氏下界排除总数少于 46,696,356 项的精确方案。普通点积和逐对独立计算没有这种分组约束。
 
+### 2.2 同一张 7，Transformer 会看哪里？
+
+[进入注意力实验](https://junejulyaugust.github.io/euclidean-tensor-lab/attention.html#attention-trace)，选图 0、宽度 8，试着倒排 16 个图块。种子 0 的模型从 7 改猜 4。在所有 10,000 张测试图上，有位置向量的模型改变了 8,175 个预测，无位置向量的模型一个也没改。换序后的图未必还是原来的数字。这个实验检查模型对顺序的依赖。
+
+[一个注意力头至少要多宽？](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-bound.html)从三块图的例子推导所需的查询与键宽度。[改写注意力表](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-distance.html)在训练后固定模型，分别减掉末列或每行均值，再逐图取低秩近似。三个种子各比较 1、4、8 项。均值法在九组中都改变了更少的原预测，有七组答对更多，一组打平，一组答对更少。需要完整分数表才能运行该对照，未测量加速。
+
+[训练统计](data/attention_runs.csv) · [逐图预测](data/attention_predictions.csv) · [四张图的注意力](data/attention_trace.json) · [可直接运行的权重](data/attention_k8.json) · [奇异值](data/attention_spectrum.json) · [替换汇总](data/attention_summary.csv) · [逐图距离和判断](data/attention_distances.csv)
+
 ## 3. 复现实验
 
 在仓库根目录使用 Python 3.13。[数据加载器](experiments/mnist.py#L25-L35)先核对 [Keras 公布的 SHA-256 校验值](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60)，再读取文件。
@@ -91,6 +99,19 @@ cmp data/probe_pair.json test-results/hidden-replay/probe_pair.json
 cmp data/probe_runs.csv test-results/hidden-replay/probe_runs.csv
 cmp data/probe_validation.csv test-results/hidden-replay/probe_validation.csv
 cmp data/probe_ten.csv test-results/hidden-replay/probe_ten.csv
+```
+
+不重新训练时，在仓库根目录直接运行 `python3 experiments/attention_forward.py`。程序只需 Python 标准库，读取已保存的权重和四张示例图。用 `index` 选择 0 至 3，把 `reverse` 改成 `True` 可以倒排图块。
+
+要重新[训练单头 Transformer](experiments/attention.py#L22-L75)和[比较分数替换](experiments/attention_distance.py#L19-L66)，用上面的环境和已校验的压缩包。第二条训练命令单独重训宽度 32 的模型。两次生成的原预测应当一一对应。
+
+```sh
+python experiments/attention.py test-results/mnist-raw/mnist.npz --output test-results/attention-replay
+python experiments/attention_distance.py test-results/mnist-raw/mnist.npz --output test-results/attention-replay
+for name in attention_runs.csv attention_predictions.csv attention_trace.json attention_k8.json attention_spectrum.json attention_summary.csv attention_distances.csv
+do
+    cmp "data/$name" "test-results/attention-replay/$name" || break
+done
 ```
 
 ## 4. 在本机运行打包好的网站

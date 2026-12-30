@@ -1,6 +1,9 @@
 import { chromium, webkit } from 'playwright'
 import {checkGeometry, checkGuide, checkLesson, checkPuzzle, checkResearch} from './course.mjs'
 import {release} from '../site/layout.mjs'
+import {checkAttention, checkForward} from './attention.mjs'
+import {checkDistance} from './attention-distance.mjs'
+import {studies} from '../site/neural.mjs'
 import {checkHidden} from './hidden.mjs'
 import {checkProbes} from './probes.mjs'
 import {checkMnist} from './mnist.mjs'
@@ -89,8 +92,10 @@ try {
         await checkWidth(path+' with solutions open')
       }
       if (file === 'network.html') await checkHidden(page)
+      if (file === 'attention.html') await checkAttention(page)
+      if (file === 'attention-distance.html') await checkDistance(page)
       await checkProbes(page,file)
-      if (['network.html','repair.html','crossing.html','bounds.html'].includes(file)){
+      if (studies.some(([slug])=>file===slug+'.html')){
         await page.locator('article details').evaluateAll(details=>details.forEach(item=>{item.open=true}))
         await checkWidth(path+' expanded')
       }
@@ -109,6 +114,7 @@ try {
         assert.ok(!await cell.locator('.output.error').count(),path+': '+output)
         snippets++
       }
+      if (file === 'attention.html') await checkForward(page)
     }
   }
   await checkPythonCells(page, base)
