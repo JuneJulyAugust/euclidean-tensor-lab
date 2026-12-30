@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which digits will a Transformer classify differently after compression? · Tensor Lab</title>
+<meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and a hands-on MNIST study.">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="zh-CN" href="../attention-midpoint.html">
+<link rel="stylesheet" href="../assets/katex.min.css">
+<script type="module" src="../assets/guide-en.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+
+
+<link rel="stylesheet" href="../assets/compare.css">
+<script type="module" src="../assets/python.js"></script>
+<script type="module" src="../assets/compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="../assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>Course</span><span>Course</span></a><a href="lab.html" ><span>Geometry</span><span>Labs</span></a><a href="mnist.html" aria-current="page"><span>MNIST</span><span>MNIST</span></a><a href="highlights.html" ><span>Research</span><span>Study</span></a><a href="frontier.html" ><span>Proofs</span><span>Math</span></a><a href="sources.html" ><span>Reading</span><span>Refs</span></a></nav>
+<div class="actions"><a id="language" lang="zh" href="../attention-midpoint.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.6.0">Latest release <b>v0.6.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
+</div></div>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="MNIST study path"><a href="mnist.html" >1 · Templates</a><a href="network.html" >2 · Hidden layer</a><a href="bounds.html" >3 · Lower bound</a><a href="repair.html" >4 · One more reading</a><a href="probe-axes.html" >5 · Rows and columns</a><a href="crossing.html" >6 · Matching</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · Head width</a><a href="attention-distance.html" >9 · Replace attention</a><a href="attention-audit.html" >10 · Review</a><a href="attention-midpoint.html" aria-current="page">11 · Check 200 images</a><a href="research.html" >12 · Compression</a></nav><article>
+    <a class="eyebrow" href="mnist.html">MNIST / From digits to lower bounds</a>
+    <h1>Which digits will a Transformer classify differently after compression?</h1>
+    <p>A single-head vision Transformer misread a handwritten 4 as a 9. After reducing its attention score table to rank four, it recognized the 4. If we can review only 200 of 10,000 images, will this one make the list? <strong>An estimate at the start missed it. An estimate halfway caught it.</strong> Across three runs the second method found 100 more changes.</p><details class="outline" id="outline">
+    <summary>In this lesson · 4 steps</summary>
+    <div><a href="#step-1">1. Why look for a changed answer?</a><a href="#step-2">2. What does halfway mean?</a><a href="#step-3">3. How do we make the list?</a><a href="#step-4">4. Check a result yourself</a></div>
+  </details>
+<h2 id="step-1">1. Why look for a changed answer?</h2>
+<p>Look at image 959 below. It comes from the MNIST handwritten digit test set, numbered from zero. The model scores digits 0 through 9 and selects the highest score. The correct answer is 4. In run 3 the original model gave 9 about 5.78 points and 4 about 5.45. The 9 led by about 0.33, so the model was wrong.</p>
+<p>We simplify one calculation in a Transformer. It splits the image into 16 patches and scores how much information each should take from the others. Subtract the mean of each row of its 16 by 16 score table. Approximate the result by adding four simple tables. Each row of a simple table is a multiple of a single list of numbers. All other trained components stay fixed.</p>
+<p>After the simplification, 4 led 9 by about 0.20 and won. We call any switch of the winning digit a <strong>change</strong>. A change can fix an error or introduce one. Both matter when reviewing the effects.</p>
+<section id="comparison" aria-labelledby="compare-title">
+    <h3 id="compare-title">How many changes can 200 checks catch?</h3>
+    <p>Each fraction counts changes found out of all changes in that run. Each list contains 200 images.</p>
+    <figure>
+      <script type="application/json">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,86,0,0,0,86,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,0,0,0,170,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,198,0,0,114,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,255,198,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,29,0,86,255,170,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,114,0,86,255,198,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,170,255,255,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,255,114,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,141,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,226,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,226,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]</script>
+      <canvas width="28" height="28" role="img" aria-labelledby="compare-caption"></canvas>
+      <figcaption id="compare-caption">Image 959 is a 4. In run 3 the model changed from 9 to 4. The midpoint list put it at rank 176.</figcaption>
+    </figure>
+    <fieldset>
+      <legend>Choose a training run</legend>
+      <div class="compare-controls">
+        <label><input type="radio" name="compare-run" value="0" checked>
+          Run 1</label><label><input type="radio" name="compare-run" value="1" >
+          Run 2</label><label><input type="radio" name="compare-run" value="2" >
+          Run 3</label>
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="compare-run" >
+        <dl><div>
+          <dt>From the start</dt>
+          <dd>146 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:66.36363636363636%"></i></span></dd>
+        </div><div>
+          <dt>From halfway</dt>
+          <dd>183 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div></dl>
+        <p>Starting halfway caught 37 more changes and still missed 9.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>From the start</dt>
+          <dd>151 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:68.63636363636364%"></i></span></dd>
+        </div><div>
+          <dt>From halfway</dt>
+          <dd>183 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div></dl>
+        <p>Starting halfway caught 32 more changes and still missed 37.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>From the start</dt>
+          <dd>155 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:70.45454545454545%"></i></span></dd>
+        </div><div>
+          <dt>From halfway</dt>
+          <dd>186 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:84.54545454545455%"></i></span></dd>
+        </div></dl>
+        <p>Starting halfway caught 31 more changes and still missed 13.</p>
+      </div>
+    </div>
+    <small>Every bar uses the same scale · 0 – 220 </small>
+  </section>
+<ul>
+<li>In run 1 the bars show 146 and 183 hits out of 192 actual changes. Both lists had 200 slots. Select run 3 for the run containing the example above.</li>
+<li>The bars show what we found. To judge correctness we must also compare with the handwritten labels.</li>
+</ul>
+<h2 id="step-2">2. What does halfway mean?</h2>
+<p>Take the list of numbers after the original patches exchange information. Take the corresponding list after simplification. Average each pair of numbers. If an entry goes from 2 to 8, the halfway value is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>+</mo><mn>8</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">(2+8)/2=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>. Feed that intermediate list into the rest of the model and recompute all ten scores. The image pixels stay fixed.</p>
+<p>Call the whole distance from start to finish one unit. For now subtract the score of 9 from the score of 4. Negative means 4 trails. Positive means it leads. A <strong>slope</strong> says how much the gap would increase over one unit at the current rate.</p>
+<p>Read the <a href="../data/attention_path.json">start</a> and <a href="../data/attention_midpoint_case.json">midpoint</a> records. Halfway through, 4 scores 5.9101 and 9 scores 6.3653. The score for 4 is rising and the score for 9 is falling. Subtract their slopes to get the rate at which 4 is catching up.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mn>5.9101</mn><mo>−</mo><mn>6.3653</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mn>0.4552</mn><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mn>0.6956</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.4820</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1.1776.</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+5.9101-6.3653&amp;=-0.4552,\cr
+0.6956-(-0.4820)&amp;=1.1776.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">5.9101</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">6.3653</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.6956</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.4820</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">0.4552</span><span class="mpunct">,</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">1.1776.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>Only half a unit remains. Add half the projected change. This predicts a lead of about 0.13 points for 4.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right" columnspacing=""><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>−</mo><mn>0.4552</mn><mo>+</mo><mn>1.1776</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>=</mo><mo>−</mo><mn>0.4552</mn><mo>+</mo><mn>0.5888</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>=</mo><mn>0.1336.</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+-0.4552+1.1776/2\cr
+=-0.4552+0.5888\cr
+=0.1336.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:4.2em;vertical-align:-1.85em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.35em;"><span style="top:-4.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mord">0.4552</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1.1776/2</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">0.4552</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.5888</span></span></span><span style="top:-1.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0.1336.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.85em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>At the start, 4 was falling further behind. Run both estimates below. Change the last 0.5 to 1 to see how much an extra half step would add.</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> Reset</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>Run</span></button></div>
+      <textarea aria-label="Editable Python code" spellcheck="false" rows="5" wrap="off">def estimate(gap, slope, remaining):
+    return round(gap + slope * remaining, 4)
+
+print(estimate(5.4545 - 5.7827, 1.0170 - 2.8565, 1))
+print(estimate(5.9101 - 6.3653, 0.6956 + 0.4820, 0.5))</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.</small>
+    </section><p>The start gives about −2.17 points. The midpoint gives +0.13, closer to the actual +0.20. The program uses automatic differentiation to pass both the value and its rate of change through each calculation. <a href="attention-audit.html#missed-case">Trace the scores for this image</a>.</p>
+<h2 id="step-3">3. How do we make the list?</h2>
+<p>Estimate all ten final scores. Find the highest estimate among the nine challengers and subtract the estimate for the original winner. Larger differences go first. Break ties by lower image index. Only after ranking do we check the actual final winners.</p>
+<p>The <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.5.0/site/attention-audit.en.md">advance test</a> required more hits in every run. Train on the same 60,000 images for five passes. The seed controls starting weights and image order. Runs use seeds 0, 1 and 2. The same 10,000 test images appear each time.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Run</th>
+<th style="text-align:right">Changes</th>
+<th style="text-align:right">Start</th>
+<th style="text-align:right">Halfway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">146</td>
+<td style="text-align:right">183</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:right">220</td>
+<td style="text-align:right">151</td>
+<td style="text-align:right">183</td>
+</tr>
+<tr>
+<td style="text-align:left">3</td>
+<td style="text-align:right">199</td>
+<td style="text-align:right">155</td>
+<td style="text-align:right">186</td>
+</tr>
+</tbody>
+</table>
+<p>The prediction held. The midpoint lists added 108 hits and lost 8 old ones, a net gain of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>108</mn><mo>−</mo><mn>8</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">108-8=100</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">108</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span>. In run 3, image 3749 changed from a correct 6 to a 0. It dropped from rank 182 to 201, one slot too low. Only 5 of 59 missed changes had a different strongest challenger at the midpoint and the end.</p>
+<p>Among the 552 hits, 181 fixed mistakes, 277 introduced mistakes and 94 switched between wrong answers. Another 48 checks found no change. One image can appear in multiple runs. We did not time either method.</p>
+<h2 id="step-4">4. Check a result yourself</h2>
+<p>Select <code>seed=2</code> and <code>index=959</code> in the records below. The original and new choices are <code>full</code> and <code>approx</code>. The <code>start_rank</code> is 1,356 and <code>mid_rank</code> is 176. Only the latter fits the 200 slots. Read <code>label</code> at the same seed and index in the <a href="../data/attention_audit.csv">original table</a> to check correctness.</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.6.0/README.md#3-reproduce-the-measurements">Environment and dataset</a> · <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.6.0/experiments/attention_midpoint.py#L16-L37">Key calculation</a></p>
+<p>Run from the repository root.</p>
+<pre><code class="language-sh">python experiments/attention_midpoint.py test-results/mnist-raw/mnist.npz --output test-results/attention-midpoint-replay
+cmp data/attention_midpoint.csv test-results/attention-midpoint-replay/attention_midpoint.csv
+cmp data/attention_midpoint_case.json test-results/attention-midpoint-replay/attention_midpoint_case.json
+</code></pre>
+<p><a href="../data/attention_midpoint.csv">attention_midpoint.csv</a> · <a href="../data/attention_midpoint_case.json">attention_midpoint_case.json</a></p>
+<p><a href="https://keras.io/api/datasets/mnist/">MNIST</a> © Yann LeCun &amp; Corinna Cortes · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="highlights.html">All findings</a></p>
+<p>Next, extrapolate from the initial and halfway scores. Require the 200 slots to cover more changes than the initial slope in each run. Otherwise inspect the misses.</p>
+
+    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="research.html">Compression →</a></div>
+  </article></div></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">Math help</h2>
+    <button>Close</button>
+  </form>
+  <label for="guide-query">Find an example by name or symbol</label>
+  <input id="guide-query" type="search" autofocus placeholder="Outer product, gradient, ∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>

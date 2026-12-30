@@ -1,0 +1,24 @@
+#comparison{margin:28px 0;padding:clamp(14px,3vw,26px);border:1px solid var(--line);border-radius:16px;background:var(--paper);font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
+#comparison h3{margin:0;text-wrap:balance}
+#comparison>p{margin:8px 0 16px}
+#comparison figure{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;margin:0 0 20px;padding:12px 0;border-block:1px solid var(--line);font-size:15px}
+#comparison canvas{display:block;width:84px;height:84px;image-rendering:pixelated;border-radius:6px}
+#comparison fieldset{border:0;padding:0;margin:0;min-width:0}
+#comparison legend,#comparison small{display:block;color:var(--muted);font-size:14px;padding:0}
+.compare-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.compare-controls label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:8px;font-size:15px;font-weight:600}
+.compare-controls input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.compare-controls label:has(:checked){color:var(--blue);border-color:var(--blue);background:var(--pale)}
+.compare-run dl{margin:20px 0}
+.compare-run dl>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin:14px 0;position:relative;padding-bottom:14px}
+.compare-run dd{margin:0 0 0 auto;font-size:18px;font-weight:650}
+.compare-track{position:absolute;inset:auto 0 0;height:10px;background:#e9eef8;border-radius:3px;overflow:hidden}
+.compare-track i{display:block;height:100%;background:var(--blue)}
+.compare-run p{margin:0 0 12px;background:var(--pale);padding:12px 14px;border-radius:8px}
+@media(max-width:420px){
+  #comparison{font-size:15px}
+  #comparison figure{gap:10px}
+  #comparison canvas{width:56px;height:56px}
+  .compare-controls label{gap:3px;font-size:14px}
+  .compare-controls input{width:14px;height:14px}
+}

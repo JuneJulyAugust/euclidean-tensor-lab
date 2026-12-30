@@ -24,23 +24,44 @@
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
 <div class="reference-bar"><div class="wrap">
-  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.5.0">Latest release <b>v0.5.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.6.0">Latest release <b>v0.6.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
   <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
 </div></div>
 <main id="main" class="wrap"><section class="research-highlights" aria-labelledby="findings-title">
     <div class="page-top">
       <div class="eyebrow">MNIST · Handwritten digits</div>
       <h1 id="findings-title">Research highlights</h1>
-      <p>We compare dense networks and Transformers on the same 10,000 handwritten digits. How often does a model change its answer, and when does that change accuracy?</p>
+      <p>Both lines of work use MNIST handwritten digits. Follow the links in study order or browse individual releases below.</p>
     </div>
-    <section class="finding" id="v0-5-0" aria-labelledby="v0-5-0-title">
+    <nav class="study-index" aria-label="Read by question">
+      <section><h2>How dense networks read strokes</h2><p>We use 64 measurements from a dense network to fit a separate two-way classifier. We measure how closely it reproduces a linear classifier’s score gap and how often it identifies the digit correctly.</p><ol>
+        <li><a href="#v0-2-0">Does reproducing score gaps improve recognition?</a></li><li><a href="#v0-5-0">How did a closer score turn a 0 into a 7?</a></li>
+      </ol></section><section><h2>Transformer predictions before and after compression</h2><p>We simplify the attention score table of a single-head vision Transformer and compare its predictions on the same handwritten digits. A change can correct an error or introduce one.</p><ol>
+        <li><a href="#v0-3-0">Matching the original prediction can preserve its mistakes</a></li><li><a href="#v0-4-0">Which images reveal different predictions after compression?</a></li><li><a href="#v0-6-0">Which digits will a Transformer classify differently after compression?</a></li>
+      </ol></section>
+    </nav>
+    <section class="finding" id="v0-6-0" aria-labelledby="v0-6-0-title">
+        <div class="finding-label"><span class="tag">Transformer · Prediction changes</span><span class="finding-stamp"><b>v0.6.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-6-0-title">Which digits will a Transformer classify differently after compression?</h2>
+          <p class="finding-meaning">We reduced a single-head Transformer’s attention score table to rank four and compared the predicted digits before and after. Across three runs, predictions differed 611 times. With 200 checks per run on the same 10,000 images, the midpoint slope identified <strong>552 changes</strong> and the initial slope identified 452.</p>
+          <dl>
+            <dt>Evidence</dt><dd>In run 3, compression corrected image 959 from 9 to 4. Estimating score trends at the average of the two attention outputs moved it from priority 1,356 to 176, inside the 200 slots.</dd>
+            <dt>Limits</dt><dd>The list only sets the review order. Of those 552 changes, 181 fixed errors, 277 introduced errors and 94 switched between wrong digits. We did not measure runtime.</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="attention-midpoint.html#comparison">Compare runs</a><a href="attention-midpoint.html#step-1">Start with one image</a>
+            <a href="../data/attention_midpoint.csv" download>Download data · CSV</a>
+          </div>
+        </div>
+      </section><section class="finding" id="v0-5-0" aria-labelledby="v0-5-0-title">
         <div class="finding-label"><span class="tag">Dense networks · Rows and columns</span><span class="finding-stamp"><b>v0.5.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
-          <h2 id="v0-5-0-title">Do the gains from rows and columns add up?</h2>
-          <p class="finding-meaning">With one extra measurement, using relationships between rows or between columns helped reproduce score gaps in all three runs. Using both gave the smallest error in <strong>122 of 135 comparisons</strong>. Adding the separate gains overestimated the overall reduction in every run.</p>
+          <h2 id="v0-5-0-title">How did a closer score turn a 0 into a 7?</h2>
+          <p class="finding-meaning">A linear classifier scores digits 0 through 9 from the 784 pixels of each MNIST test image. We took 64 fixed features from a separate dense network and added one feature per digit pair. We tried four ways to estimate the difference between the two scores. Across 45 pairs and three training runs, using both row and column relationships gave the smallest error in <strong>122 of 135 comparisons</strong>.</p>
           <dl>
-            <dt>Evidence</dt><dd>Each run pooled 90,000 decisions across 45 digit pairs. With seed 0, restoring row relationships reduced mean squared error by 0.35004 points². With column relationships already in place, the reduction was 0.18340 points².</dd>
-            <dt>Limits</dt><dd>Each image enters nine two-way decisions. Compared with the diagonal control, 37 groups had smaller errors and fewer correct answers. On test image 717, the gap moved closer to the teacher’s, but a correct 0 became a 7.</dd>
+            <dt>Evidence</dt><dd>In run 1, image 717 shows a 0. Subtract the score for 7 from the score for 0. A positive gap favors 0 and a negative gap favors 7. The original gap was +0.138 points. Using each row and column’s brightness alone gave +2.501. Including which rows and columns light up together gave −0.427. That is closer to +0.138 but crosses zero.</dd>
+            <dt>Limits</dt><dd>Among the 2,008 images of 0 or 7 in this run, the brightness-only fit got 2,001 right. Adding row and column relationships gave 1,998 correct. Across all 135 groups, 37 had smaller gap errors and fewer correct predictions.</dd>
           </dl>
           <div class="finding-actions">
             <a href="probe-axes.html#axis-lab">Compare the four fits</a><a href="probe-axes.html#step-1">Trace image 717</a>
@@ -50,11 +71,11 @@
       </section><section class="finding" id="v0-4-0" aria-labelledby="v0-4-0-title">
         <div class="finding-label"><span class="tag">Transformer · Prediction changes</span><span class="finding-stamp"><b>v0.4.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
-          <h2 id="v0-4-0-title">Check the closest calls first</h2>
-          <p class="finding-meaning">After reducing a Transformer’s attention scores to four terms, we checked 10% of images per run. Taking the smallest gaps between the original top two scores caught <strong>580 of 611 prediction changes</strong> across three runs.</p>
+          <h2 id="v0-4-0-title">Which images reveal different predictions after compression?</h2>
+          <p class="finding-meaning">A single-head Transformer splits each MNIST digit into 16 patches. We simplified the attention scores that govern how patches exchange information and checked which digit the model predicted before and after. In each run we picked the 1,000 of 10,000 images with the smallest gap between the original top two scores. Across three runs this caught <strong>580 of 611 differences</strong>.</p>
           <dl>
-            <dt>Evidence</dt><dd>The 611 changes involve 539 distinct images. Each method selected 1,000 images per run. Ranking by attention distance caught 85 changes in total. Ranking by the change in the weighted values caught 100 but fell from 25 to 19 in the first run, failing the test of improvement in every run.</dd>
-            <dt>Limits</dt><dd>The score gap and an estimate of how the scores would move were exploratory checks. The estimate caught 610 changes, leaving 2,390 of its 3,000 selections unchanged. A change can also fix a mistake.</dd>
+            <dt>Evidence</dt><dd>In run 1, image 73 shows a 9. The original model chose 9 by just 0.377 points. After we replaced the attention scores with the sum of four tables, it predicted 7. In each table all rows are multiples of one list. This image ranked 212th by smallest score gap but 2,454th by largest change in the attention scores. The latter rule caught 85 differences across the three runs.</dd>
+            <dt>Limits</dt><dd>The same images were tested three times. The 611 differences involved 539 distinct images. In 310 cases the model lost a correct prediction, in 198 it corrected an error, and in 103 both predictions were wrong. Ranking images only determines which ones to inspect first.</dd>
           </dl>
           <div class="finding-actions">
             <a href="attention-audit.html#review-lab">Select images to check</a><a href="attention-audit.html#missed-case">See the missed 4</a>
@@ -64,11 +85,11 @@
       </section><section class="finding" id="v0-3-0" aria-labelledby="v0-3-0-title">
         <div class="finding-label"><span class="tag">Transformer · Attention</span><span class="finding-stamp"><b>v0.3.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
-          <h2 id="v0-3-0-title">Keeping more predictions can preserve mistakes</h2>
-          <p class="finding-meaning">When approximating attention, check predictions against both the original model and the digit labels.</p>
+          <h2 id="v0-3-0-title">Matching the original prediction can preserve its mistakes</h2>
+          <p class="finding-meaning">A single-head Transformer splits each MNIST digit into 16 patches. A 16 × 16 table scores how much each patch attends to each other patch. We subtracted either the last score or the mean score from each row, then approximated it by adding tables where every row is a scaled copy of one list. Across three training runs with 1, 4 or 8 such tables, <strong>subtracting the mean matched more original predictions in all nine comparisons but improved accuracy in only seven.</strong></p>
           <dl>
-            <dt>Evidence</dt><dd>At four terms and seed 1, subtracting the row mean instead of the last column reduced disagreements with the original model from 238 to 220. Correct answers fell from 9,421 to 9,419.</dd>
-            <dt>Limits</dt><dd>Three training runs and three term counts gave nine comparisons. Seven improved accuracy, one tied and only the example above lost ground.</dd>
+            <dt>Evidence</dt><dd>In run 2 with four terms, image 340 shows a 5. The original model predicted 3. Subtracting the last score gave 5. Subtracting the mean kept the 3. On 10,000 test images these two methods differed from the original on 238 and 220 images respectively, and got 9,421 and 9,419 right.</dd>
+            <dt>Limits</dt><dd>Only this comparison lost two correct predictions. In one other comparison both methods got 9,513 right. To measure recognition accuracy, check the predicted digits against their actual labels.</dd>
           </dl>
           <div class="finding-actions">
             <a href="attention-distance.html#attention-replay">Compare approximations</a><a href="attention.html#attention-trace">Trace a 7</a><a href="attention-bound.html">Derive the width bound</a>
@@ -78,11 +99,11 @@
       </section><section class="finding" id="v0-2-0" aria-labelledby="v0-2-0-title">
         <div class="finding-label"><span class="tag">Dense networks · Information limits</span><span class="finding-stamp"><b>v0.2.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
-          <h2 id="v0-2-0-title">A closer score can still give more wrong answers</h2>
-          <p class="finding-meaning">Before adding one more measurement, decide whether the goal is to reproduce the score gap between two digits or to identify the correct digit.</p>
+          <h2 id="v0-2-0-title">Does reproducing score gaps improve recognition?</h2>
+          <p class="finding-meaning">A linear classifier uses 784 pixels to score ten digits on MNIST. We used 64 fixed features from a separate dense network plus one new feature per digit pair to estimate the difference between two scores. One fit penalized errors in pixel weights equally. The other accounted for rows and columns that often light up together during training. <strong>The second fit reduced gap error in all 135 groups but got fewer images right in 28.</strong></p>
           <dl>
-            <dt>Evidence</dt><dd>Across 45 digit pairs and three training runs, weighting by row and column patterns lowered the score gap error in all 135 comparisons. In 28, the number correct also fell.</dd>
-            <dt>Limits</dt><dd>Images recur across digit pairs. These two-choice results do not give the accuracy for all ten digits together.</dd>
+            <dt>Evidence</dt><dd>In run 3 we examined the 2,163 test images of 1 or 7. Subtract the score for 7 from the score for 1. A positive gap favors 1. The gap error fell from 2.534 points to 0.583, while correct decisions fell from 2,152 to 2,142. We measured error by squaring each difference from the original gap, averaging the squares and taking the square root.</dd>
+            <dt>Limits</dt><dd>The ten digits give 45 pairs across three training runs, or 135 groups. Each of the same 10,000 test images enters nine two-way choices. These results cannot tell us the accuracy of choosing among all ten digits at once.</dd>
           </dl>
           <div class="finding-actions">
             <a href="repair.html#pair-results">Inspect digit pairs</a><a href="network.html#hidden-trace">Trace neurons</a><a href="bounds.html#blind-pair">Test the bound</a>

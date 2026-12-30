@@ -31,3 +31,11 @@
   .finding-actions,.research-highlight .finding-actions{gap:8px 15px;font-size:14px}
   .research-highlight,.finding{padding:18px}
 }
+
+nav.study-index{height:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));align-items:start;gap:24px;margin:26px 0 36px;white-space:normal}
+.study-index section{border-top:2px solid var(--blue);padding-top:16px;min-width:0}
+.study-index h2{font-size:21px;line-height:1.35}
+.study-index p,.study-index ol{font-size:15px;line-height:1.65;margin-top:10px}
+.study-index ol{padding-left:1.4em}
+.study-index li{margin:7px 0}
+nav.study-index a{display:inline;height:auto;color:var(--blue);text-decoration:underline;text-underline-offset:3px;white-space:normal}

@@ -24,23 +24,44 @@
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
 <div class="reference-bar"><div class="wrap">
-  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.5.0">最新发布 <b>v0.5.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.6.0">最新发布 <b>v0.6.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
   <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">数学速查</button>
 </div></div>
 <main id="main" class="wrap"><section class="research-highlights" aria-labelledby="findings-title">
     <div class="page-top">
       <div class="eyebrow">MNIST · 手写数字识别</div>
       <h1 id="findings-title">研究亮点</h1>
-      <p>从全连接网络到 Transformer，我们反复用同一万张手写数字做对照。比较时要分清两个问题。它是否保留了原来的判断？它是否认对了图上的数字？</p>
+      <p>两组实验都使用 MNIST 手写数字。每组链接按研究顺序排列，下方保留各版本的实验记录。</p>
     </div>
-    <section class="finding" id="v0-5-0" aria-labelledby="v0-5-0-title">
+    <nav class="study-index" aria-label="按研究问题阅读">
+      <section><h2>全连接网络如何读取笔画</h2><p>我们从全连接网络取出 64 个读数，另外拟合一个二分类器，让它模仿线性分类器给两个数字的分差。分差更接近、数字识别正确，是两个不同的评价标准。</p><ol>
+        <li><a href="#v0-2-0">模仿数字之间的分数差，能让识别更准吗？</a></li><li><a href="#v0-5-0">为什么更接近原模型的分数，却把 0 认成了 7？</a></li>
+      </ol></section><section><h2>Transformer 压缩前后的预测</h2><p>我们简化一个单头视觉 Transformer 的注意力分数表，比较同一张手写数字在简化前后的预测。预测变化可能纠正错误，也可能引入错误。</p><ol>
+        <li><a href="#v0-3-0">更常选中原模型预测的数字，也会保留它的错误</a></li><li><a href="#v0-4-0">复查哪些图片，最容易发现模型压缩前后的预测不同？</a></li><li><a href="#v0-6-0">压缩 Transformer 的注意力后，哪些图片的预测会变？</a></li>
+      </ol></section>
+    </nav>
+    <section class="finding" id="v0-6-0" aria-labelledby="v0-6-0-title">
+        <div class="finding-label"><span class="tag">Transformer · 压缩前后的预测</span><span class="finding-stamp"><b>v0.6.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
+        <div>
+          <h2 id="v0-6-0-title">压缩 Transformer 的注意力后，哪些图片的预测会变？</h2>
+          <p class="finding-meaning">我们把单头 Transformer 的注意力分数表压缩到秩 4，比较压缩前后识别出的数字。三次训练中共有 611 次预测变化。每次从同一万张 MNIST 手写数字里优先检查 200 张，用中点斜率排序的名单覆盖了 <strong>552 次</strong>，用起点斜率排序覆盖了 452 次。</p>
+          <dl>
+            <dt>实验结果</dt><dd>以第三次训练的 959 号图为例。压缩前预测为 9，压缩后正确识别为 4。将两种注意力输出取平均，在这个中点估计各类别分数的变化速度，这张图就从第 1,356 位升到第 176 位，进入前 200 张。</dd>
+            <dt>适用范围</dt><dd>筛查名单只决定先检查哪些图。名单内的 552 次预测变化中，181 次纠正错误，277 次引入错误，94 次前后都错。没有测量计算耗时。</dd>
+          </dl>
+          <div class="finding-actions">
+            <a href="attention-midpoint.html#comparison">动手比较</a><a href="attention-midpoint.html#step-1">从一张图看起</a>
+            <a href="data/attention_midpoint.csv" download>下载数据 · CSV</a>
+          </div>
+        </div>
+      </section><section class="finding" id="v0-5-0" aria-labelledby="v0-5-0-title">
         <div class="finding-label"><span class="tag">全连接网络 · 行与列</span><span class="finding-stamp"><b>v0.5.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
-          <h2 id="v0-5-0-title">行和列都有用，收益能相加吗？</h2>
-          <p class="finding-meaning">只增加一个读数，三次训练中，单独利用行与行或列与列的关系，都让分差更接近原模型。两者合用在 <strong>135 组中有 122 组</strong>误差最小，但把两项收益直接相加，三次都高估了总体改善。</p>
+          <h2 id="v0-5-0-title">为什么更接近原模型的分数，却把 0 认成了 7？</h2>
+          <p class="finding-meaning">在 MNIST 手写数字测试集上，我们让一个线性分类器用 784 个像素给 0 到 9 各打一个分。另一个全连接网络提供 64 个固定特征。每一对数字都再加一个特征，试四种办法估计两者的分数差。45 对数字各测三次，<strong>135 组中有 122 组</strong>同时考虑行和列的亮度关系时，分差误差最小。</p>
           <dl>
-            <dt>实验结果</dt><dd>每次把 45 个数字对的 90,000 次判断合并。种子 0 只恢复行关系，均方误差下降 0.35004 分²。已有列关系时，再恢复行关系只下降 0.18340 分²。</dd>
-            <dt>适用范围</dt><dd>每张图参与九次二选一。与只留对角线相比，37 组的分差误差下降，答对数也下降。测试图 717 上，分差更接近老师，答案却从正确的 0 变成 7。</dd>
+            <dt>实验结果</dt><dd>第一次训练的测试图 717 写的是 0。用 0 的分数减去 7 的分数，正数选 0，负数选 7。原分类器给出 +0.138 分。只考虑每行、每列各自的亮度，估计值为 +2.501 分。再考虑哪些行、哪些列常一起亮，估计值为 −0.427 分。它离 +0.138 更近，却落到了零的另一侧。</dd>
+            <dt>适用范围</dt><dd>在这次训练的 2,008 张 0 或 7 中，只看各自亮度时认对 2,001 张，加入行列关系后认对 1,998 张。全部 135 组中，有 37 组的分差误差减小，识别正确的张数也减少了。</dd>
           </dl>
           <div class="finding-actions">
             <a href="probe-axes.html#axis-lab">比较四种加权</a><a href="probe-axes.html#step-1">查看第 717 号图的分差</a>
@@ -50,11 +71,11 @@
       </section><section class="finding" id="v0-4-0" aria-labelledby="v0-4-0-title">
         <div class="finding-label"><span class="tag">Transformer · 预测变化</span><span class="finding-stamp"><b>v0.4.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
-          <h2 id="v0-4-0-title">找出可能改判的图片，先看前两名的分差</h2>
-          <p class="finding-meaning">把 Transformer 的注意力分数表压缩到四项，每轮只复查 10% 的图片。优先检查原模型前两名分差最小的图片，三轮共找出 <strong>611 次改判中的 580 次</strong>。</p>
+          <h2 id="v0-4-0-title">复查哪些图片，最容易发现模型压缩前后的预测不同？</h2>
+          <p class="finding-meaning">单头 Transformer 把每张 MNIST 手写数字图分成 16 块。我们简化了决定各图块如何交换信息的注意力分数表，比较简化前后模型认出的数字。每次从一万张图里挑出原模型第一名和第二名分数最接近的 1,000 张。三次训练中，<strong>这三份名单覆盖了 611 次预测变化中的 580 次</strong>。</p>
           <dl>
-            <dt>实验结果</dt><dd>611 次改判涉及 539 张不同的图。每轮选 1,000 张。按注意力距离选，三轮共找到 85 次改判。按加权取值后的输出距离选，找到 100 次，但第一轮从 25 次降到 19 次，未达到每轮都要改善的标准。</dd>
-            <dt>适用范围</dt><dd>分差筛选和估计分数变化方向都属于探索性对照。后者找到 610 次改判，但选中的 3,000 次预测里仍有 2,390 次没变。改判也可能纠正原来的错误。</dd>
+            <dt>实验结果</dt><dd>第一次训练的测试图 73 写的是 9。原模型选 9，领先第二名仅 0.377 分。把注意力分数表换成四张表的和后，模型选了 7。每张替代用的表中，各行都是同一串数的倍数。按领先分数从小到大排，它是第 212 张。按注意力分数表的变化从大到小排，它是第 2,454 张，进不了前一千名。按表的变化幅度筛选，三份名单只覆盖了 85 次预测变化。</dd>
+            <dt>适用范围</dt><dd>三次训练重复使用同一批图，611 次差异涉及 539 张不同的图。其中 310 次从对到错，198 次从错到对，103 次前后都错。筛选方法只决定优先检查哪些图，不能直接提高识别率。</dd>
           </dl>
           <div class="finding-actions">
             <a href="attention-audit.html#review-lab">挑选复查图像</a><a href="attention-audit.html#missed-case">查看漏掉的 4</a>
@@ -64,11 +85,11 @@
       </section><section class="finding" id="v0-3-0" aria-labelledby="v0-3-0-title">
         <div class="finding-label"><span class="tag">Transformer · 注意力</span><span class="finding-stamp"><b>v0.3.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
-          <h2 id="v0-3-0-title">保留更多原预测，也会保留原来的错误</h2>
-          <p class="finding-meaning">压缩注意力表时，既要和原模型比较，也要核对图片上的真实数字。</p>
+          <h2 id="v0-3-0-title">更常选中原模型预测的数字，也会保留它的错误</h2>
+          <p class="finding-meaning">一张 MNIST 手写数字图分成 16 块。单头 Transformer 用一张 16 × 16 的注意力分数表表示每块图对其他图块的关注程度。我们把每行都减去该行末项，或都减去该行平均值，再用相同数量的表相加来近似它。每张小表的所有行都由同一串数乘上不同系数得到。三次训练各试 1、4、8 张表。<strong>九组中，减均值都更常保留原预测，但只有七组认对了更多图片。</strong></p>
           <dl>
-            <dt>实验结果</dt><dd>同样保留四项，种子 1 的模型从减去末列换为减去行均值后，与原预测不同的图片从 238 张降到 220 张，答对数却从 9,421 降到 9,419。</dd>
-            <dt>适用范围</dt><dd>三次训练各试三种项数。九组中七组答对更多，一组打平，只有上面一组下降。</dd>
+            <dt>实验结果</dt><dd>第二次训练保留四项时，340 号图写的是 5，原模型认成了 3。减去末项后模型选 5，减去均值后仍选 3。在一万张测试图上，两种近似分别有 238 张和 220 张与原预测不同，分别认对 9,421 张和 9,419 张。</dd>
+            <dt>适用范围</dt><dd>少认对两张只发生在这一组。另有一组两种办法都认对 9,513 张。要评价识别效果，仍需逐图核对真实数字。</dd>
           </dl>
           <div class="finding-actions">
             <a href="attention-distance.html#attention-replay">比较两种近似</a><a href="attention.html#attention-trace">跟踪一张 7</a><a href="attention-bound.html">推导宽度下界</a>
@@ -78,11 +99,11 @@
       </section><section class="finding" id="v0-2-0" aria-labelledby="v0-2-0-title">
         <div class="finding-label"><span class="tag">全连接网络 · 信息下界</span><span class="finding-stamp"><b>v0.2.0</b><time datetime="2026-12-30">2026-12-30</time></span></div>
         <div>
-          <h2 id="v0-2-0-title">分数算得更接近，仍可能认错更多数字</h2>
-          <p class="finding-meaning">给网络多读一个数的机会，先决定要保住两个数字的分差，还是要认对图片上的数字。</p>
+          <h2 id="v0-2-0-title">模仿数字之间的分数差，能让识别更准吗？</h2>
+          <p class="finding-meaning">在 MNIST 上，一个线性分类器根据 784 个像素给十个数字打分。我们用另一个全连接网络的 64 个固定特征，再为每对数字增加一个特征，估计这两个数字的分数差。拟合时，一种办法同等看待每个位置的权重误差，另一种考虑训练图中哪些行、哪些列常一起亮。<strong>第二种办法在 135 组中都让分差更接近原模型，但有 28 组认对的图片更少。</strong></p>
           <dl>
-            <dt>实验结果</dt><dd>用三次训练得到的模型分别比较 45 个数字对。按训练图中行和列的关系加权后，135 组的分差误差都下降，其中 28 组答对数也下降了。</dd>
-            <dt>适用范围</dt><dd>同一张图会出现在多个数字对中。这些二选一的结果不能直接预测十分类准确率。</dd>
+            <dt>实验结果</dt><dd>第三次训练时，只看写着 1 或 7 的 2,163 张测试图。用 1 的分数减去 7 的分数，分差越大越倾向于 1。两种办法估计分差的误差分别为 2.534 分和 0.583 分，认对的张数却从 2,152 降到 2,142。这里的误差是逐张算出估计值与原分差的差，平方取平均后再开方。</dd>
+            <dt>适用范围</dt><dd>三次训练各比较 45 对数字，共有 135 组。同一万张测试图中，每张都参加九次二选一。这个结果无法直接推算同时识别十个数字的正确率。</dd>
           </dl>
           <div class="finding-actions">
             <a href="repair.html#pair-results">查看数字对</a><a href="network.html#hidden-trace">跟踪神经元</a><a href="bounds.html#blind-pair">检验下界</a>

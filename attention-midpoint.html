@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>压缩 Transformer 的注意力后，哪些图片的预测会变？ · Tensor Lab</title>
+<meta name="description" content="在浏览器中学习张量的欧氏几何。从交叉连线的下界到 MNIST 手写数字实验。">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="en/attention-midpoint.html">
+<link rel="stylesheet" href="assets/katex.min.css">
+<script type="module" src="assets/guide-zh.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+
+
+<link rel="stylesheet" href="assets/compare.css">
+<script type="module" src="assets/python.js"></script>
+<script type="module" src="assets/compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>课程</span><span>课程</span></a><a href="lab.html" ><span>几何实验</span><span>实验</span></a><a href="mnist.html" aria-current="page"><span>手写识别</span><span>手写</span></a><a href="highlights.html" ><span>研究亮点</span><span>研究</span></a><a href="frontier.html" ><span>数学证明</span><span>证明</span></a><a href="sources.html" ><span>参考文献</span><span>文献</span></a></nav>
+<div class="actions"><a id="language" lang="en" href="en/attention-midpoint.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> English</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.6.0">最新发布 <b>v0.6.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">数学速查</button>
+</div></div>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="手写数字学习路径"><a href="mnist.html" >1 · 分解模板</a><a href="network.html" >2 · 隐藏层</a><a href="bounds.html" >3 · 信息下界</a><a href="repair.html" >4 · 补一次测量</a><a href="probe-axes.html" >5 · 行和列</a><a href="crossing.html" >6 · 匹配层</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · 注意力宽度</a><a href="attention-distance.html" >9 · 改写注意力</a><a href="attention-audit.html" >10 · 改判复查</a><a href="attention-midpoint.html" aria-current="page">11 · 只查 200 张</a><a href="research.html" >12 · 训练后压缩</a></nav><article>
+    <a class="eyebrow" href="mnist.html">MNIST / 从识别到下界</a>
+    <h1>压缩 Transformer 的注意力后，哪些图片的预测会变？</h1>
+    <p>我们训练了一个单头视觉 Transformer 来识别手写数字。把注意力分数表压缩到秩 4 后，有些图片的预测变了。假如每次只能检查一万张测试图中的 200 张，该优先检查哪些图？三次实验中，根据压缩过程中点的分数变化率挑选图片，名单覆盖了 611 次预测变化中的 552 次。</p><details class="outline" id="outline">
+    <summary>本章的 4 个步骤</summary>
+    <div><a href="#step-1">1. 压缩怎么让一张 4 从误识别变成了正确识别？</a><a href="#step-2">2. 怎样计算中点和斜率？</a><a href="#step-3">3. 名单是怎样排出来的？</a><a href="#step-4">4. 自己核对一次</a></div>
+  </details>
+<h2 id="step-1">1. 压缩怎么让一张 4 从误识别变成了正确识别？</h2>
+<p>看下面的 959 号图。这是 MNIST 手写数字测试集中的一张，编号从 0 开始。模型给 0 到 9 各打一个分，谁分高就选谁。这张图的正确答案是 4。第三次训练后，原模型给 9 打了 5.78 分，给 4 打了 5.45 分。9 多了约 0.33 分，所以它选错了。</p>
+<p>我们让 Transformer 简化一次计算。它把图片切成 16 块，算出每块要向其他块借多少信息。它用一张 16 行、16 列的注意力分数表表示图块之间的关系。这张表与最后输出的十个数字得分是两个不同的量。每行减去自己的平均数，再用四张简单的表相加去近似它。每张简单表的每一行都是同一串数的倍数。训练好的其他部分都保持不变。</p>
+<p>简化后，这张图上 4 反而领先 9 约 0.20 分，选对了。同一张图在压缩前后预测的数字不同，就计一次<strong>预测变化</strong>。这次压缩纠正了错误，也有其他图从识别正确变成识别错误。我们用全部图片核对两份各有 200 张的名单，看哪份包含更多预测发生变化的图片。</p>
+<section id="comparison" aria-labelledby="compare-title">
+    <h3 id="compare-title">检查 200 张，能覆盖多少次预测变化？</h3>
+    <p>左边是名单内预测发生变化的图片数，右边是所有测试图中预测发生变化的图片数。</p>
+    <figure>
+      <script type="application/json">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,86,0,0,0,86,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,0,0,0,170,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,198,0,0,114,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,255,198,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,29,0,86,255,170,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,114,0,86,255,198,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,170,255,255,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,255,114,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,141,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,226,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,226,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]</script>
+      <canvas width="28" height="28" role="img" aria-labelledby="compare-caption"></canvas>
+      <figcaption id="compare-caption">959 号是 4。第三次训练中，压缩前预测为 9，压缩后预测为 4。中点名单把它排在第 176 位。</figcaption>
+    </figure>
+    <fieldset>
+      <legend>选择一次训练</legend>
+      <div class="compare-controls">
+        <label><input type="radio" name="compare-run" value="0" checked>
+          第 1 次</label><label><input type="radio" name="compare-run" value="1" >
+          第 2 次</label><label><input type="radio" name="compare-run" value="2" >
+          第 3 次</label>
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="compare-run" >
+        <dl><div>
+          <dt>起点斜率</dt>
+          <dd>146 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:66.36363636363636%"></i></span></dd>
+        </div><div>
+          <dt>中点斜率</dt>
+          <dd>183 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div></dl>
+        <p>中点法多覆盖 37 次，仍漏掉 9 次。</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>起点斜率</dt>
+          <dd>151 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:68.63636363636364%"></i></span></dd>
+        </div><div>
+          <dt>中点斜率</dt>
+          <dd>183 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div></dl>
+        <p>中点法多覆盖 32 次，仍漏掉 37 次。</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>起点斜率</dt>
+          <dd>155 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:70.45454545454545%"></i></span></dd>
+        </div><div>
+          <dt>中点斜率</dt>
+          <dd>186 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:84.54545454545455%"></i></span></dd>
+        </div></dl>
+        <p>中点法多覆盖 31 次，仍漏掉 13 次。</p>
+      </div>
+    </div>
+    <small>所有横条使用相同刻度 · 0 – 220 </small>
+  </section>
+<ul>
+<li>第一组蓝条显示，有 192 张图在压缩前后的预测不同。按起点斜率排序，前 200 张中包含其中的 146 张。按中点斜率排序，前 200 张中包含 183 张。两份名单都只有 200 个位置。点击第三次训练，可看到 959 号图所在那次的结果。</li>
+<li>横条显示名单中有多少张图的预测发生变化。要知道谁答对了，还得核对手写数字的真实标签。</li>
+</ul>
+<h2 id="step-2">2. 怎样计算中点和斜率？</h2>
+<p>取原模型在图块之间交换完信息后的一串数，再取简化后得到的同一串数。把对应位置的两个值相加除以 2，得到中点。例如某个位置从 2 变为 8，中点就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>+</mo><mn>8</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">(2+8)/2=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>。把这串中间值送入模型剩下的部分，重新算十个数字的分数。图像的像素一直没变。</p>
+<p>把起点到终点的全程记作 1。只看 4 和 9，用 4 的分数减去 9 的分数。差是负数，4 落后。差是正数，4 领先。<strong>斜率</strong>告诉我们，如果保持此刻的变化速度，走完整个单位，分差会增加多少。</p>
+<p>读<a href="data/attention_path.json">起点记录</a>和<a href="data/attention_midpoint_case.json">中点记录</a>。在中点，4 现在得 5.9101 分，9 得 6.3653 分。此刻 4 的分数在涨，9 的分数在降。两者相减，得到追赶的速度。</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mn>5.9101</mn><mo>−</mo><mn>6.3653</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mn>0.4552</mn><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mn>0.6956</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.4820</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1.1776.</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+5.9101-6.3653&amp;=-0.4552,\cr
+0.6956-(-0.4820)&amp;=1.1776.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">5.9101</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">6.3653</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.6956</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.4820</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">0.4552</span><span class="mpunct">,</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">1.1776.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>还剩半程，所以只能再加半个单位的变化量。估计的结果是 4 反超约 0.13 分。</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right" columnspacing=""><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>−</mo><mn>0.4552</mn><mo>+</mo><mn>1.1776</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>=</mo><mo>−</mo><mn>0.4552</mn><mo>+</mo><mn>0.5888</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>=</mo><mn>0.1336.</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+-0.4552+1.1776/2\cr
+=-0.4552+0.5888\cr
+=0.1336.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:4.2em;vertical-align:-1.85em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.35em;"><span style="top:-4.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mord">0.4552</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1.1776/2</span></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mord">0.4552</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.5888</span></span></span><span style="top:-1.51em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0.1336.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.85em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>在起点，4 还在越落越远。运行下面的程序，比较两次估计。把最后一个 0.5 改成 1，看看多走半步会多算多少。</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> 恢复</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>运行</span></button></div>
+      <textarea aria-label="可编辑的 Python 代码" spellcheck="false" rows="5" wrap="off">def estimate(gap, slope, remaining):
+    return round(gap + slope * remaining, 4)
+
+print(estimate(5.4545 - 5.7827, 1.0170 - 2.8565, 1))
+print(estimate(5.9101 - 6.3653, 0.6956 + 0.4820, 0.5))</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter 运行。编辑会停止当前运行并清除输出。首次加载约 12 MB。</small>
+    </section><p>起点估计约为 −2.17 分。中点估计约为 +0.13 分，更接近实际的 +0.20 分。实际程序用自动微分计算斜率，也就是把每一步算出的值和变化速度一起传给下一步。可以<a href="attention-audit.html#missed-case">查看这张图沿途的分数</a>。</p>
+<h2 id="step-3">3. 名单是怎样排出来的？</h2>
+<p>对每张图估计十个最终分数。从九个对手中找出估计分数最高的那个，减去原赢家的估计分数。差越大，排得越靠前。平分时先选图号小的。两份名单都排好后，才用真正的最终答案评分。</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.5.0/site/attention-audit.zh.md">原定检验</a>要求三次训练中，中点斜率法选出的 200 张图都要比起点斜率法包含更多预测变化。每次训练用同样的 60,000 张图学五遍。把控制初始权重和图片顺序的数字叫种子。三次依次用 0、1、2。每次用同样的 10,000 张测试图。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">训练</th>
+<th style="text-align:right">预测变化</th>
+<th style="text-align:right">起点法</th>
+<th style="text-align:right">中点法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">146</td>
+<td style="text-align:right">183</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:right">220</td>
+<td style="text-align:right">151</td>
+<td style="text-align:right">183</td>
+</tr>
+<tr>
+<td style="text-align:left">3</td>
+<td style="text-align:right">199</td>
+<td style="text-align:right">155</td>
+<td style="text-align:right">186</td>
+</tr>
+</tbody>
+</table>
+<p>预测通过。两份名单对比，中点法独有的预测变化有 108 次，起点法独有的有 8 次，净增加 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>108</mn><mo>−</mo><mn>8</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">108-8=100</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">108</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span> 次。第三次的 3749 号图从正确的 6 变成 0。它从第 182 位掉到第 201 位，差一个位置。漏掉的 59 次里，只有 5 次在中点和终点换了最强对手。</p>
+<p>中点法三份名单共 600 个位置。552 次预测发生变化，其中 181 次纠正了错误，277 次引入了错误，94 次前后都错。其余 48 次预测不变。这里统计的是三次训练的结果，同一张图可能重复出现。我们没有测量运行时间。</p>
+<h2 id="step-4">4. 自己核对一次</h2>
+<p>在下方逐图记录里选 <code>seed=2</code>、<code>index=959</code>。<code>full</code> 和 <code>approx</code> 是原答案和新答案。<code>start_rank</code> 是 1,356，<code>mid_rank</code> 是 176。两列名次只有后者不超过 200。要查对错，用相同种子和图号去<a href="data/attention_audit.csv">原表</a>读 <code>label</code>。</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.6.0/README.zh.md#3-%E5%A4%8D%E7%8E%B0%E5%AE%9E%E9%AA%8C">训练环境和原始数据</a> · <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.6.0/experiments/attention_midpoint.py#L16-L37">核心代码</a></p>
+<p>从仓库根目录复跑。</p>
+<pre><code class="language-sh">python experiments/attention_midpoint.py test-results/mnist-raw/mnist.npz --output test-results/attention-midpoint-replay
+cmp data/attention_midpoint.csv test-results/attention-midpoint-replay/attention_midpoint.csv
+cmp data/attention_midpoint_case.json test-results/attention-midpoint-replay/attention_midpoint_case.json
+</code></pre>
+<p><a href="data/attention_midpoint.csv">attention_midpoint.csv</a> · <a href="data/attention_midpoint_case.json">attention_midpoint_case.json</a></p>
+<p><a href="https://keras.io/api/datasets/mnist/">MNIST</a> © Yann LeCun &amp; Corinna Cortes · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="highlights.html">历次研究亮点</a></p>
+<p>下一次 Transformer 实验用起点和中点的两次读数估计最终得分。只有三次训练的前 200 张名单都比起点斜率法覆盖更多预测变化，才支持新方法。否则检查遗漏的图片。</p>
+
+    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="research.html">训练后压缩 →</a></div>
+  </article></div></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> 开放学习与研究项目</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">代码与数据 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">数学速查</h2>
+    <button>关闭</button>
+  </form>
+  <label for="guide-query">按中文、英文或符号查找例子</label>
+  <input id="guide-query" type="search" autofocus placeholder="外积、梯度、∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>
