@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readdirSync} from 'node:fs'
 import {contents, num} from '../site/layout.mjs'
+import {studies, neuralStudy} from '../site/neural.mjs'
 import {guide, render} from '../site/lessons.mjs'
 
 test('English and Chinese lessons render the same executable examples and working math',()=>{
@@ -49,4 +50,25 @@ test('both math guides render the same worked calculations in order', () => {
   })
   assert.ok(versions[0].length && versions[0].every(formulas=>formulas.length))
   assert.deepEqual(versions[0],versions[1])
+})
+
+test('each neural study pairs the same steps, derivations and runnable code', () => {
+  for (const [index,[slug]] of studies.entries()) {
+    const versions = ['zh','en'].map(lang => {
+      const html = neuralStudy((zh,en) => lang === 'zh' ? zh : en, index)
+      assert.doesNotMatch(html, /<!--|## |katex-error|\$/, slug)
+      const steps = [...html.matchAll(/<h2 id="step-(\d+)">(\d+)\./g)]
+      assert.ok(steps.length,slug)
+      for (const [i,[,id,label]] of steps.entries()) {
+        assert.equal(+id,i+1,slug)
+        assert.equal(id,label,slug)
+        assert.ok(html.includes(`href="#step-${id}"`),slug)
+      }
+      const derivations = [...html.matchAll(/<p class='katex-block'>(.*?)<\/p>/gs)].map(m=>m[1])
+      const examples = [...html.matchAll(/<textarea[^>]*>(.*?)<\/textarea>/gs)].map(m=>m[1])
+      assert.ok(derivations.length && examples.length,slug)
+      return {steps:steps.length,derivations,examples}
+    })
+    assert.deepEqual(versions[0],versions[1],slug)
+  }
 })

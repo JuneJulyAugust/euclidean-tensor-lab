@@ -63,11 +63,15 @@ $$
 
 </details>
 
-<h2 id="rank">2. Could a few pairs of vectors store the same template?</h2>
+<h2 id="rank">2. What do the rank limits 1, 4 and 8 restrict?</h2>
 
 A full template assigns a separate weight to each pixel. It has $28\times28=784$ weights plus one starting score. For ten digits that gives $10\times(784+1)=7850$ numbers to learn. These adjustable numbers are the **parameters**.
 
-Try just the four cells in the top left. Give the rows weights $u=(2,3)$ and the columns weights $v=(1,-1)$. In each cell multiply its row weight by its column weight. This is the **outer product** of two vectors.
+**The image stays $28\times28$.** With Rank ≤4 the model still scores all 784 locations for digit 7. Four pairs of vectors generate the weights for that digit. Each of the ten candidates gets its own four pairs. Flattening each template into one row and stacking the rows makes a $10\times784$ matrix. Its rank is a separate question.
+
+### 2.1 Start with just four cells
+
+Try a two-by-two example. Give the rows weights $u=(2,3)$ and the columns weights $v=(1,-1)$. In each cell multiply its row weight by its column weight. This is the **outer product** of two vectors.
 
 $$
 \begin{pmatrix}
@@ -102,6 +106,10 @@ for i in range(2):
     print(row)
 ```
 
+**Do two terms force rank 2?** Replace the second term with a copy of the first. Their sum has a 2 in the top left and zeros everywhere else. Just one outer product with row weights $(2,0)$ and column weights $(1,0)$ makes this table. Its rank is 1. The limit counts how many terms we allow. Rank counts the minimum needed.
+
+### 2.2 From four cells to a real template
+
 Back at $28\times28$, let $r$ count the pairs of vectors, $i$ select a row, $j$ a column and $u_k,v_k$ the pair numbered $k$. Each weight adds up $r$ products.
 
 $$
@@ -120,6 +128,31 @@ $$
 $$
 
 Expand the row calculation beneath the image. This pixel's contribution drops from about 0.076753 to 0.040923. Many other weights and the bias change too. Both models still predict 7. To tell which method gets more answers right we need to check the entire test set.
+
+Why is the rank at most $r$? Fix row $i$. Term 1 supplies the entire row $u_1[i]v_1$. Term 2 supplies $u_2[i]v_2$. Continue adding through term $r$. Changing rows only changes the multipliers. The same $r$ vectors can build every row, so at most $r$ row directions are independent.
+
+### 2.3 How many points does term 2 give this seven?
+
+Select the original [seven](#try). The controls below let you choose the model and candidate digit separately. Choose Rank ≤4, digit 7, term 2, row 7 and column 6. Each strip contains 28 numbers. Pick entry 7 from the first and entry 6 from the second. Both are negative, so the product is positive.
+
+$$
+\begin{aligned}
+(-0.140511)(-0.389330)&\approx0.054705, \cr
+(84/255)\times0.054705&\approx0.01802.
+\end{aligned}
+$$
+
+That covers one pixel. Using unrounded weights, term 2 contributes about 2.358582 points across the image. Term 1 already took the score from a bias of 0.432114 to about 3.601353. Adding term 2 gives about 5.959935. Select term 4 and the running sum should match the map for all terms.
+
+<!-- factors -->
+
+**Find a negative contribution.** Keep the original seven and candidate digit 7. Switch to Rank ≤8. Compare the last two running scores. Term 8 adds about $-0.171061$, bringing 10.404116 down to 10.233055. We show the terms in storage order. Training adjusts them together. Keeping the first four can give a different score from training a four-term model separately.
+
+### 2.4 Does storing fewer numbers save multiplications?
+
+Count multiplications for one candidate digit on one image, with brightness already divided by 255. A full template takes one multiplication per cell, or 784. Four pairs of vectors store only $4\times56=224$ weights. Both models also store one bias.
+
+Rebuilding all the weights for each image as this page does takes four multiplications per cell, plus one to multiply the combined weight by brightness. That makes $784\times(4+1)=3920$ multiplications. Once training ends, we could expand the template once and reuse it. That brings the count back to 784 per image while storing 784 expanded weights. The parameter count alone cannot tell us the running time.
 
 **Make a prediction.** Adding a pair of zero vectors preserves a template, so more terms can represent every previous choice. Training has a fixed step budget and the test images are new. Must test accuracy increase with the number of terms? Predict the ordering before reading section 5.
 
@@ -206,5 +239,7 @@ For seed 0, compare [the two predictions on each test image](data/mnist_predicti
 [Research question · Which decisions change when we compress trained weights?](research.html)
 
 [Training code](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/mnist.py#L38-L126) · [Reproduction instructions](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/mnist.md) · [All 15 runs](data/mnist_runs.csv) · [Per-image predictions](data/mnist_predictions.csv)
+
+[How do 64 neurons recognize a 7?](network.html) · [Two images a network cannot distinguish](bounds.html)
 
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The images derive from NIST datasets. Original samples retain their pixel values. Edits affect only the browser copy.

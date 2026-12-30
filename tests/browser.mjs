@@ -1,5 +1,8 @@
 import { chromium, webkit } from 'playwright'
 import {checkGeometry, checkGuide, checkLesson, checkPuzzle, checkResearch} from './course.mjs'
+import {release} from '../site/layout.mjs'
+import {checkHidden} from './hidden.mjs'
+import {checkProbes} from './probes.mjs'
 import {checkMnist} from './mnist.mjs'
 import {checkPythonCells} from './python-cells.mjs'
 import {readFileSync, readdirSync} from 'node:fs'
@@ -58,11 +61,13 @@ try {
         links.add(u.pathname)
         if (u.hash) fragments.add(u.href)
       }
-      const release = page.locator('.reference-bar a')
-      const version = await release.locator('b').textContent()
+      const releaseBar = page.locator('.reference-bar a')
+      const version = await releaseBar.locator('b').textContent()
+      assert.equal(version,release.tag)
       assert.match(version,/^v\d+\.\d+\.\d+$/)
-      assert.ok((await release.getAttribute('href')).endsWith('/releases/tag/'+version))
-      const date = release.locator('time')
+      assert.ok((await releaseBar.getAttribute('href')).endsWith('/releases/tag/'+version))
+      const date = releaseBar.locator('time')
+      assert.equal(await date.textContent(),release.date)
       assert.match(await date.textContent(),/^\d{4}-\d{2}-\d{2}$/)
       assert.equal(await date.getAttribute('datetime'),await date.textContent())
       assert.equal(await page.locator('#open-guide').count(),1,path)
@@ -82,6 +87,12 @@ try {
       if (file === 'mnist.html') {
         await checkMnist(page)
         await checkWidth(path+' with solutions open')
+      }
+      if (file === 'network.html') await checkHidden(page)
+      await checkProbes(page,file)
+      if (['network.html','repair.html','crossing.html','bounds.html'].includes(file)){
+        await page.locator('article details').evaluateAll(details=>details.forEach(item=>{item.open=true}))
+        await checkWidth(path+' expanded')
       }
       if (file === 'research.html') await checkResearch(page)
       if (file === 'lab.html') {

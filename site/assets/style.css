@@ -547,3 +547,17 @@ nav a span+span{display:none}
   .square-readout strong{margin-top:6px;padding-top:6px}
   .square-readout p{margin-top:2px}
 }
+
+.pathway{margin:48px 0 18px}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px}
+.paths a{background:white;border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.paths a:hover{border-color:var(--blue)}
+.paths a .icon{margin-left:auto;flex-shrink:0}
+nav.study-nav{display:flex;flex-wrap:wrap;justify-content:start;gap:5px 19px;font-size:14px;height:auto;margin:0 0 30px;order:0;border-bottom:1px solid var(--line)}
+main>nav.study-nav{margin:32px 0 -15px}
+nav.study-nav a{padding:5px 0 10px;height:auto}
+@media(max-width:650px){
+  main>nav.study-nav{margin:20px 0 0}
+  nav.study-nav{font-size:13px;gap:2px 12px}
+  .essay ol{padding-inline-start:1.5em}
+}

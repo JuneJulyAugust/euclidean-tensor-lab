@@ -2,7 +2,7 @@ import {puzzle} from './diagrams.mjs'
 
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
-const release = {tag:'v0.1.0', date:'2026-12-29'}
+export const release = {tag:'v0.2.0', date:'2026-12-30'}
 
 export const contents = [
   ['一条线要几个乘积？','How many products for a wire?','从四个格子证明一个下界。认识外积、矩阵秩和收缩。','Use four cells to prove a lower bound. Meet outer products, matrix rank and contraction.'],
@@ -31,7 +31,8 @@ export function layout(t, page, title, main, scripts=[]) {
   const zh = t(true,false)
   const nav = [['index.html#course',t('课程','Course')],['lab.html',t('几何实验','Geometry')],['mnist.html',t('手写识别','MNIST')],['research.html',t('研究笔记','Research')],['frontier.html',t('数学证明','Proofs')],['sources.html',t('参考文献','Reading')]]
   const chapter = page.startsWith('chapter') || page==='prelude'
-  const topic = !chapter && !nav.some(([path])=>path.startsWith(page))
+  const neural = ['network','bounds','repair','crossing'].includes(page)
+  const topic = !neural && !chapter && !nav.some(([path])=>path.startsWith(page))
   return `<!doctype html>
 <html lang="${t('zh-CN','en')}">
 <head>
@@ -45,13 +46,14 @@ export function layout(t, page, title, main, scripts=[]) {
 <script type="module" src="assets/guide-${t('zh','en')}.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 ${page==='mnist'?'<link rel="stylesheet" href="assets/mnist.css">':''}
+${neural?'<link rel="stylesheet" href="assets/'+(page==='network'?'hidden':'probes')+'.css">':''}
 ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\n')}
 </head>
 <body>
 <a class="skip" href="#main">${t('跳到正文','Skip to content')}</a>
 <header><div class="wrap head">
 <a href="index.html" class="brand"><img src="assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
-<nav>${nav.map(([url, label],i)=>`<a href="${url}" ${(i===0 && chapter) || (i===4 && topic) || url.startsWith(page)?'aria-current="page"':''}><span>${label}</span><span>${t(['课程','实验','手写','研究','证明','文献'],['Course','Labs','MNIST','Study','Math','Refs'])[i]}</span></a>`).join('')}</nav>
+<nav>${nav.map(([url, label],i)=>`<a href="${url}" ${(i===0 && chapter) || (i===2 && neural) || (i===4 && topic) || url.startsWith(page)?'aria-current="page"':''}><span>${label}</span><span>${t(['课程','实验','手写','研究','证明','文献'],['Course','Labs','MNIST','Study','Math','Refs'])[i]}</span></a>`).join('')}</nav>
 <div class="actions"><a id="language" lang="${zh?'en':'zh'}" href="${t('en/','../')}${page}.html">${icon('globe')} ${t('English','中文')}</a>
 <a class="git" href="${repo}" aria-label="GitHub">${icon('github')}</a></div>
 </div></header>
@@ -131,6 +133,17 @@ export function home(t) {
   <div class="chapters">${contents.map(([cn,en,brief,desc],i)=>`<a class="card" href="chapter-${num(i)}.html">
     <div class="card-top"><span class="tag">${t(`第 ${num(i)} 章`,`Chapter ${num(i)}`)}</span>${illustration(i)}</div>
     <h3>${t(cn,en)} ${icon('arrow')}</h3><p>${t(brief,desc)}</p></a>`).join('')}</div></section>
+  <section class="pathway">
+    <div class="section-head"><h2>${t('从像素到神经网络','From pixels to networks')}</h2><span>MNIST · ${release.tag}</span></div>
+    <p class="course-point">${t('先用一张 7 跟踪一次推理。再换个问题，如果两张图在第一层就读出了相同的数，后面的网络还能分清它们吗？','Trace a single 7 through a network. Then ask what happens if two different images give every neuron in the first layer the same reading.')}</p>
+    <div class="paths">${[
+      ['mnist.html#mnist-factors','拆开秩 1、4、8','Unpack ranks 1, 4 and 8'],
+      ['network.html','跟踪 64 个神经元','Trace 64 neurons'],
+      ['bounds.html','找出看不见的变化','Find an invisible change'],
+      ['repair.html','再增加一个读数','Add one more reading'],
+      ['crossing.html','证明匹配层下界','Bound a matching layer']
+    ].map(([url,cn,en],j)=>`<a href="${url}"><span class="tag">0${j+1}</span> ${t(cn,en)} ${icon('arrow')}</a>`).join('')}</div>
+  </section>
   <section class="next-grid">
   <a href="research.html"><span class="tag">${t('研究 · MNIST','Research · MNIST')}</span><h2>${t('先减掉共同模板，再压缩','Subtract a common template before compression')} ${icon('arrow')}</h2><p>${t('固定训练好的权重，比较同一万张图上的正确数、改错数与可以保证不变的预测。','Freeze the weights. Track corrections, new errors and guarantees across the same 10,000 images.')}</p></a>
   <a href="classical-riemann.html"><span class="tag">${t('数学证明 · 01','Proof guide · 01')}</span><h2>${t('经典黎曼猜想','The Riemann hypothesis')} ${icon('arrow')}</h2><p>${t('从 1 到 10 的最小公倍数算起，看看素数和 ζ 函数的零点有什么联系。','Start with the least common multiple of 1 through 10. How are primes related to zeros of the zeta function?')}</p></a></section>`

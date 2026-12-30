@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node site/build.mjs",
     "test": "node --test tests/*.test.mjs",
+    "check:release": "node site/check-release.mjs",
     "preview": "python3 -m http.server 8000 --bind 127.0.0.1 --directory dist",
     "check:browser": "node tests/browser.mjs"
   },

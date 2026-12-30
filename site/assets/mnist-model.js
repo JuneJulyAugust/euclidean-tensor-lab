@@ -1,22 +1,45 @@
 // Pixels are raw bytes. Parameters and intermediate maps use channel, row, column order.
 export const side = 28
 
-export function template(model, digit) {
-  const {weight, u, v} = model.weights
-  const area = side * side
-  if (model.id === 'dense') return Float64Array.from(weight.slice(digit * area, (digit + 1) * area))
-  if (!u || !v) throw new Error('Expected a linear model')
+function factorPairs(model, digit) {
+  const {u, v} = model.weights
+  if (!u || !v) throw new Error('Expected a factored template')
   const rank = u.length / (10 * side)
-  const result = new Float64Array(area)
-  for (let k = 0; k < rank; k++) {
+  return Array.from({length: rank}, (_, k) => {
     const start = (digit * rank + k) * side
-    for (let row = 0; row < side; row++) {
-      for (let col = 0; col < side; col++) {
-        result[row * side + col] += u[start + row] * v[start + col]
-      }
-    }
+    return {u: u.slice(start, start + side), v: v.slice(start, start + side)}
+  })
+}
+
+function addOuterProduct(target, {u, v}) {
+  for (let i = 0; i < side; i++) {
+    for (let j = 0; j < side; j++) target[i * side + j] += u[i] * v[j]
   }
+}
+
+export function template(model, digit) {
+  const area = side * side
+  if (model.id === 'dense') return Float64Array.from(model.weights.weight.slice(digit * area, (digit + 1) * area))
+  const result = new Float64Array(area)
+  for (const pair of factorPairs(model, digit)) addOuterProduct(result, pair)
   return result
+}
+
+// Retain each partial template for the inspector. Add the bias only once.
+export function decompose(model, digit, pixels) {
+  const sum = new Float64Array(side * side)
+  let score = model.weights.bias[digit]
+  return factorPairs(model, digit).map(pair => {
+    const weights = new Float64Array(sum.length)
+    addOuterProduct(weights, pair)
+    let points = 0
+    for (let i = 0; i < sum.length; i++) {
+      sum[i] += weights[i]
+      points += pixels[i] / 255 * weights[i]
+    }
+    score += points
+    return {...pair, weights, cumulative: sum.slice(), points, score}
+  })
 }
 
 // A PyTorch Conv2d filter slides without reversal. Keep the positive part,

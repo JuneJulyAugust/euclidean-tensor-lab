@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {predict, scores, template} from '../site/assets/mnist-model.js'
+import {decompose, predict, scores, template} from '../site/assets/mnist-model.js'
 import {mnist} from '../site/mnist.mjs'
 
 const {models, examples, testSize} = JSON.parse(readFileSync('data/mnist.json','utf8'))
@@ -42,6 +42,38 @@ test('the worked seven uses the real first row of ink and its learned weights', 
   assert.equal(factored.weights.u[7*28+7].toFixed(6),'0.352947')
   assert.equal(factored.weights.v[7*28+6].toFixed(6),'0.351982')
   assert.equal((template(factored,7)[first]*84/255).toFixed(6),'0.040923')
+})
+
+test('each partial template scores the displayed pixels with the bias included once', () => {
+  for (const model of models.filter(m => m.weights.u)) {
+    for (const {label,pixels,logits} of examples) {
+      const parts = decompose(model,label,pixels)
+      assert.equal(parts.length, Number(model.id.slice(4)))
+      for (const {u,v,weights,cumulative,score} of parts) {
+        assert.equal(u.length, 28)
+        assert.equal(v.length, 28)
+        let expected = model.weights.bias[label]
+        for (let i = 0; i < pixels.length; i++) {
+          assert.equal(weights[i],u[Math.floor(i/28)] * v[i%28])
+          expected += pixels[i]/255 * cumulative[i]
+        }
+        assert.ok(Math.abs(expected-score) < 1e-10)
+      }
+      assert.deepEqual(parts.at(-1).cumulative,template(model,label))
+      assert.ok(Math.abs(parts.at(-1).score-logits[model.id][label]) < 0.0001)
+    }
+  }
+})
+
+test('the second and eighth worked terms agree with the trained models', () => {
+  const {pixels} = examples[7]
+  const [,second] = decompose(models[1],7,pixels)
+  assert.equal(second.weights[7*28+6].toFixed(6),'0.054705')
+  assert.equal(second.points.toFixed(6),'2.358582')
+  assert.equal(second.score.toFixed(6),'5.959935')
+  const eighth = decompose(models[2],7,pixels).at(-1)
+  assert.equal(eighth.points.toFixed(6),'-0.171061')
+  assert.equal(eighth.score.toFixed(6),'10.233055')
 })
 
 test('both MNIST lessons show recorded counts, means and the same runnable examples', () => {

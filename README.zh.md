@@ -41,6 +41,14 @@
 
 [重新划分数据验证四项压缩](data/template_validation.csv)时，从原训练集留出最后 5,000 张。用前 55,000 张重新训练，先减均值分别多答对 45、40、42 张。这三次使用同一验证集。
 
+### 2.1 从一张模板到一个网络
+
+[拆开秩 1、4、8 的权重](https://junejulyaugust.github.io/euclidean-tensor-lab/mnist.html#mnist-factors)，再看[64 个神经元怎样认出 7](https://junejulyaugust.github.io/euclidean-tensor-lab/network.html)。每张模板仍然读全部 784 个像素。秩上限是一个神经元能用多少个外积。固定每个神经元的秩上限为 1，加入负值归零的激活函数后，三次训练分别多答对 426、434、399 张。[15 次训练](data/hidden_runs.csv) · [逐图预测](data/hidden_predictions.csv) · [三个样本的读数](data/hidden_trace.json)
+
+[信息下界](https://junejulyaugust.github.io/euclidean-tensor-lab/bounds.html)用一对合成图证明受限测量可能遗漏信息。[补一次测量](https://junejulyaugust.github.io/euclidean-tensor-lab/repair.html)比较额外的秩 1 模板。按训练图的行列二阶矩加权，降低了全部 135 组数字对的测试分差误差，也增加了原像素空间的最坏方向误差。二分类判断与十分类分开报告。[测试](data/probe_runs.csv) · [重新划分验证](data/probe_validation.csv) · [十分类](data/probe_ten.csv)
+
+[匹配层](https://junejulyaugust.github.io/euclidean-tensor-lab/crossing.html)回到多位置张量定价。单对 28 × 28 图像在规定的两类系数分组下，三指标论证给出至少 38 项。联合匹配五对时，欧氏下界排除总数少于 46,696,356 项的精确方案。普通点积和逐对独立计算没有这种分组约束。
+
 ## 3. 复现实验
 
 在仓库根目录使用 Python 3.13。[数据加载器](experiments/mnist.py#L25-L35)先核对 [Keras 公布的 SHA-256 校验值](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60)，再读取文件。
@@ -72,6 +80,19 @@ cmp data/mnist_predictions.csv test-results/mnist-replay/mnist_predictions.csv
 cmp data/template_study.csv test-results/mnist-replay/template_study.csv
 ```
 
+在同一个环境里复现隐藏层和测量实验。第二条命令读取仓库里固定的完整模板，重新训练秩 1 隐藏层。第三条命令只用前 55,000 张重训两个模型。
+
+```sh
+python experiments/hidden.py test-results/mnist-raw/mnist.npz --output test-results/hidden-replay
+python experiments/probes.py test-results/mnist-raw/mnist.npz --output test-results/hidden-replay
+python experiments/probe_validation.py test-results/mnist-raw/mnist.npz --output test-results/hidden-replay
+cmp data/hidden_runs.csv test-results/hidden-replay/hidden_runs.csv
+cmp data/probe_pair.json test-results/hidden-replay/probe_pair.json
+cmp data/probe_runs.csv test-results/hidden-replay/probe_runs.csv
+cmp data/probe_validation.csv test-results/hidden-replay/probe_validation.csv
+cmp data/probe_ten.csv test-results/hidden-replay/probe_ten.csv
+```
+
 ## 4. 在本机运行打包好的网站
 
 从 [GitHub Releases](https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/latest) 下载文件名以 `-site.zip` 结尾的压缩包。解压后进入含有 `index.html` 的目录，运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开[中文课程](http://127.0.0.1:8000/)。压缩包已包含浏览器端的 Python 运行环境。通过本机服务器加载网页，浏览器才能正常启动执行练习的后台线程。
@@ -94,7 +115,9 @@ npm run preview
 - [math.js](site/assets/math.js) 负责几何计算，[mnist-model.js](site/assets/mnist-model.js) 负责模型推理。先检验公式，再接入控件。
 - 比较新模型时保持训练和测试划分、样本顺序、评分规则不变。事先写下预测和能推翻预测的对照，保留原始记录。更新数据后重新核对报告中的数字和结论。
 
-每页的“最新发布”链接指向最近一次正式发布的 GitHub 版本。在线课程可能包含 `main` 的后续更新。发布新版本后，用 `gh release view --json tagName,publishedAt` 核对标签和发布日期，更新 `site/layout.mjs` 中的 `release`。中英文数学速查的算例分别保存在 `site/guide.zh.md` 和 `site/guide.en.md`。
+每次公开更新先执行 `git fetch --tags origin`，在 `site/layout.mjs` 更新 `release` 的版本号和发布日期（UTC）。教学或功能扩展增加次版本号，勘误增加补丁版本号。运行 `npm run build` 和 `npm run check:release`。该检查要求候选版本高于所有本地正式标签，且中英文首页版本和日期一致。通过测试后，将 `dist/` 内容打包成 `euclidean-tensor-lab-vX.Y.Z-site.zip`，为对应的源码提交创建同名版本的 GitHub Release 并附上压缩包。用 `gh release view --json tagName,publishedAt` 核对记录。未发布的研究草稿按日期和轮次单独编号。
+
+中英文数学速查的算例分别保存在 `site/guide.zh.md` 和 `site/guide.en.md`。
 
 网站由 `gh-pages` 分支的根目录发布，源码保存在 `main`。更新时先获取远端分支。如果还没有发布工作树，运行 `git worktree add test-results/pages gh-pages`。用 `cp -R dist/. test-results/pages/` 复制验证后的构建结果，检查差异并移除过期的网页产物。需要发布时只在该分支提交并推送网页产物。
 

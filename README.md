@@ -41,6 +41,14 @@ The bound in Chapter 5 requires exact equality in every cell. Recognizing a digi
 
 For a [second check at four terms](data/template_validation.csv), train again on the first 55,000 training images. Centering gave 45, 40 and 42 additional correct answers on the same 5,000 held-out images.
 
+### 2.1 From one template to a network
+
+[Inspect ranks 1, 4 and 8](https://junejulyaugust.github.io/euclidean-tensor-lab/en/mnist.html#mnist-factors) and [trace 64 neurons reading a 7](https://junejulyaugust.github.io/euclidean-tensor-lab/en/network.html). Each template still reads all 784 pixels. Rank caps the number of outer products per neuron. At rank cap one, clipping negatives to zero gave 426, 434 and 399 more correct answers across three runs. [15 runs](data/hidden_runs.csv) · [Predictions](data/hidden_predictions.csv) · [Three traces](data/hidden_trace.json)
+
+[The information bound](https://junejulyaugust.github.io/euclidean-tensor-lab/en/bounds.html) uses a synthetic pair to show what restricted measurements can miss. [One more reading](https://junejulyaugust.github.io/euclidean-tensor-lab/en/repair.html) compares extra rank-one templates. Weighting by training row and column second moments reduced test gap error across all 135 comparisons while increasing worst-direction sensitivity in the original pixel coordinates. The pairwise and ten-way tasks have separate records. [Tests](data/probe_runs.csv) · [Holdout](data/probe_validation.csv) · [Ten-way](data/probe_ten.csv)
+
+[The matching layer](https://junejulyaugust.github.io/euclidean-tensor-lab/en/crossing.html) returns to multi-site tensor prices. For one pair of 28 × 28 images, a three-index argument requires at least 38 terms in two prescribed coefficient groupings. For five pairs under two global groupings, Euclidean pricing rules out exact solutions below 46,696,356 total terms. Ordinary dot products and independent pairwise evaluation need not use these groupings.
+
 ## 3. Reproduce the measurements
 
 Start at the repository root with Python 3.13. The [data loader](experiments/mnist.py#L25-L35) checks the [SHA-256 digest published by Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py#L52-L60) before reading the arrays.
@@ -72,6 +80,19 @@ cmp data/mnist_predictions.csv test-results/mnist-replay/mnist_predictions.csv
 cmp data/template_study.csv test-results/mnist-replay/template_study.csv
 ```
 
+Reproduce the hidden layer and measurement studies in the same environment. The second command uses the archived full templates and retrains the rank-one hidden layer. The third retrains both networks using only the first 55,000 images.
+
+```sh
+python experiments/hidden.py test-results/mnist-raw/mnist.npz --output test-results/hidden-replay
+python experiments/probes.py test-results/mnist-raw/mnist.npz --output test-results/hidden-replay
+python experiments/probe_validation.py test-results/mnist-raw/mnist.npz --output test-results/hidden-replay
+cmp data/hidden_runs.csv test-results/hidden-replay/hidden_runs.csv
+cmp data/probe_pair.json test-results/hidden-replay/probe_pair.json
+cmp data/probe_runs.csv test-results/hidden-replay/probe_runs.csv
+cmp data/probe_validation.csv test-results/hidden-replay/probe_validation.csv
+cmp data/probe_ten.csv test-results/hidden-replay/probe_ten.csv
+```
+
 ## 4. Run the packaged site
 
 Download the site ZIP from [GitHub Releases](https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/latest). Extract it, enter the folder containing `index.html` and run `python3 -m http.server 8000 --bind 127.0.0.1`. Open [the English course](http://127.0.0.1:8000/en/). The archive includes the browser Python runtime. Loading the pages through the local server lets the browser start the exercise workers.
@@ -94,7 +115,9 @@ Open [the local course](http://127.0.0.1:8000/en/). In another terminal run `npx
 - Find geometric calculations in [math.js](site/assets/math.js) and inference in [mnist-model.js](site/assets/mnist-model.js). Test the mathematical rule before connecting controls.
 - For a new model, keep the same train/test split, sample order and scoring rule. Record the prediction and a control that could disprove it. Preserve the old raw files when comparing experiments. Recheck narrative values and tables after changing the data.
 
-The bar on every page links to the latest published GitHub release. Pages can include newer changes from `main`. When publishing a release, check its tag and publication date with `gh release view --json tagName,publishedAt` and update `release` in `site/layout.mjs`. Edit the paired worked examples for Math help in `site/guide.zh.md` and `site/guide.en.md`.
+For every public update, run `git fetch --tags origin` and update the version and UTC publication date in `release` in `site/layout.mjs`. Bump the minor version for lessons or features and the patch version for corrections. Run `npm run build` and `npm run check:release`. This preflight requires a version above all local stable tags and matching English and Chinese release bars. After testing, package the contents of `dist/` as `euclidean-tensor-lab-vX.Y.Z-site.zip`. Create the corresponding GitHub release for the source commit with the archive attached. Confirm the record with `gh release view --json tagName,publishedAt`. Use dated iteration numbers for unpublished research drafts.
+
+Edit the paired worked examples for Math help in `site/guide.zh.md` and `site/guide.en.md`.
 
 GitHub Pages serves the root of `gh-pages`. The source lives on `main`. To update a checkout with no existing Pages worktree, run `git worktree add test-results/pages gh-pages` after fetching the branch. Copy the contents of the verified build with `cp -R dist/. test-results/pages/`. Inspect the diff, remove obsolete generated files, and commit and push only the generated site on that branch when publishing.
 

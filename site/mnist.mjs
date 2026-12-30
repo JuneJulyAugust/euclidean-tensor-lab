@@ -61,10 +61,57 @@ function workbench(t) {
   </section>`
 }
 
+function factorInspector(t) {
+  const maps = [
+    ['term',t('单个外积','One term')],
+    ['partial',t('逐项累加','Running sum')],
+    ['final',t('全部项','All terms')],
+    ['dense',t('完整模板','Full model')]
+  ]
+  const options = n => Array.from({length:n}, (_,i)=>`<option>${i}</option>`).join('')
+  const vector = (name, label) => `<div class="factor-vector">
+    <label>${label} <select id="factor-${name}">${options(28)}</select></label>
+    <div><canvas width="28" height="1" aria-hidden="true"></canvas><i></i></div>
+    <output></output>
+  </div>`
+  return `<section id="mnist-factors" hidden aria-label="${t('逐项拆解模板','Inspect the template one term at a time')}">
+    <div class="factor-inputs">
+      <a href="#try"><canvas width="28" height="28" aria-hidden="true"></canvas><span></span></a>
+      <label>${t('模型','Model')} <select id="factor-rank">${[1,4,8].map(n=>`<option value="${n}" ${n===4?'selected':''}>${t('秩','Rank')} ≤ ${n}</option>`).join('')}</select></label>
+      <label>${t('候选数字','Score digit')} <select id="factor-digit">${options(10)}</select></label>
+    </div>
+    <div class="factor-steps" role="group" aria-label="${t('选择外积','Select an outer product')}">
+      <strong>${t('第几项','Term')}</strong>
+      ${Array.from({length:8}, (_,i)=>`<button data-factor="${i+1}">${i+1}</button>`).join('')}
+    </div>
+    ${vector('row',t('行 u','Row u'))}
+    ${vector('col',t('列 v','Col v'))}
+    <div id="factor-product"></div>
+    <div class="factor-maps">
+      ${maps.map(([key,title])=>`<div data-map="${key}">
+        <b>${title}</b><div><canvas width="28" height="28" aria-hidden="true"></canvas><i></i></div>
+        <output></output>
+      </div>`).join('')}
+    </div>
+    <div class="factor-legend"><span>${t('负','Negative')}</span><i></i>0<i></i><span>${t('正','Positive')}</span></div>
+    <p class="mnist-note" id="factor-scale"></p>
+    <p class="mnist-note">${t('点任一格或调整行列。框内格子的权重写在图下。第四幅来自另一次训练。','Tap any cell or change the row and column. Each value below a map gives the outlined weight. The Full model was trained separately.')}</p>
+    <div class="factor-trace" aria-live="polite">
+      <strong id="factor-title"></strong>
+      <ol><li></li><li></li><li></li></ol>
+    </div>
+    <table>
+      <thead><tr><th scope="col">${t('项','Term')}</th><th scope="col">${t('本次加分','Points added')}</th><th scope="col">${t('累计分数','Score so far')}</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="mnist-note" id="factor-count"></p>
+  </section>`
+}
+
 export function mnist(t) {
   const text = readFileSync(`site/mnist.${t('zh','en')}.md`, 'utf8')
   const links = [
-    ['try',t('试写','Try it')], ['pixels',t('像素','Pixels')], ['rank',t('模板秩','Rank')],
+    ['try',t('试写','Try it')], ['pixels',t('像素','Pixels')], ['rank',t('模板秩','Rank')], ['mnist-factors',t('拆解模板','Inspect terms')],
     ['convolution',t('卷积','Convolution')], ['training',t('训练','Training')], ['results',t('测试结果','Results')]
   ]
   return `<div class="mnist">
@@ -77,7 +124,7 @@ export function mnist(t) {
     <div id="try">${workbench(t)}</div>
     <article>
       <p>${t('前十张图是测试集里每个数字第一次出现的样子。试试 #33 和 #62。这两张图都让完整模板和卷积网络给出了不同的答案。先猜谁会错，再对照原标签。','The ten thumbnails show the first test example of each digit. Try #33 and #62. Full templates and the convolutional network disagree on both. Predict who will miss each one and check the labels.')}</p>
-      ${renderMarkdown(t,text)}
+      ${renderMarkdown(t,text).replace('<!-- factors -->', factorInspector(t))}
     </article>
   </div>`
 }
