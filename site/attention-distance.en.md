@@ -123,3 +123,5 @@ python experiments/attention_distance.py test-results/mnist-raw/mnist.npz --outp
 ```
 
 **Next experiment.** Freeze the three trained models, test images, four retained terms and the row mean method. Change only the diagnostic from attention distance to the distance between outputs after mixing the values. For each measure take the 1,000 largest distances, breaking ties by lower image index. The output distance must catch more actual prediction changes for every seed to support its usefulness. If it fails, check the original gap between the top two classes on the missed images.
+
+[See how the test turned out and inspect the counterexample](attention-audit.html)

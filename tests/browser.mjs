@@ -2,6 +2,9 @@ import { chromium, webkit } from 'playwright'
 import {checkGeometry, checkGuide, checkLesson, checkPuzzle, checkResearch} from './course.mjs'
 import {release} from '../site/layout.mjs'
 import {checkAttention, checkForward} from './attention.mjs'
+import {checkAudit} from './attention-audit.mjs'
+import {checkHighlights} from './highlights.mjs'
+import {checkPath} from './attention-path.mjs'
 import {checkDistance} from './attention-distance.mjs'
 import {studies} from '../site/neural.mjs'
 import {checkHidden} from './hidden.mjs'
@@ -84,12 +87,18 @@ try {
         await checkWidth(path+' with solutions open')
       }
       if (file === 'index.html') {
+        assert.equal(await page.locator('.research-highlight a[href="highlights.html"]').count(),1)
         await checkPuzzle(page)
         await checkGuide(page)
       }
       if (file === 'mnist.html') {
         await checkMnist(page)
         await checkWidth(path+' with solutions open')
+      }
+      if (file === 'highlights.html') await checkHighlights(page)
+      if (file === 'attention-audit.html') {
+        await checkAudit(page)
+        await checkPath(page)
       }
       if (file === 'network.html') await checkHidden(page)
       if (file === 'attention.html') await checkAttention(page)

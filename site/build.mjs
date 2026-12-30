@@ -4,6 +4,7 @@ import {chapter, topic, labs, sources, guide} from './lessons.mjs'
 import {topics, topicIndex} from './topics.mjs'
 import {mnist} from './mnist.mjs'
 import {research} from './research.mjs'
+import {highlights} from './highlights.mjs'
 import {studies, studyNav, neuralStudy} from './neural.mjs'
 
 mkdirSync('dist/en',{recursive:true})
@@ -42,6 +43,7 @@ for (const lang of ['zh','en']) {
     writeFileSync(`dist/${t('','en/')}${page}.html`,localized.replace(/[ \t]+$/gm,'')+'\n')
   }
   write('index',t('张量的欧氏几何','Euclidean Geometry of Tensors'),home(t),['puzzle'])
+  write('highlights',t('研究亮点','Research highlights'),highlights(t))
   write('lab',t('几何实验','Geometry lab'),labs(t),['triangle','lab','network'])
   write('sources',t('参考文献','Reading'),sources(t))
   studies.forEach(([slug,cn,en,script],i)=>write(slug,t(cn,en),neuralStudy(t,i),script?['python',script]:['python']))

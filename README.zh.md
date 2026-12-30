@@ -1,6 +1,6 @@
 # 张量的欧氏几何 · Tensor Lab
 
-[English](README.md) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/)
+[English](README.md) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [研究亮点汇总](https://junejulyaugust.github.io/euclidean-tensor-lab/highlights.html)
 
 [在正方形的四个角填上 0 或 1](https://junejulyaugust.github.io/euclidean-tensor-lab/prelude.html)。从左上角顺时针读，0101 的两条对角线各自两端相等，答案是 1。把第三位改成 1，0111 就不满足条件，答案是 0。要是每张表只能查相邻两角，能用几个乘积的和，精确算出全部 16 种填法的答案？
 
@@ -56,6 +56,14 @@
 [一个注意力头至少要多宽？](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-bound.html)从三块图的例子推导所需的查询与键宽度。[改写注意力表](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-distance.html)在训练后固定模型，分别减掉末列或每行均值，再逐图取低秩近似。三个种子各比较 1、4、8 项。均值法在九组中都改变了更少的原预测，有七组答对更多，一组打平，一组答对更少。需要完整分数表才能运行该对照，未测量加速。
 
 [训练统计](data/attention_runs.csv) · [逐图预测](data/attention_predictions.csv) · [四张图的注意力](data/attention_trace.json) · [可直接运行的权重](data/attention_k8.json) · [奇异值](data/attention_spectrum.json) · [替换汇总](data/attention_summary.csv) · [逐图距离和判断](data/attention_distances.csv)
+
+### 2.3 怎样决定先复查哪些图片？
+
+[每轮选 1,000 张图](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-audit.html#review-lab)，只按原模型前两名的分差从小到大排，三次合计能找到 611 次改判中的 580 次。只需保存原分数就能这样选。继续用相同的 10,000 张测试图、三个种子、宽度 32 的单头模型和每图四项的均值法替换。611 次改判来自 539 个不同的图号。
+
+[原定对照](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.3.0/site/attention-distance.zh.md)未通过。用取值后的距离替代注意力距离，在种子 0 上从 25 次降到 19 次。分差和一阶估计属于探索性比较。一阶估计将 610 次改判排进了 3,000 个复查名额，其中 310 次从对到错。[唯一漏掉的例子](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-audit.html#missed-case)是第 959 张图从 9 改为正确的 4。排序需要的新输出与导数也有成本，未评估加速。
+
+[复查代码](experiments/attention_audit.py#L19-L82) · [逐图记录](data/attention_audit.csv) · [101 个插值点](data/attention_path.json)
 
 ## 3. 复现实验
 
@@ -114,6 +122,14 @@ do
 done
 ```
 
+下一条命令从相同种子重训三个宽头模型。测试逐行核对上一轮的标签、原判断、替换后判断和注意力距离。轨迹图只用于解释排序后发现的一次遗漏。
+
+```sh
+python experiments/attention_audit.py test-results/mnist-raw/mnist.npz --output test-results/audit-replay
+cmp data/attention_audit.csv test-results/audit-replay/attention_audit.csv
+cmp data/attention_path.json test-results/audit-replay/attention_path.json
+```
+
 ## 4. 在本机运行打包好的网站
 
 从 [GitHub Releases](https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/latest) 下载文件名以 `-site.zip` 结尾的压缩包。解压后进入含有 `index.html` 的目录，运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开[中文课程](http://127.0.0.1:8000/)。压缩包已包含浏览器端的 Python 运行环境。通过本机服务器加载网页，浏览器才能正常启动执行练习的后台线程。
@@ -135,6 +151,8 @@ npm run preview
 - 在 [site/topics.mjs](site/topics.mjs) 中登记新专题。在 [site/layout.mjs](site/layout.mjs) 中维护课程标题，在 [site/diagrams.mjs](site/diagrams.mjs) 中维护插图。[构建脚本](site/build.mjs)调用[课程渲染器](site/lessons.mjs)生成静态页面。
 - [math.js](site/assets/math.js) 负责几何计算，[mnist-model.js](site/assets/mnist-model.js) 负责模型推理。先检验公式，再接入控件。
 - 比较新模型时保持训练和测试划分、样本顺序、评分规则不变。事先写下预测和能推翻预测的对照，保留原始记录。更新数据后重新核对报告中的数字和结论。
+
+每次公开研究，在 [site/highlights.mjs](site/highlights.mjs) 开头追加一条中英文发现，保留原记录的日期和版本。说明一项研究意义、具体分母和对照、局限或反例，链接课程与原始数据。首页展示最新一条，研究亮点页展示历次记录。每天的本地研究在 `research-drafts/` 单独维护双语草稿和汇总，不进入构建或发布分支。
 
 每次公开更新先执行 `git fetch --tags origin`，在 `site/layout.mjs` 更新 `release` 的版本号和发布日期（UTC）。教学或功能扩展增加次版本号，勘误增加补丁版本号。运行 `npm run build` 和 `npm run check:release`。该检查要求候选版本高于所有本地正式标签，且中英文首页版本和日期一致。通过测试后，将 `dist/` 内容打包成 `euclidean-tensor-lab-vX.Y.Z-site.zip`，为对应的源码提交创建同名版本的 GitHub Release 并附上压缩包。用 `gh release view --json tagName,publishedAt` 核对记录。未发布的研究草稿按日期和轮次单独编号。
 

@@ -49,7 +49,10 @@ class VisionTransformer(nn.Module):
         return x, q, k, v
 
     def readout(self, x, attention, v):
-        x = x + self.project(attention @ v)
+        return self.classify(x, attention @ v)
+
+    def classify(self, x, mixed):
+        x = x + self.project(mixed)
         x = x + self.feedforward(self.before_feedforward(x))
         return self.head(self.final(x).mean(dim=1))
 

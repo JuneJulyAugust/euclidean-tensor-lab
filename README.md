@@ -1,6 +1,6 @@
 # Euclidean Tensor Lab
 
-[中文说明](README.zh.md) · [English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/)
+[中文说明](README.zh.md) · [English course](https://junejulyaugust.github.io/euclidean-tensor-lab/en/) · [中文课程](https://junejulyaugust.github.io/euclidean-tensor-lab/) · [Research highlights](https://junejulyaugust.github.io/euclidean-tensor-lab/en/highlights.html)
 
 [Fill the corners of a square with zeros and ones](https://junejulyaugust.github.io/euclidean-tensor-lab/en/prelude.html). Read clockwise from the top left. In 0101 both diagonals have matching ends, so the answer is 1. Change the third digit and 0111 fails, giving 0. If each lookup table can read only two adjacent corners, how many products must we add to get the right answer on all 16 inputs?
 
@@ -56,6 +56,14 @@ For a [second check at four terms](data/template_validation.csv), train again on
 [How wide must one head be?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-bound.html) derives a query and key width bound from three patches. [Replace the attention scores](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-distance.html) freezes a trained network. Subtract the final column or the row mean before finding a low-rank approximation per image. At one, four and eight terms over three seeds, row centering changed fewer predictions in all nine groups. It improved accuracy in seven groups, tied once and lost once. This comparison requires full scores and gives no timing result.
 
 [Training counts](data/attention_runs.csv) · [Predictions](data/attention_predictions.csv) · [Attention on four images](data/attention_trace.json) · [Runnable weights](data/attention_k8.json) · [Singular values](data/attention_spectrum.json) · [Replacement counts](data/attention_summary.csv) · [Individual distances and decisions](data/attention_distances.csv)
+
+### 2.3 Which images should we review first?
+
+[Review 1,000 images per run](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-audit.html#review-lab). Taking the smallest original top-two gaps found 580 of 611 changed predictions using only the original scores to rank images. We kept the same 10,000 test images, three seeds, width 32 single head and four-term row-mean replacements. The 611 changes come from 539 distinct images.
+
+The [original prediction](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.3.0/site/attention-distance.en.md) failed. Replacing attention distance with output distance found 19 changes instead of 25 on seed 0. The gap and the first-order ranking were exploratory. The latter captured 610 changes in 3,000 review slots, including all 310 new errors. The [single miss](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-audit.html#missed-case) was a correction from 9 to 4 on image 959. The first-order ranking needs the replacement head output and derivatives. We did not measure speed.
+
+[Review code](experiments/attention_audit.py#L19-L82) · [Image records](data/attention_audit.csv) · [101 interpolation points](data/attention_path.json)
 
 ## 3. Reproduce the measurements
 
@@ -114,6 +122,14 @@ do
 done
 ```
 
+The next command retrains the three wide heads from the same seeds. Tests check labels, original and replacement predictions and attention distance against the previous study row by row. The path is a retrospective inspection of a missed case.
+
+```sh
+python experiments/attention_audit.py test-results/mnist-raw/mnist.npz --output test-results/audit-replay
+cmp data/attention_audit.csv test-results/audit-replay/attention_audit.csv
+cmp data/attention_path.json test-results/audit-replay/attention_path.json
+```
+
 ## 4. Run the packaged site
 
 Download the site ZIP from [GitHub Releases](https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/latest). Extract it, enter the folder containing `index.html` and run `python3 -m http.server 8000 --bind 127.0.0.1`. Open [the English course](http://127.0.0.1:8000/en/). The archive includes the browser Python runtime. Loading the pages through the local server lets the browser start the exercise workers.
@@ -135,6 +151,8 @@ Open [the local course](http://127.0.0.1:8000/en/). In another terminal run `npx
 - Register new frontier guides in [site/topics.mjs](site/topics.mjs). Edit course labels in [site/layout.mjs](site/layout.mjs) and illustrations in [site/diagrams.mjs](site/diagrams.mjs). The [build script](site/build.mjs) and [lesson renderer](site/lessons.mjs) produce static pages.
 - Find geometric calculations in [math.js](site/assets/math.js) and inference in [mnist-model.js](site/assets/mnist-model.js). Test the mathematical rule before connecting controls.
 - For a new model, keep the same train/test split, sample order and scoring rule. Record the prediction and a control that could disprove it. Preserve the old raw files when comparing experiments. Recheck narrative values and tables after changing the data.
+
+For each published study, prepend a bilingual entry to [site/highlights.mjs](site/highlights.mjs). Preserve earlier dates and versions. Explain why it matters, give a count with its denominator and control, state a limit or counterexample, and link to the lesson and evidence. The home page uses the latest entry and the highlights page lists the full history. Daily local drafts and their bilingual index stay under `research-drafts/`, outside the build and published branch.
 
 For every public update, run `git fetch --tags origin` and update the version and UTC publication date in `release` in `site/layout.mjs`. Bump the minor version for lessons or features and the patch version for corrections. Run `npm run build` and `npm run check:release`. This preflight requires a version above all local stable tags and matching English and Chinese release bars. After testing, package the contents of `dist/` as `euclidean-tensor-lab-vX.Y.Z-site.zip`. Create the corresponding GitHub release for the source commit with the archive attached. Confirm the record with `gh release view --json tagName,publishedAt`. Use dated iteration numbers for unpublished research drafts.
 

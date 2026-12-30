@@ -1,0 +1,33 @@
+.research-highlight,.finding{display:grid;align-items:start;gap:clamp(18px,3vw,44px);border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:clamp(20px,3vw,36px)}
+.research-highlight,.finding:first-of-type{background:linear-gradient(113deg,#ecf2ff,#f7faff 75%);border-color:#cfdcfb}
+.research-highlight{grid-template-columns:auto 1fr auto;align-items:center;margin:0 0 36px;padding-block:24px}
+.research-highlight h2,.finding h2{font-size:clamp(21px,2.1vw,27px);text-wrap:balance}
+.research-highlight p,.finding-meaning{margin-top:9px;line-height:1.75}
+.research-highlight p{font-size:16px;color:#42516b}
+.research-highlight strong,.finding strong{color:var(--blue)}
+.finding-label,.research-highlight .finding-actions{display:grid;gap:8px}
+.finding-stamp{display:flex;align-items:center;gap:10px;font:13px/1.6 var(--mono);color:var(--muted);white-space:nowrap}
+.finding-stamp b{font-weight:500;color:var(--ink)}
+.finding-actions{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;font-size:15px;font-weight:600}
+.finding-actions a{color:var(--blue);text-decoration:underline;text-decoration-color:#bdcdfb;text-underline-offset:4px;padding-block:3px}
+.finding-actions a:hover{ text-decoration-color:currentColor }
+.research-highlights{max-width:1050px;margin:auto}
+.research-highlights h1{font-size:clamp(32px,4.6vw,56px);margin-top:15px}
+.finding{grid-template-columns:22% 1fr;margin-top:20px;scroll-margin-top:calc(var(--bar-height) + 14px)}
+.finding:target{border-color:var(--blue)}
+.finding-meaning{font-size:17px}
+.finding dl{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;font-size:15px;margin:18px 0;padding:18px 0;border-block:1px solid var(--line)}
+.finding dt{font-weight:650}
+.finding dd{margin:0;color:#465773}
+@media(max-width:920px){
+  .research-highlight,.finding{grid-template-columns:1fr;gap:14px}
+  .finding-label,.research-highlight .finding-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px}
+  .finding-label{justify-content:space-between}
+}
+@media(max-width:530px){
+  .finding dl{grid-template-columns:1fr;gap:4px}
+  .finding dd+dt{margin-top:8px}
+  .finding-meaning{font-size:16px}
+  .finding-actions,.research-highlight .finding-actions{gap:8px 15px;font-size:14px}
+  .research-highlight,.finding{padding:18px}
+}

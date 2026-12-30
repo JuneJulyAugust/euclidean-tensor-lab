@@ -1,8 +1,9 @@
+import {highlightStrip} from './highlights.mjs'
 import {puzzle} from './diagrams.mjs'
 
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
-export const release = {tag:'v0.3.0', date:'2026-12-30'}
+export const release = {tag:'v0.4.0', date:'2026-12-30'}
 
 export const contents = [
   ['一条线要几个乘积？','How many products for a wire?','从四个格子证明一个下界。认识外积、矩阵秩和收缩。','Use four cells to prove a lower bound. Meet outer products, matrix rank and contraction.'],
@@ -29,11 +30,11 @@ export function icon(name) {
 
 export function layout(t, page, title, main, scripts=[]) {
   const zh = t(true,false)
-  const nav = [['index.html#course',t('课程','Course')],['lab.html',t('几何实验','Geometry')],['mnist.html',t('手写识别','MNIST')],['research.html',t('研究笔记','Research')],['frontier.html',t('数学证明','Proofs')],['sources.html',t('参考文献','Reading')]]
+  const nav = [['index.html#course',t('课程','Course')],['lab.html',t('几何实验','Geometry')],['mnist.html',t('手写识别','MNIST')],['highlights.html',t('研究亮点','Research')],['frontier.html',t('数学证明','Proofs')],['sources.html',t('参考文献','Reading')]]
   const chapter = page.startsWith('chapter') || page==='prelude'
-  const studyStyle = scripts.find(name=>['hidden','probes','attention','attention-distance'].includes(name))
+  const studyStyle = scripts.find(name=>['hidden','probes','attention','attention-distance','attention-audit'].includes(name))
   const neural = studyStyle || page==='attention-bound'
-  const topic = !neural && !chapter && !nav.some(([path])=>path.startsWith(page))
+  const topic = !neural && !chapter && page!=='research' && !nav.some(([path])=>path.startsWith(page))
   return `<!doctype html>
 <html lang="${t('zh-CN','en')}">
 <head>
@@ -46,6 +47,7 @@ export function layout(t, page, title, main, scripts=[]) {
 <link rel="stylesheet" href="assets/katex.min.css">
 <script type="module" src="assets/guide-${t('zh','en')}.js"></script>
 <link rel="stylesheet" href="assets/style.css">
+${page==='index'||page==='highlights'?'<link rel="stylesheet" href="assets/highlights.css">':''}
 ${page==='mnist'?'<link rel="stylesheet" href="assets/mnist.css">':''}
 ${studyStyle?'<link rel="stylesheet" href="assets/'+studyStyle+'.css">':''}
 ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\n')}
@@ -54,7 +56,7 @@ ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\
 <a class="skip" href="#main">${t('跳到正文','Skip to content')}</a>
 <header><div class="wrap head">
 <a href="index.html" class="brand"><img src="assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
-<nav>${nav.map(([url, label],i)=>`<a href="${url}" ${(i===0 && chapter) || (i===2 && neural) || (i===4 && topic) || url.startsWith(page)?'aria-current="page"':''}><span>${label}</span><span>${t(['课程','实验','手写','研究','证明','文献'],['Course','Labs','MNIST','Study','Math','Refs'])[i]}</span></a>`).join('')}</nav>
+<nav>${nav.map(([url, label],i)=>`<a href="${url}" ${(i===0 && chapter) || (i===2 && neural) || (i===3 && page==='research') || (i===4 && topic) || url.startsWith(page)?'aria-current="page"':''}><span>${label}</span><span>${t(['课程','实验','手写','研究','证明','文献'],['Course','Labs','MNIST','Study','Math','Refs'])[i]}</span></a>`).join('')}</nav>
 <div class="actions"><a id="language" lang="${zh?'en':'zh'}" href="${t('en/','../')}${page}.html">${icon('globe')} ${t('English','中文')}</a>
 <a class="git" href="${repo}" aria-label="GitHub">${icon('github')}</a></div>
 </div></header>
@@ -128,6 +130,7 @@ export function home(t) {
     <div class="buttons"><a class="primary" href="prelude.html">${t('开始学习','Start learning')} ${icon('arrow')}</a><a class="secondary" href="mnist.html">${icon('chart')} ${t('手写数字实验','Explore MNIST')}</a></div>
     </div>${puzzle(t)}
   </section>
+  ${highlightStrip(t)}
   <section id="course"><div class="section-head"><h2>${t('课程目录','Course chapters')}</h2><span>${t('预备课 + 6 章 · Python 练习','Primer + 6 chapters · Python exercises')}</span></div>
   <p class="course-point"><strong>${t('几何在这里做什么？','What does geometry buy us?')}</strong> ${t('先把张量看作一张需要多个下标才能查到一个数的表。给每个下标画一个点，两点共享一个比特的代价就是两点间的距离。只在各点分别做固定的加权求和，代价不会增加。如果目标比方案能提供的代价还高，就证明了这类方案做不到。','Start with a tensor as a table indexed by several labels. Draw one point per index. Sharing a bit between two points costs their distance. Taking fixed weighted sums locally at each point cannot increase this cost. A target priced above a whole family of constructions rules them all out.')}</p>
   <a class="primer" href="prelude.html"><span class="tag">${t('预备课','Primer')}</span><b>${t('四个角的谜题','A four-corner puzzle')}</b><span>${t('四个角有几种填法？把一重和两重循环写成公式。','Count the patterns. Turn a loop and a nested loop into formulas.')}</span>${icon('arrow')}</a>
@@ -145,7 +148,8 @@ export function home(t) {
       ['crossing.html','证明匹配层下界','Bound a matching layer'],
       ['attention.html','拆开 Transformer','Inside a Transformer'],
       ['attention-bound.html','推导注意力宽度','Bound attention width'],
-      ['attention-distance.html','改写注意力表','Replace attention scores']
+      ['attention-distance.html','改写注意力表','Replace attention scores'],
+      ['attention-audit.html','复查哪些图片？','Which images to check?']
     ].map(([url,cn,en],j)=>`<a href="${url}"><span class="tag">0${j+1}</span> ${t(cn,en)} ${icon('arrow')}</a>`).join('')}</div>
   </section>
   <section class="next-grid">

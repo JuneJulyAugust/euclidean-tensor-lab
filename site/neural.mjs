@@ -1,5 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {withOutline} from './lessons.mjs'
+import {reviewPanel} from './attention-audit.mjs'
+import {pathPanel} from './attention-path.mjs'
 import {attention} from './attention.mjs'
 import {distancePanel} from './attention-distance.mjs'
 import {hidden, runs} from './hidden.mjs'
@@ -11,7 +13,8 @@ export const studies = [
   ['crossing','用欧氏距离约束匹配层','A geometric bound for a matching layer','probes'],
   ['attention','Transformer 怎样读一张 7？','How does a Transformer read a 7?','attention'],
   ['attention-bound','一个注意力头至少要多宽？','How wide must one attention head be?'],
-  ['attention-distance','更接近的注意力，认得更准吗？','Does closer attention improve recognition?','attention-distance']
+  ['attention-distance','更接近的注意力，认得更准吗？','Does closer attention improve recognition?','attention-distance'],
+  ['attention-audit','只查一千张，怎样找出改判？','Which 1,000 digits should we check?','attention-audit']
 ]
 
 export function studyNav(t, current) {
@@ -19,7 +22,8 @@ export function studyNav(t, current) {
     ['mnist','分解模板','Templates'],['network','隐藏层','Hidden layer'],['bounds','信息下界','Lower bound'],
     ['repair','补一次测量','One more reading'],['crossing','匹配层','Matching'],
     ['attention','Transformer','Transformer'],['attention-bound','注意力宽度','Head width'],
-    ['attention-distance','改写注意力','Replace attention'],['research','训练后压缩','Compression']
+    ['attention-distance','改写注意力','Replace attention'],['attention-audit','改判复查','Review'],
+    ['research','训练后压缩','Compression']
   ]
   return `<nav class="study-nav" aria-label="${t('手写数字学习路径','MNIST study path')}">${links.map(([slug,cn,en],i)=>
     `<a href="${slug}.html" ${current===slug?'aria-current="page"':''}>${i+1} · ${t(cn,en)}</a>`).join('')}</nav>`
@@ -87,7 +91,7 @@ export function neuralStudy(t, index) {
   const [slug,cn,en] = studies[index]
   const source = readFileSync(`site/${slug}.${t('zh','en')}.md`,'utf8')
     .replace('<!-- forward -->',()=> '```python\n'+readFileSync('experiments/attention_forward.py','utf8')+'```')
-  const figures = {hidden, runs, attention, distancePanel, minimax:boundPanel, pair:pairPanel, comparison, joint:jointPanel}
+  const figures = {hidden, runs, attention, reviewPanel, pathPanel, distancePanel, minimax:boundPanel, pair:pairPanel, comparison, joint:jointPanel}
   const body = withOutline(t, source).replace(/<!-- (\w+) -->/g, (_,name)=>figures[name](t))
   const next = studies[index+1]
   return `<div class="essay">${studyNav(t,slug)}<article>
