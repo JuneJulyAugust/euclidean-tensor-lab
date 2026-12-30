@@ -1,0 +1,11 @@
+#attention-replay{margin:28px 0;padding:clamp(12px,3vw,26px);background:white;border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.replay-options{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.replay-options select{padding:3px 8px}
+.replay-spectrum{display:flex;height:104px;align-items:end;gap:4px;margin:12px auto 6px;border-bottom:1px solid var(--line)}
+.replay-spectrum i{background:#d57738;flex:1}
+.replay-spectrum .kept{background:var(--blue)}
+#attention-replay p,#attention-replay caption{font-size:14px;color:var(--muted);text-align:left;margin:8px 0}
+#attention-replay table{display:table;width:100%;margin:18px 0}
+#attention-replay th,#attention-replay td{padding:7px 4px;text-align:right}
+#attention-replay th:first-child{text-align:left}
+#attention-replay output{display:block;color:var(--blue);font-weight:600}
