@@ -1,8 +1,8 @@
-One template classifier predicts 0 on one image and 7 on another. The 64 neurons of a second network receive identical readings in exact arithmetic. Why would even a hundred extra layers fail to recover the distinction? Start with four pixels. Then build the pair from trained weights.
+A full linear classifier predicts 0 on one synthetic image and 7 on another. A separate fully connected network uses 64 neurons to read each image. **Every neuron returns the same number for both images** in exact arithmetic. A network that receives only those 64 readings cannot distinguish the images, regardless of depth. We construct the images from trained weights to test whether the network can reproduce the linear classifier’s scores.
 
 ## 1. Give the network one reading
 
-An image has just four numbers. A network may ask one question. It chooses a template $A$, multiplies each pixel by the matching weight and adds the products. Call that one reading $y$, written $\langle A,X\rangle$.
+Start with a four-pixel image $X$ whose intensities are $a,b,c,d$. The network can read one number. It chooses a table of matching weights $A$, called a template. Multiply each pixel by its weight and add the four products. This gives one reading $y$, written $\langle A,X\rangle$.
 
 $$
 A=\begin{pmatrix}1&0\cr0&0\end{pmatrix},\quad
@@ -173,7 +173,7 @@ Could one of the eight other classes win? Compute the 16 leads of 0 and 7 over t
 
 In the [record of all ten scores](data/probe_pair.json), 0 wins on the left by 0.84390 to 0.58967. On the right, 7 wins by 0.81680 to 0.56257. The trained hidden network chooses 0 twice. The readings coincide in the real-number proof. Maximum discrepancies are about $1.4×10^{-14}$ with double precision and $5.25×10^{-6}$ in the single-precision training program. Browser summation order affects the last digits. Calculations use the underlying intensities before display rounding.
 
-This bound permits arbitrary later processing and restricts what information reaches it. It concerns reproducing a specified function on continuous inputs. Predicting labels on 10,000 fixed images is a different task. Next, [give it one more reading](repair.html).
+The bound limits how accurately a program can reproduce a particular linear score over a continuous set of inputs when it sees only the prescribed readings. It gives no lower bound on the number of MNIST test errors. Next, [add one reading](repair.html) and measure how closely we can reproduce the full linear classifier’s score gap.
 
 **Relation to tensor geometry.** This proof uses matrix rank and Euclidean distance between templates. With two indices at unit distance, the spectral price is the base-two logarithm of rank. The approximation result also needs the projection argument. See the [matching layer](crossing.html) for a direct use of multi-site pricing, and [information complexity](https://arxiv.org/abs/2406.07108) for broader context on adaptive measurements.
 

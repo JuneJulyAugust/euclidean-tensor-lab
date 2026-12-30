@@ -1,6 +1,10 @@
 ## Exercise · What value do seven neighbors force?
 
-At 75% exposure, take rows 0 and 3, columns 2 and 3, and slices 0 and 7 of the seed 0 table. Seven entries are visible. The missing one is $(0,2,0)$. Suppose the score is $A(i,j)+B(i,k)+C(j,k)$. Subtract columns to cancel $B$, then subtract rows to cancel $C$. Only $A$ remains, so both slices must give the same result. Change `guess` until the two printed numbers agree. Then compare your guess with the hidden value.
+Picture a stack of sheets of graph paper. Entry $(i,j,k)$ lies in row $i$, column $j$ of sheet $k$, with all indices starting at zero. Two rows, two columns and two sheets give $2\times2\times2=8$ entries.
+
+In the [synthetic table experiment](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/completion.md), seed 0 fixes the random table and 75% of each sheet is visible. Take rows 0 and 3, columns 2 and 3, and sheets 0 and 7. Only $(0,2,0)$ is missing from these eight entries.
+
+Try adding three smaller tables. $A(i,j)$ sees just the row and column, $B(i,k)$ the row and sheet, and $C(j,k)$ the column and sheet. Subtract right from left in each row to cancel $B$. Subtract the lower difference from the upper one to cancel $C$. Only $A$ remains, and it ignores the sheet number. Change `guess` until both sheets give the same result.
 
 ```python
 def contrast(block):
@@ -15,7 +19,9 @@ print(contrast(slice_0), contrast(slice_7))
 
 <details><summary>Compare the forced value with the target</summary>
 
-The first number is `guess` minus 4. The second is $-3$, so the missing entry would have to be 1. Its actual value is $-0.5$. No sum of these three pair tables can fit all eight entries exactly.
+Write $x$ for the missing entry. On sheet 0, the bottom difference is $0.5-(-1.5)=2$, giving $(x-2)-2=x-4$. On sheet 7, the top difference is $-1.5$ and the bottom difference is $1.5$, giving $-3$. Add 4 to both sides of $x-4=-3$ to get $x=1$.
+
+The hidden value is $-0.5$. That puts sheet 0 at $-4.5$, a full $1.5$ below sheet 7. This one contradiction rules out an exact fit by a sum of three pair tables.
 
 This calculation assumes the model matches the seven visible entries perfectly. Training minimizes error across many entries and can compromise on those seven. The trained model can therefore predict a different number here.
 

@@ -71,3 +71,5 @@ cmp data/attention_secant.csv test-results/attention-secant-replay/attention_sec
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [历次研究亮点](highlights.html)
 
 下一次把第二次计算分类分数的位置从 50% 移到 75%。训练和测试图保持不变。只有三次训练的前 200 张都覆盖更多预测变化才支持这个选择。否则检查哪些图片被排除。
+
+继续看实验结果 [压缩注意力后，怎样筛出预测发生变化的图片？](attention-late.html)

@@ -1,4 +1,4 @@
-The classical Riemann hypothesis starts with ordinary integers. In a larger number system, several different objects may have the same size in Dedekind’s count. Start with the split $5=(2+i)(2-i)$. Then see why the proof needs to compare many primes on one table.
+Among ordinary integers, 5 has only two positive divisors, 1 and 5. Allow a number $i$ with $i^2=-1$, and $(2+i)(2-i)=4-i^2=5$. How does this affect the way we count primes? Start by asking how many distinct remainders each factor leaves.
 
 ## 1. Two different objects of size 5
 
@@ -12,6 +12,8 @@ Now allow numbers $a+bi$ with ordinary integers $a,b$ and $i^2=-1$. These are Ga
 
 Repeat the argument for $J=(2-i)$ by replacing $i$ with 2. Now $2+i$ has remainder 0 modulo $I$ but $2+2=4$ modulo $J$, so the ideals differ. The **norm** of an ideal counts its remainder classes. Here $N(I)=N(J)=5$.
 
+Try both rules on $1+2i$. The first gives $1-2\times2=-3$, which has remainder 2 modulo 5. The second gives $1+2\times2=5$, which has remainder 0. Both rules allow five answers, yet they disagree on this input.
+
 ## 2. Recover the classical case
 
 Starting from the rational numbers, adjoin finitely many algebraic numbers and close under field operations to form a **number field** $K$. An algebraic number solves a nonzero integer polynomial. For instance $i$ solves $i^2+1=0$. The elements solving integer polynomials with leading coefficient 1 form the field’s ring of integers. Above we used the ring of integers of $\mathbb Q(i)$.
@@ -24,7 +26,9 @@ $$
 
 At $s=2$ the two ideals above contribute $1/25+1/25=2/25$. For ordinary integers each nonzero ideal consists of all multiples of one positive integer $n$. Why? Choose its smallest positive member $n$. The remainder on dividing any member by $n$ must still belong to the ideal. It is nonnegative and smaller than $n$, so it must be zero. The norm is $n$, and the series recovers the familiar $\sum_{n\ge1}n^{-s}$.
 
-The extended Riemann hypothesis requires that for every number field, any zero of the continued $\zeta_K$ in $0<\mathrm{Re}(s)<1$ satisfy $\mathrm{Re}(s)=1/2$. How can one computation handle divisibility at many primes?
+Write $s=a+bi$ and plot $a$ horizontally and $b$ vertically. The sum above converges when $a>1$. Extending the function it defines is called analytic continuation. The [classical example](https://junejulyaugust.github.io/euclidean-tensor-lab/en/classical-riemann.html#step-3) explains why we cannot just sum the same series everywhere.
+
+The **extended Riemann hypothesis** asks that for every number field $K$, each zero of the continued $\zeta_K$ in $0<a<1$ have $a=1/2$. Taking $K=\mathbb Q$ recovers the classical question. Our example with 5 shows how changing fields can change even the number of terms of a given size. We now isolate one tool the manuscript uses to compare primes.
 
 ## 3. A matrix with a hidden multiple of three
 
@@ -38,7 +42,7 @@ $$
 
 Step one replaces row two by $(1-1,4-1)=(0,3)$. Step two replaces column two by $(1-1,3-0)=(0,3)$. The two rows now have nonzero entries in different positions. Neither is a multiple of the other. But modulo 3 the second row becomes $(0,0)$.
 
-Over the rational numbers the rank is two. Modulo three it is one. The determinant, $3$, records a divisibility property invisible to an entry-by-entry search for a common factor.
+The **rank** counts how many rows we can keep so that none is a weighted sum of the others. Over the rationals we can keep both rows, giving rank 2. Taking remainders modulo 3 gives two identical rows, hence rank 1. The determinant of the original table is the difference between its two diagonal products, $1\times4-1\times1=3$. This reveals the factor of 3 that we missed in the individual entries.
 
 Put the two indices one unit apart. The geometric price $H$ for this matrix is the logarithm of its rank. We use base two throughout. For a prime $p$, the local size of a nonzero integer $x$ is $|x|_p=p^{-v_p(x)}$, where $v_p(x)$ counts how many times $p$ divides $x$. In particular, $|3|_3=1/3$ and $|9|_3=1/9$.
 
@@ -52,6 +56,8 @@ B_3(U)&=\log_2(1+1/3)\approx 0.415.
 $$
 
 The gap is about $0.585$. Changing the lower-right entry from $4$ to $10$ leaves both ranks unchanged. The exposed diagonal entry becomes $9$, so the local price falls and the gap grows.
+
+In base two, $\log_2 2=1$ means $2^1=2$. The second gap is $1-\log_2(1+1/9)\approx0.848$. The same rank drop can hide one factor of 3 or two. The program takes this one step further.
 
 ```python
 from math import log2
@@ -78,7 +84,9 @@ The last column is $1-\log_2(1+3^{-4})\approx0.982298$. The logarithm stays posi
 
 ## 4. One comparison for all primes
 
-For a positive integer, the sum of prime multiplicities weighted by $\log_2 p$ equals its logarithm. For example, $12=2^2\cdot3$ gives $2\log_2 2+\log_2 3=\log_2 12$. The tensor version in the proof is an inequality. With the prescribed common geometric functional $H$ and the best allowed local prices $B_p$, a nonzero integral tensor $U$ satisfies
+Factor a positive integer into primes. For instance, $12=2^2\cdot3$ gives $2\log_2 2+\log_2 3=\log_2 12$. The left side looks separately at 2 and 3. The right side sees just the original number 12.
+
+The manuscript asks a similar question about a multidimensional table. Can the size of one table $U$ bound the sum of all its prime-by-prime gaps? Let $H$ be a common scoring rule allowed by the theorem. For each prime $p$, let $B_p$ be the least upper bound of the compatible local scores. For a nonzero integer tensor the manuscript gives
 
 $$
 0\leq\sum_p\big(H(U)-B_p(U)\big)\leq\log_2\lVert U\rVert_F.

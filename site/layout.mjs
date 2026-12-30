@@ -3,7 +3,7 @@ import {puzzle} from './diagrams.mjs'
 
 export const repo = 'https://github.com/JuneJulyAugust/euclidean-tensor-lab'
 
-export const release = {tag:'v0.9.0', date:'2026-12-30'}
+export const release = {tag:'v0.10.0', date:'2026-12-30'}
 
 export const contents = [
   ['一条线要几个乘积？','How many products for a wire?','从四个格子证明一个下界。认识外积、矩阵秩和收缩。','Use four cells to prove a lower bound. Meet outer products, matrix rank and contraction.'],
@@ -61,7 +61,7 @@ ${scripts.map(s=>`<script type="module" src="assets/${s}.js"></script>`).join('\
 <a class="git" href="${repo}" aria-label="GitHub">${icon('github')}</a></div>
 </div></header>
 <div class="reference-bar"><div class="wrap">
-  <a href="${repo}/releases/tag/${release.tag}">${t('最新发布','Latest release')} <b>${release.tag}</b> · <time datetime="${release.date}">${release.date}</time></a>
+  <a href="${repo}/releases/tag/${release.tag}">${t('最新发布','Release')} <b>${release.tag}</b> · <time datetime="${release.date}">${release.date}</time></a>
   <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">${t('数学速查','Math help')}</button>
 </div></div>
 <main id="main" class="wrap">${main}</main>
@@ -126,13 +126,13 @@ export function home(t) {
     <div class="intro"><div class="eyebrow">${t('一个问题 · 六章推导','One problem in six chapters')}</div>
     <h1>${t('张量的欧氏几何','Euclidean Geometry<br><em>of Tensors</em>')}</h1>
     ${t('<div class="subtitle">Euclidean Geometry of Tensors</div>','')}
-    <p>${t('点一下右下角，让每条对角线两端的数字相同。这条简单的规则能把矩阵的行和列互换。如果每项只能查相邻两角，至少需要几项？我们用线段的长度来证明。','Click the lower right corner to match both diagonals. This rule transposes a matrix. If each lookup sees only adjacent corners, how many terms do we need? Measure distances to prove a lower bound.')}</p>
+    <p>${t('点一下右下角，让每条对角线两端的数字相同。现在只允许查看相邻的两个角，需要把多少个乘积相加，才能判断两条对角线是否都满足规则？这个问题可以用几何距离给出下界。','Click the lower right corner so that both diagonals match. If a lookup can see only two adjacent corners, how many products must we add to check both diagonals? Geometric distances give a lower bound.')}</p>
     <div class="buttons"><a class="primary" href="prelude.html">${t('开始学习','Start learning')} ${icon('arrow')}</a><a class="secondary" href="mnist.html">${icon('chart')} ${t('手写数字实验','Explore MNIST')}</a></div>
     </div>${puzzle(t)}
   </section>
   ${highlightStrip(t)}
   <section id="course"><div class="section-head"><h2>${t('课程目录','Course chapters')}</h2><span>${t('预备课 + 6 章 · Python 练习','Primer + 6 chapters · Python exercises')}</span></div>
-  <p class="course-point"><strong>${t('几何在这里做什么？','What does geometry buy us?')}</strong> ${t('先把张量看作一张需要多个下标才能查到一个数的表。给每个下标画一个点，两点共享一个比特的代价就是两点间的距离。只在各点分别做固定的加权求和，代价不会增加。如果目标比方案能提供的代价还高，就证明了这类方案做不到。','Start with a tensor as a table indexed by several labels. Draw one point per index. Sharing a bit between two points costs their distance. Taking fixed weighted sums locally at each point cannot increase this cost. A target priced above a whole family of constructions rules them all out.')}</p>
+  <p class="course-point"><strong>${t('几何在这里做什么？','What does geometry buy us?')}</strong> ${t('先把张量看作一张需要多个下标才能查到一个数的表。给每个下标画一个点，在这套几何规则中，两点共享一个比特的代价就是两点间的距离。这个代价用来比较计算方案，不能直接换算成运行时间。只在各点分别做固定的加权求和，代价不会增加。如果目标比方案能提供的代价还高，就证明了这类方案做不到。','Start with a tensor as a table indexed by several labels. Draw one point per index. The geometric cost of sharing one bit is the distance between two points. This cost compares constructions and does not measure runtime. Taking fixed weighted sums locally at each point cannot increase this cost. A target priced above a whole family of constructions rules them all out.')}</p>
   <a class="primer" href="prelude.html"><span class="tag">${t('预备课','Primer')}</span><b>${t('四个角的谜题','A four-corner puzzle')}</b><span>${t('四个角有几种填法？把一重和两重循环写成公式。','Count the patterns. Turn a loop and a nested loop into formulas.')}</span>${icon('arrow')}</a>
   <div class="chapters">${contents.map(([cn,en,brief,desc],i)=>`<a class="card" href="chapter-${num(i)}.html">
     <div class="card-top"><span class="tag">${t(`第 ${num(i)} 章`,`Chapter ${num(i)}`)}</span>${illustration(i)}</div>
@@ -150,11 +150,12 @@ export function home(t) {
       ['attention.html','拆开 Transformer','Inside a Transformer'],
       ['attention-bound.html','推导注意力宽度','Bound attention width'],
       ['attention-distance.html','改写注意力表','Replace attention scores'],
-      ['attention-audit.html','复查哪些图片？','Which images to check?'],
+      ['attention-audit.html','检查压缩前后的预测','Which images to check?'],
       ['attention-midpoint.html',"只查 200 张","Check 200 images"],
       ['probe-half.html',"行间联系减半","Half the weight"],
       ['attention-secant.html',"两次计算分类分数","Two score readings"],
-      ['probe-pixel.html',"一个灰度级的影响","One gray level"]
+      ['probe-pixel.html',"一个灰度级的影响","One gray level"],
+      ['attention-late.html',"比较两个采样位置","When to measure"]
     ].map(([url,cn,en],j)=>`<a href="${url}"><span class="tag">${num(j)}</span> ${t(cn,en)} ${icon('arrow')}</a>`).join('')}</div>
   </section>
   <section class="next-grid">

@@ -1,4 +1,6 @@
-Plot $1/2$ and $499/1000$ on a number line. Zoom out and the dots almost coincide. As reduced fractions, however, one needs a denominator 500 times as large as the other. **Height** measures how large the integers in an exact description have to be. Vojta's conjecture relates this size to what we can see after taking remainders.
+On the number line $1/2=500/1000$ and $499/1000$ differ by just $1/1000$. In lowest terms their denominators are 2 and 1000, a factor of 500 apart.
+
+That distinction motivates **height**, a measure of the size of the integers needed to describe a point exactly. Vojta’s conjecture connects it to a different question. When do the numerator and denominator leave the same remainder on division by a prime?
 
 ## 1. Three marks on a line
 
@@ -32,7 +34,7 @@ $$
 (1-\delta)h(x)\le N(x)+C,\qquad 0<\delta<1.
 $$
 
-Take $\delta=1/6$ and put $R=\mathrm{rad}(abc)$. Replace the height and count by logarithms, then cancel the coefficient on the left.
+Think of $C$ as the unknown. The left side measures the height we need to control. The right counts each relevant prime once and allows a fixed amount $C$ of slack. Set $\delta=1/6$ and $R=\mathrm{rad}(abc)$. Substitute the logarithms for the height and count, then remove the factor on the left.
 
 $$
 \begin{aligned}
@@ -97,6 +99,8 @@ $$
 
 This point forces the constant to be at least this large. To absorb finitely many exceptions take the maximum of the original constant and the individual gaps.
 
+Other exponents work too. Given $\varepsilon>0$, take $\delta=\varepsilon/(1+\varepsilon)$. Then $1-\delta=1/(1+\varepsilon)$. Multiplying both sides by $1+\varepsilon$ gives the desired exponent. This algebra works for every positive $\varepsilon$. The difficult part is establishing a single suitable $C$ in the first place.
+
 ## Exercise · Move a point without changing the count
 
 Replace $3/128$ by $125/128$. Predict which primes move to another mark. Will the printed gap change?
@@ -111,6 +115,8 @@ Replacing $x$ by $1-x$ exchanges the numerator and its difference from the denom
 
 A single equation in several variables can describe a curve or a surface. Additional equations can cut out a boundary on it. Over the rationals a point is a solution with rational coordinates. Over a **number field**, obtained by adjoining finitely many algebraic numbers to the rationals, more coordinates become possible.
 
+Two terms are easier to picture in the plane. The coordinate axes meeting at the origin give a simple model of how boundary pieces can cross. A **closed exceptional set** is a special part cut out by additional polynomial equations. Even one exceptional line can change the answer to a finiteness question, as the next example shows.
+
 [Theorem A](https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L239-L272) uses smooth, proper, integral varieties over a number field, with a boundary that locally looks like coordinate hyperplanes meeting. It fixes a bound on the degree of the field needed for a point. Away from a proper closed exceptional set, it controls a height determined by the geometry and the boundary. The right side counts contact at each allowed prime once, adds a field-complexity term called the logarithmic root discriminant with coefficient one, and allows a small multiple of a reference height plus a constant.
 
 In the [tensor step](https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L1982-L1992), auxiliary data form a tensor. If the proposed bound fails, comparisons at many primes force a small increase in geometric cost when a target block is added. A [test for the position of that block](https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L2107-L2117) forces an incompatible increase by sharing its position among several sites. The little program computes the inputs to the line inequality. It does not implement this proof.
@@ -123,13 +129,15 @@ $$
 X^5+Y^5=Z^5+W^5.
 $$
 
-For every rational number $t$, the point $[t:1:t:1]$ works. These points form part of a line on the surface. If a theorem predicted only finitely many rational points on the whole surface, this one line would refute it.
+Set $X=Z$ and $Y=W$. The two sides now agree term by term. These two conditions cut out a line on the surface. Fix $Y=W=1$ and let $X=Z=t$ range over the rationals to obtain $[t:1:t:1]$. For $t=2$ both sides equal $2^5+1^5=33$. The second coordinate is fixed at 1, so no rescaling can identify points for different $t$. The line alone gives infinitely many rational points.
 
 Here is the geometric fact we need. This surface is smooth because its four partial derivatives can all vanish only at the all-zero tuple, which gives no projective point. For a smooth surface in projective three-space, [degree greater than four puts it in the class called general type](https://arxiv.org/pdf/1209.5616#page=22). The line itself falls outside that class.
 
 [Strong Bombieri–Lang, Theorem C](https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L403-L430) allows precisely this kind of exception. For a geometrically integral projective variety of general type, the union of its positive-dimensional subvarieties that fail to be of general type is a proper closed subset. Outside that geometric subset, only finitely many points remain over each fixed finitely generated field of characteristic zero, including the rationals. Our line lies in that subset. We have not identified the entire subset.
 
 **Scope.** [OpenAI's family 383](https://github.com/openai/math/blob/main/lean/docs/383.md#scope) reports Lean formalizations of the bounded-degree truncated inequality and strong Bombieri–Lang. For specified finite input data one can compute an exceptional set and constant for the inequality. The proof does not supply an algorithm listing the canonical geometric exceptions or all the remaining rational points.
+
+[Andrew Sutherland’s verification log](https://math.mit.edu/~drew/vojta/) reports successful checks of the encoded statements at a particular revision. The calculation on the line, the program’s three fractions and the checks on the formal proof each cover a different range of claims.
 
 ### How a height bound gives finiteness
 
@@ -148,6 +156,6 @@ Denominator 4 loses $2/4$ because $2/4=1/2$ already appeared. There are $0+1+2+2
 
 <details><summary>Self-check · Swap the two right-hand coordinates. Where do the two lines meet?</summary>
 
-The second line contains $[t:1:1:t]$. Equality with $[u:1:u:1]$ from the first requires proportional coordinates. Both second coordinates are 1, so the ratio must be 1. The third and fourth coordinates then force $u=1$ and $t=1$. They meet at $[1:1:1:1]$. Each line supplies infinitely many solutions.
+The second line contains $[t:1:1:t]$. Equality with $[u:1:u:1]$ from the first requires proportional coordinates. Both second coordinates are 1, so the ratio must be 1. The third and fourth coordinates then force $u=1$ and $t=1$. They meet at $[1:1:1:1]$. Each line supplies infinitely many solutions. Check also the points with second coordinate zero. On the first line we get $[1:0:1:0]$ and on the second $[1:0:0:1]$. They differ, so no other intersection was missed.
 
 </details>

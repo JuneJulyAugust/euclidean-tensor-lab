@@ -59,17 +59,17 @@
 
 ### 2.3 怎样决定先复查哪些图片？
 
-[每轮选 1,000 张图](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-audit.html#review-lab)，只按原模型前两名的分差从小到大排，三次合计能找到 611 次改判中的 580 次。只需保存原分数就能这样选。继续用相同的 10,000 张测试图、三个种子、宽度 32 的单头模型和每图四项的均值法替换。611 次改判来自 539 个不同的图号。
+我们将单头 Transformer 的注意力分数表压缩到秩 4。三次训练都在同一万张图片上比较压缩前后的预测，累计 611 次预测发生变化，涉及 539 张不同图片。按压缩前得分最高的两个数字之间的分差从小到大排列，[每次优先检查 1,000 张](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-audit.html#review-lab)。三份名单覆盖了 611 次变化中的 580 次。
 
-[原定对照](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.3.0/site/attention-distance.zh.md)未通过。用取值后的距离替代注意力距离，在种子 0 上从 25 次降到 19 次。分差和一阶估计属于探索性比较。一阶估计将 610 次改判排进了 3,000 个复查名额，其中 310 次从对到错。[唯一漏掉的例子](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-audit.html#missed-case)是第 959 张图从 9 改为正确的 4。排序需要的新输出与导数也有成本，未评估加速。
+[事先提出的预测](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.3.0/site/attention-distance.zh.md)没有通过。第一次测试按注意力距离排序，前 1,000 张中有 25 张压缩前后的预测不同，按加权输出距离排序则只有 19 张。后来另试起点斜率法，三份名单覆盖了 610 次变化，包括全部 310 次新增错误。[遗漏的 959 号图](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-audit.html#missed-case)原本被识别为 9，压缩后正确识别为 4。这些筛选方法没有改变识别结果。
 
 [复查代码](experiments/attention_audit.py#L19-L82) · [逐图记录](data/attention_audit.csv) · [101 个插值点](data/attention_path.json)
 
 ### 2.4 只恢复行关系，能改善分差吗？
 
-[行列对照实验](https://junejulyaugust.github.io/euclidean-tensor-lab/probe-axes.html#axis-lab)固定 64 个读数，每对数字再加一张秩 1 模板。以保留各行、各列亮度平方和的对角权重为基准。三次训练中，单独恢复行关系或列关系，都降低了 90,000 次判断的总体分差误差。种子 0 恢复行关系，均方误差下降 0.35004 分²。若已有列关系，只再下降 0.18340 分²。
+[行列对照实验](https://junejulyaugust.github.io/euclidean-tensor-lab/probe-axes.html#axis-lab)使用全连接网络第一层的 64 个固定特征，每对数字再加一张秩 1 模板，估计完整模板线性分类器给这两个数字的分差。以保留各行、各列亮度平方和的对角权重为基准。三次训练中，单独恢复行关系或列关系，都降低了 90,000 次判断的总体分差误差。种子 0 恢复行关系，均方误差下降 0.35004 分²。若已有列关系，只再下降 0.18340 分²。
 
-两侧合用在 135 组里有 122 组分差误差最小。与对角权重相比，有 37 组的误差下降，答对数也下降。每张图参与九次二选一。测试图 717 的分差更接近老师，却从正确的 0 变成了 7。[四种拟合](data/probe_axes.csv) · [三张分歧图的分差](data/probe_axis_cases.csv)
+两侧合用在 135 组里有 122 组分差误差最小。与对角权重相比，有 37 组的误差下降，答对数也下降。每张图参与九次二选一。以手写的 0（测试图 717）为例，用 0 的分数减去 7 的分数。参照分类器的分差为 +0.138 分。只考虑对角权重时估计为 +2.501 分，选 0。把行间和列间关系都纳入拟合，估计为 −0.427 分，选 7。分差更接近参照值，但符号反了。[四种拟合](data/probe_axes.csv) · [三张分歧图的分差](data/probe_axis_cases.csv)
 
 ### 2.5 [压缩 Transformer 的注意力后，哪些图片的预测会变？](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-midpoint.html)
 
@@ -110,6 +110,16 @@
 允许整张图的像素同时改变。这个计算判断是否存在能改变预测的图像，不代表日常噪声会让模型出错的概率。
 
 [probe_pixel.csv](data/probe_pixel.csv) · [probe_pixel_cases.csv](data/probe_pixel_cases.csv) · [probe_3767.json](data/probe_3767.json)
+
+### 2.9 [压缩注意力后，怎样筛出预测发生变化的图片？](https://junejulyaugust.github.io/euclidean-tensor-lab/attention-late.html)
+
+我们把单头视觉 Transformer 的注意力分数表压缩到秩 4。第一次测试用的是 10,000 张 MNIST 手写数字图，其中 192 张在压缩前后的预测不同。怎样优先选出这些图？我们把压缩前后的注意力输出按不同比例混合，据此估计哪些图片在压缩后最可能被识别成另一个数字。每种方法都选 200 张复查。当压缩后的输出占一半时，192 张中有 172 张入选。占四分之三时，入选的有 **183 张**。
+
+三次训练都使用同一万张测试图。压缩前后共有 611 次预测不同，涉及 539 张图片。把压缩后输出的占比设为四分之三，三份复查名单合计包含其中的 557 次，涉及 497 张图片。
+
+复查顺序不影响分类准确率。第一次测试时，原模型认对 9,524 张，压缩后认对 9,488 张。计算中间分数也需要处理全部图片，尚未验证能节省时间。
+
+[attention_late.csv](data/attention_late.csv)
 
 ## 3. 复现实验
 
@@ -215,6 +225,13 @@ python experiments/probe_pixel.py test-results/mnist-raw/mnist.npz --output test
 cmp data/probe_pixel.csv test-results/probe-pixel-replay/probe_pixel.csv
 cmp data/probe_pixel_cases.csv test-results/probe-pixel-replay/probe_pixel_cases.csv
 cmp data/probe_3767.json test-results/probe-pixel-replay/probe_3767.json
+```
+
+[核心代码](experiments/attention_late.py#L15-L25) · 压缩注意力后，怎样筛出预测发生变化的图片？
+
+```sh
+python experiments/attention_late.py test-results/mnist-raw/mnist.npz --output test-results/attention-late-replay
+cmp data/attention_late.csv test-results/attention-late-replay/attention_late.csv
 ```
 
 ## 4. 在本机运行打包好的网站

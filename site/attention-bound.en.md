@@ -1,4 +1,4 @@
-Two attention tables each have three rows, three columns and rank 3. A single number per query can generate the first table. The second requires at least two. The clue is the ratio of two patch weights in the same row.
+How many numbers does each patch need to supply for one Transformer attention head to reproduce a specified table of weights? Both three-by-three tables below have rank 3. One number per query suffices for the first, but the second needs at least two. **Look at the logarithm of the ratio of two weights in the same row.** The result concerns one image’s attention weights. Digit recognition also depends on how the network uses those weights.
 
 ## 1. Can one number generate three independent directions?
 
@@ -309,4 +309,4 @@ Keeping 14 terms drops just the last number, so $E_{14}\approx\sqrt{0.020759^2}=
 
 **Exercise.** Does width seven suffice for an error budget of 1.4? Add 7 to the loop. Width seven also discards 1.409383. That term alone exceeds the budget. Width eight just fits. This calculation allows separate queries and keys for each image.
 
-Choosing a different reference keeps the rank but can change the errors. Next, [put two approximations back into the same Transformer](attention-distance.html) and check whether it predicts the same digit.
+Changing the reference column can change the approximation error while leaving rank unchanged. Next, [test two approximations in the same single-head Transformer](attention-distance.html). Which one preserves more original predictions? Which gets more digits right?

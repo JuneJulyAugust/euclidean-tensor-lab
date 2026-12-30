@@ -1,4 +1,4 @@
-Cut a handwritten 7 into 16 patches. Reverse the patches without changing a stroke inside them. One trained Transformer changes its guess from 7 to 4. Another keeps its 7. In exact arithmetic that second model has to give the same ten scores under every patch permutation. Which step gives a network the ability to tell positions apart?
+Cut the handwritten 7 in MNIST test image 0 into 16 patches. Reverse their order, leaving every patch intact. We trained two single-head Transformers with eight numbers per query and the same random seed, 0. **The Transformer with position information predicted 7 on the original and 4 after reversal. The Transformer without positions predicted 7 both times.**
 
 ## 1. How does one image become 16 rows of numbers?
 
@@ -8,7 +8,7 @@ Divide 28 rows into groups of seven. There are four groups. Repeat for columns. 
 
 Patch 5 sits in patch row 1 and column 1 because $5=1×4+1$. It starts at pixel row 7 and column 7. Its first seven intensities are 185, 159, 151, 60, 36, 0 and 0. Divide all 49 intensities by 255 and put them in one row.
 
-Next, 32 weighted sums turn 49 inputs into 32 numbers. Every patch uses the same 32 sets of weights. This is weight sharing. Each row of 32 numbers represents a patch as a **token**. The model also learns 32 numbers for each slot, called a **position vector**, and adds them entry by entry.
+Compute 32 weighted sums of the 49 intensities and add a learned constant to each sum. Every patch shares these weights and constants. The resulting row of 32 numbers is a token. The Transformer with position information also learns a row of 32 numbers for each position, a **position vector**. It adds that row to the patch token entry by entry. The other Transformer omits this addition.
 
 <details><summary>Follow the trained weights to the first query entry</summary>
 
@@ -152,7 +152,7 @@ Read the width-eight row first. It correctly classified 9,439, 9,419 and 9,385 o
 
 Rank one in the fully connected model constrains a $28×28$ pixel template. Here $k=1$ limits the number of coordinates each patch supplies to a pairwise score. These constraints apply to different matrices. Going from width four to eight lowered mean accuracy. In these five-pass runs, accuracy did not grow consistently with width.
 
-**Look at the two rows just 0.01 percentage points apart.** Switching from width four to 32 corrected 610 predictions and introduced 607 errors across the three seeds. The net gain was three, with changes of $+83,-25,-55$ by seed. The mean gap is smaller than the variation between seeds and gives no reliable winner.
+**How many digits separate 94.77% from 94.78%?** Compare the Transformers with query widths 4 and 32. Across 30,000 predictions from three training runs, width 32 got 610 right that width 4 missed, and missed 607 that width 4 got right. The net difference was three. Width 32 got 83 more right in run 0, 25 fewer in run 1 and 55 fewer in run 2. These results do not establish a consistent advantage for width 32.
 
 [Per-image predictions](data/attention_predictions.csv) · [15 Transformer runs](data/attention_runs.csv) · [Fully connected controls](data/hidden_runs.csv) · [Four recorded examples](data/attention_trace.json) · [Training code](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/attention.py#L66-L132)
 

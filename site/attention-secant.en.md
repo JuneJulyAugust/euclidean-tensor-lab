@@ -71,3 +71,5 @@ cmp data/attention_secant.csv test-results/attention-secant-replay/attention_sec
 [MNIST](https://keras.io/api/datasets/mnist/) © Yann LeCun & Corinna Cortes · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [All findings](highlights.html)
 
 Next, move the second reading from 50% to 75% along the same segment. Hold training and images fixed. Require more changes within 200 slots in all three runs. Otherwise inspect the displaced images.
+
+See the result [Which images change predictions when attention is compressed?](attention-late.html)

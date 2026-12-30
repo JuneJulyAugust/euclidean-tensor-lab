@@ -14,7 +14,8 @@ test('English and Chinese lessons render the same executable examples and workin
       assert.doesNotMatch(html,/katex-error|\$\$/,id)
       const sources=[...html.matchAll(/<textarea[^>]*>([\s\S]+?)<\/textarea>/g)].map(m=>m[1])
       assert.ok(sources.length>0,id)
-      return sources
+      const derivations = [...html.matchAll(/<p class='katex-block'>(.*?)<\/p>/gs)].map(m=>m[1])
+      return {sources, derivations}
     })
     assert.deepEqual(cells[0],cells[1],id)
   }
@@ -53,7 +54,7 @@ test('both math guides render the same worked calculations in order', () => {
 })
 
 test('each neural study pairs the same steps, derivations and runnable code', () => {
-  for (const [index,[slug]] of studies.entries()) {
+  for (const [index,[slug,,,panel]] of studies.entries()) {
     const versions = ['zh','en'].map(lang => {
       const html = neuralStudy((zh,en) => lang === 'zh' ? zh : en, index)
       assert.doesNotMatch(html, /<!--|## |katex-error|\$/, slug)
@@ -67,6 +68,7 @@ test('each neural study pairs the same steps, derivations and runnable code', ()
       const derivations = [...html.matchAll(/<p class='katex-block'>(.*?)<\/p>/gs)].map(m=>m[1])
       const examples = [...html.matchAll(/<textarea[^>]*>(.*?)<\/textarea>/gs)].map(m=>m[1])
       assert.ok(derivations.length && examples.length,slug)
+      assert.equal((html.match(/id="comparison"/g) ?? []).length, panel === 'compare' ? 1 : 0, slug)
       return {steps:steps.length,derivations,examples}
     })
     assert.deepEqual(versions[0],versions[1],slug)

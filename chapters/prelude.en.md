@@ -1,4 +1,6 @@
-Draw a square and write 0 or 1 at each corner. Look for patterns where the two ends of each diagonal agree. Two comparisons solve it. What changes if each part of the calculation can only see adjacent corners? That is the problem we will follow through this course.
+How many products does it take to express a program? Start with four inputs. Write a 0 or a 1 at each corner of a square. Return 1 if both diagonals have matching ends. Return 0 otherwise.
+
+With all four inputs available, two equality checks suffice. Now restrict the inputs to each factor. For instance, let one number depend only on the top two corners and another only on the bottom two. How many such products must we add to get every pattern right? We measure cost by counting these terms.
 
 ## 1. Read clockwise
 
@@ -21,11 +23,13 @@ print(len(patterns), good)
 
 Each corner doubles the possibilities, giving $2,4,8,16$ in turn. For a passing pattern choose $A,B$ and copy them to $C,D$. That gives $2\times2=4$. The program prints `0000, 0101, 1010, 1111`. The count agrees with enumeration.
 
-Exchanging the rows and columns of a table is called transposing it. If the rows are 2, 3 and 5, 7, the new rows are 2, 5 and 3, 7. Chapter 2 shows that this operation is encoded by our four-corner table. By Chapter 5 we will use distances to prove that certain budgets cannot express even this transpose exactly.
+We will turn the test into a table of numbers. First learn to retrieve an entry by its position, then list every product two inputs can give. In Chapter 2 the same four-corner table will exchange the rows and columns of a matrix.
 
 ## 2. Turn a short list into a formula
 
-We will give each pattern a score. Set the square aside for a moment. Write two numbers in order as $x=(3,7)$, a **vector**. Count from 0 as in Python. Read $x_0$ as “entry zero”, here 3. We have $x_1=7$. The letter $i$ in $x_i$ can be 0 or 1. It is an index written as a subscript.
+Try a lookup with two entries. A corner holding 0 returns 3, and a corner holding 1 returns 7. Write the return values in order as $x=(3,7)$. This list is a **vector**. As in Python, positions start at zero. We have $x_0=3$ and $x_1=7$. In $x_i$, the **index** $i$ tells you which position to read.
+
+One index retrieves one entry. To add both possible return values, write the following sum.
 
 $$
 \begin{aligned}
@@ -45,13 +49,13 @@ Use numbers without zeros first, so that multiplying by zero cannot hide a step.
 | $u_0=2$ | $2\times5=10$ | $2\times7=14$ |
 | $u_1=3$ | $3\times5=15$ | $3\times7=21$ |
 
-Keep each of the four products in its own cell. The resulting table is the **outer product**, written $u\otimes v$. Call it $P$. Pick $u_i$ from row $i$ and $v_j$ from column $j$. The entry at their intersection is $P_{ij}=u_iv_j$.
+Keep each of the four products in its own cell. The resulting table is the **outer product**, written $u\otimes v$. Call it $P$. Pick $u_i$ for row $i$ and $v_j$ for column $j$. Their intersection is $P_{ij}=u_i v_j$. Writing two quantities side by side means multiplication.
 
 $$
 P=u\otimes v=\begin{pmatrix}10&14\cr15&21\end{pmatrix}.
 $$
 
-Select 14 and then 15. Swapping the indices changes which two numbers meet.
+Select 14, then 15. Row 0, column 1 uses $2\times7$. Row 1, column 0 uses $3\times5$.
 
 <!-- example: outer -->
 
@@ -97,7 +101,7 @@ A dot product needs a partner at every position. The 9 has none, so the usual do
 
 ## 4. Put a 1 in just one cell
 
-To mark the pair $01$, turn on row 0 and column 1 alone. Use $(1,0)$ for the row labels and $(0,1)$ for the column labels. Multiply all pairs.
+Return to two corner values. Give a point only when the first is 0 and the second is 1. Write this ordered pair as $01$. Use $(1,0)$ for the first lookup and $(0,1)$ for the second. The product is 1 only when both lookups return 1.
 
 $$
 \begin{pmatrix}

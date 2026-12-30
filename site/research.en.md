@@ -1,8 +1,10 @@
-On the same 10,000 MNIST digits, subtracting the mean template before compression gave 117, 127 and 114 additional correct answers with four outer products per class. At eight terms the differences were $+5,-3,-19$. How can two equivalent classifiers disagree after compression?
+We compressed the same trained MNIST linear classifier two ways. One method compressed its ten digit templates directly. The other averaged the ten templates pixel by pixel and subtracted the average from each before compression. Neither retrained the classifier. **With four terms per digit, subtracting the mean gave 117, 127 and 114 more correct predictions on 10,000 test images across three training runs.** With eight terms it gave five more correct predictions in one run and three and nineteen fewer in the other two.
 
-## 1. Two mistakes in opposite directions
+## 1. Which images benefit and which ones become errors?
 
-Fix training seed 0 and keep four terms per digit. Test image 44, counting from zero, is a 3. Compare the scores for 3 and 5. The higher score wins. These are the top two classes under all three versions, rounded to three decimal places.
+Take the first classifier, trained with seed 0. It has one $28×28$ table of weights per digit. We retain four terms per table. Each term uses two lists of 28 numbers. At row $i$, column $j$, multiply entry $i$ from the first list by entry $j$ from the second. This gives an outer product. Add the four terms entry by entry to recover the compressed table.
+
+Test image 44 is a 3, counting from zero. All three versions rank 3 and 5 above the other digits. The table gives their scores rounded to three decimals.
 
 | Templates | Digit 3 | Digit 5 | Guess |
 |:--|--:|--:|--:|
@@ -109,9 +111,9 @@ Use the three full linear models trained for five epochs in the [MNIST experimen
 
 <!-- study -->
 
-Start with seed 0 and four terms. Direct compression gets $9245-440+129=8934$ right. Of 660 changed answers, $660-440-129=91$ went from one wrong guess to another. Centering gives $9245-312+118=9051$. It prevents 128 losses but also makes 11 fewer corrections, a net gain of 117.
+For seed 0 and four terms, direct compression introduced 440 errors and corrected 129, giving $9245-440+129=8934$ correct. Another $660-440-129=91$ predictions changed between wrong digits. Subtracting the mean before compression gave $9245-312+118=9051$ correct. Compared with direct compression, it introduced 128 fewer errors but also corrected 11 fewer mistakes. The net gain was 117 correct predictions.
 
-Both predictions held across all three runs at four terms. At eight terms and seed 1, the guaranteed count rose from 9,316 to 9,357 while correct answers fell from 9,223 to 9,220. Seed 2 also moved in opposite directions. More proven stability is insufficient to infer better accuracy. The three runs reuse the same images.
+With four terms per digit, all three runs met both expectations. At eight terms and seed 1, centering raised the number of provably unchanged predictions from 9,316 to 9,357 but reduced the number correct from 9,223 to 9,220. Seed 2 shows the same pattern. All runs reuse the same 10,000 test images.
 
 This calculation uses matrix decomposition and a score-gap inequality. The crossing bound in Chapter 5 concerns exact representation on all inputs. It cannot predict the counts here. Training four terms from scratch and truncating a trained model are different procedures.
 

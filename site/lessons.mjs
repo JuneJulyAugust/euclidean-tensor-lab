@@ -102,12 +102,12 @@ export function chapter(t, i) {
 
 export function labs(t) {
   return `<div class="page-top"><div class="eyebrow">Tensor Lab / ${t('几何实验','Geometry lab')}</div>
-    <h1>${t('位置变了，能排除的方案也会变','Change the drawing, change the bound')}</h1></div>
+    <h1>${t('同一个张量，为什么换一种画法就能证明下界？','Change the drawing, change the bound')}</h1></div>
     <div class="tabbar"><a href="#crossing">${t('正方形与下界','Square and bound')}</a><a href="#triangle">${t('三角形与投影','Triangle and projection')}</a></div>
     <div class="workbench">
       <section data-lab="crossing">
-        <p>${t('每个角写一个 n 比特编号。对角线两端的编号必须分别相同。每项可以把上、下两边的查表结果相乘，也可以把左、右两边的结果相乘。每种分组给 2ⁿ 项，够用吗？保持 n = 32，先把中线拉到 1，再缩到 0.5。','Each corner holds an n-bit label. Test for equality along each diagonal. A term multiplies two lookups, either top and bottom or left and right. Can we do it with 2ⁿ terms of each kind? Keep n = 32. Stretch the central wire to 1, then shorten it to 0.5.')}</p>
-        <p>${t('图中每条线的价格等于长度乘以所带的比特数。目标按两条对角线计价。方案按四条蓝线和一条橙线计价，合并两种分组时再加 2。指数是每组项数以 2 为底的对数除以 n。若指数下界超过 1，这个预算就一定不够。','Each wire costs its length times the bits it carries. Price the two diagonals for the target. For a split count four blue wires and one orange wire, then add 2 for combining splits. The exponent is the base-two logarithm of the term limit per split divided by n. A lower bound above 1 rules out this budget.')}</p>
+        <p>${t('四个角各有一个 n 比特编号，也就是一串由 n 个 0 或 1 组成的数字。对角线两端的编号必须分别相同。每项可以把上、下两边的查表结果相乘，也可以把左、右两边的结果相乘。每种分组最多能用 2ⁿ 个乘积。这个数量够用吗？保持 n = 32，先把中线拉到 1，再缩到 0.5。','Each corner holds an n-bit label. Test for equality along each diagonal. A term multiplies two lookups, either top and bottom or left and right. Can we do it with 2ⁿ terms of each kind? Keep n = 32. Stretch the central wire to 1, then shorten it to 0.5.')}</p>
+        <p>${t('这里的“价格”是数学上定义的量。每条线的价格等于线段长度乘以所带的比特数。目标按两条对角线计价。方案按四条蓝线和一条橙线计价，合并两种分组时再加 2。指数是每组项数以 2 为底的对数除以 n。若指数下界超过 1，这个预算就一定不够。','Each wire costs its length times the bits it carries. Price the two diagonals for the target. For a split count four blue wires and one orange wire, then add 2 for combining splits. The exponent is the base-two logarithm of the term limit per split divided by n. A lower bound above 1 rules out this budget.')}</p>
         ${network(t)}
         <p>${t('中线长 0.5 时，两条对角线的总价约 90.510。两种分组相加最多花 89.554。任何正确方案都必须通过每一种画法的检验，一次矛盾就够了。','At length 0.5 the diagonals cost about 90.510. The two alternatives together cost at most 89.554. A correct construction must pass every drawing, so one contradiction suffices.')} <a class="tag" href="chapter-05.html#step-3">${t('第五章 · 完整推导','Chapter 5 · Derivation')} →</a></p>
       </section>
@@ -124,6 +124,6 @@ export function sources(t) {
     ['rh','OpenAI · Lean','The Riemann hypothesis and the extended Riemann hypothesis','https://github.com/openai/math/blob/main/lean/docs/384.md',t('查看两个不同命题的形式化范围。','Check the formal statements of both results.')],
     ['independent','Andrew Sutherland · MIT','Independent verification of the formal proofs','https://math.mit.edu/~drew/erh/',t('从核验记录中分清证明检查与命题比对。','Distinguish proof checking from statement review.')]
   ]
-  return `<div class="page-top"><div class="eyebrow">Tensor Lab / 03</div><h1>${t('参考文献','Reading list')}</h1><p>${t('先读图和定理的条件，再检查自己的代码是否满足这些条件。近期研究包含预印本。','Start with the figures and theorem hypotheses. Check which hypotheses your code satisfies. Recent work includes preprints.')}</p></div>
+  return `<div class="page-top"><div class="eyebrow">Tensor Lab / 03</div><h1>${t('参考文献','Reading list')}</h1><p>${t('先读图和定理的条件，再检查自己的代码是否满足这些条件。这里区分预印本中的论证、用 Lean 写成的形式化命题，以及第三方对指定版本的核验记录。','Start with the figures and theorem hypotheses. Check which hypotheses your code satisfies. Recent work includes preprints.')}</p></div>
   <div class="readings">${papers.map(([id,author,name,link,tip])=>`<a href="${link}" id="${id}"><span class="tag">${author}</span><div><h3>${name}</h3><p>${tip}</p></div>${icon('up')}</a>`).join('')}</div>`
 }

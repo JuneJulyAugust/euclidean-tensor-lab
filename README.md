@@ -67,9 +67,9 @@ The [original prediction](https://github.com/JuneJulyAugust/euclidean-tensor-lab
 
 ### 2.4 Do row relationships alone help?
 
-[Separate rows from columns](https://junejulyaugust.github.io/euclidean-tensor-lab/en/probe-axes.html#axis-lab) with 64 frozen readings and one extra rank-one template per digit pair. The diagonal control keeps the sum of squared intensities for each row and column. Either axis alone reduced pooled gap error across 90,000 decisions in each of three runs. For seed 0, adding row relationships reduced mean squared error by 0.35004 points². With column relationships already present, the reduction was only 0.18340 points².
+[Separate rows from columns](https://junejulyaugust.github.io/euclidean-tensor-lab/en/probe-axes.html#axis-lab) using 64 fixed features from a dense network and one extra rank-one template per pair to approximate the score gap of a linear digit classifier. The diagonal control keeps the sum of squared intensities for each row and column. Either axis alone reduced pooled gap error across 90,000 decisions in each of three runs. For seed 0, adding row relationships reduced mean squared error by 0.35004 points². With column relationships already present, the reduction was only 0.18340 points².
 
-Using both axes minimized gap error in 122 of 135 comparisons. Compared with the diagonal control, 37 groups had smaller errors and fewer correct answers. Each image enters nine two-way choices. On image 717, the gap moved closer to the teacher while a correct 0 became a 7. [Four fits](data/probe_axes.csv) · [Three changed decisions](data/probe_axis_cases.csv)
+Using both axes minimized gap error in 122 of 135 comparisons. Compared with the diagonal control, 37 groups had smaller errors and fewer correct answers. Each image enters nine two-way choices. Image 717 shows a 0. The reference linear classifier scored 0 above 7 by 0.138 points. The diagonal estimate was +2.501 and the full estimate was −0.427. The latter was closer, yet the sign change made 7 win. [Four fits](data/probe_axes.csv) · [Three changed decisions](data/probe_axis_cases.csv)
 
 ### 2.5 [Which digits will a Transformer classify differently after compression?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-midpoint.html)
 
@@ -110,6 +110,16 @@ Even when pixels favor 0 as much as allowed, the score of 0 minus that of 7 can 
 All pixels may change together. The calculation checks whether such an edit exists. It gives no probability of error under everyday noise.
 
 [probe_pixel.csv](data/probe_pixel.csv) · [probe_pixel_cases.csv](data/probe_pixel_cases.csv) · [probe_3767.json](data/probe_3767.json)
+
+### 2.9 [Which images change predictions when attention is compressed?](https://junejulyaugust.github.io/euclidean-tensor-lab/en/attention-late.html)
+
+Compressing a single-head vision Transformer’s attention scores to rank four changed its predictions on 192 of 10,000 MNIST images in the first run. We mixed the original and compressed attention outputs to estimate which predictions would change. Each method selected 200 images for review. Raising the share of compressed output from half to three quarters increased the number of changes on the list from **172 to 183 of the 192**.
+
+Across three runs on the same 10,000 images, 611 predictions changed on 539 distinct images. With the three-quarter mix, the lists covered 557 of those changes on 497 distinct images.
+
+Review order does not affect classification accuracy. In run 1, correct predictions fell from 9,524 to 9,488 after compression. Computing intermediate scores for every image has no demonstrated time saving.
+
+[attention_late.csv](data/attention_late.csv)
 
 ## 3. Reproduce the measurements
 
@@ -215,6 +225,13 @@ python experiments/probe_pixel.py test-results/mnist-raw/mnist.npz --output test
 cmp data/probe_pixel.csv test-results/probe-pixel-replay/probe_pixel.csv
 cmp data/probe_pixel_cases.csv test-results/probe-pixel-replay/probe_pixel_cases.csv
 cmp data/probe_3767.json test-results/probe-pixel-replay/probe_3767.json
+```
+
+[Key calculation](experiments/attention_late.py#L15-L25) · Which images change predictions when attention is compressed?
+
+```sh
+python experiments/attention_late.py test-results/mnist-raw/mnist.npz --output test-results/attention-late-replay
+cmp data/attention_late.csv test-results/attention-late-replay/attention_late.csv
 ```
 
 ## 4. Run the packaged site

@@ -12,8 +12,8 @@ function setup(groups) {
   function inspect() {
     const item = rows[index.valueAsNumber]
     get('verdict').textContent = item
-      ? t(`标签 ${item.label} · 原预测 ${item.full} → 替换后 ${item.approx}`,
-          `Label ${item.label} · Original ${item.full} → Replacement ${item.approx}`)
+      ? t(`标签 ${item.label} · 压缩前 ${item.full} → 压缩后 ${item.approx}`,
+          `Label ${item.label} · Before compression ${item.full} → After ${item.approx}`)
       : t('请输入 0 到 9999 的整数。','Enter an integer from 0 to 9999.')
     for (const key of criteria) {
       const [value, position] = document.querySelectorAll(`[data-order="${key}"] td`)
@@ -36,7 +36,7 @@ function setup(groups) {
     }
     const found = outcomes(orders.gap.slice(0,size),target.value).length
     get('note').textContent = t(
-      `按原始分差选出的 ${number(size)} 张里，${found} 张符合目标。还有 ${total-found} 张符合目标的图没入选。`,
+      `按原模型前两名分差从小到大选出的 ${number(size)} 张里，${found} 张符合筛选条件。另有 ${total-found} 张符合条件的图未入选。`,
       `Of ${number(size)} images selected by the original gap, ${found} meet the target. Another ${total-found} were missed.`)
     inspect()
   }

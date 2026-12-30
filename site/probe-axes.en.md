@@ -1,10 +1,10 @@
-Give a dense network one extra measurement of each image. Relationships between rows helped reproduce the original score gaps in all three runs. Relationships between columns helped too. **Using both gave the smallest error in 122 of 135 comparisons. Adding the two separate improvements overestimated the overall gain in every run.** How should we measure the value of that extra reading?
+A full linear classifier assigns separate scores to 0 and 7. Can we reproduce their difference with 64 templates from a dense network and one extra template? We tested what happens when the fit accounts for rows and columns that light up together. **Across 45 digit pairs and three training runs, using both rows and columns minimized gap error in 122 of 135 comparisons.** Adding the separate reductions in mean squared error overestimated their combined effect in all three runs.
 
-## 1. How did a 0 become a 7?
+## 1. Why did one classifier read this 0 as a 7?
 
-Open the [three changed decisions](data/probe_axis_cases.csv) at the first record. Test indices start at zero. Image 717 is a handwritten 0. Give the model two choices. Subtract the score for 7 from the score for 0 to get the **gap**. A gap of zero or more selects 0. A negative gap selects 7. A full linear model gives $+0.138361$ points. We call it the teacher. It can make mistakes.
+Open the first of [three images where the two fits disagree](data/probe_axis_cases.csv). MNIST test indices start at zero. Image 717 is a handwritten 0. Let the classifiers choose only between 0 and 7. Subtract the score for 7 from the score for 0 to obtain the **gap**. A gap of zero or more selects 0 and a negative gap selects 7. Our reference classifier, the full linear model, gives $+0.138361$ points. It is correct here but can make mistakes on other images.
 
-Try two ways of copying the teacher. D keeps the sum of squared intensities for each row and each column. F also remembers which rows light up together in the same columns, and vice versa. First measure distance from the teacher. Vertical bars take the absolute value. Values are rounded to six decimals.
+Compare two fits. D keeps the sum of squared intensities for each row and each column. F also accounts for which rows light up together in the same columns and which columns light up together in the same rows. Compare each gap with the reference classifier’s gap. Vertical bars take the absolute value. Values are rounded to six decimals.
 
 $$
 \begin{aligned}
@@ -15,7 +15,7 @@ d_F&=|-0.427457-0.138361|\cr
 \end{aligned}
 $$
 
-D is far away but on the correct side of zero. F moved closer, crossed zero and chose 7. Replace $-0.427457$ below with $+0.704179$. The two values are equally far from the rounded teacher score. Do they give the same answer?
+D gives a larger error but the gap is positive, so it chooses 0. F comes closer to the reference gap but its negative sign selects 7. Replace $-0.427457$ below with $+0.704179$. The two values are equally far from the rounded reference gap. Do they produce the same prediction?
 
 ```python
 teacher = 0.138361
@@ -24,13 +24,13 @@ for gap in [2.501222, -0.427457]:
     print(digit, round(abs(gap - teacher), 6))
 ```
 
-**What can we guarantee?** Let $g$ be the teacher gap and $h$ the new gap. If $g>0$, switching to 7 requires $h<0$, so $g-h>g$. If $g<0$, switching to 0 requires $h\ge 0$, so $h-g\ge -g$. In either case a change needs a move of at least $|g|$.
+**When must the predictions agree?** Let $g$ be the reference gap and $h$ the fitted gap. If $g>0$, choosing 7 instead requires $h<0$, so $g-h>g$. If $g<0$, choosing 0 instead requires $h\ge 0$, so $h-g\ge -g$. The gaps must differ by at least $|g|$ for the classifiers to choose different digits.
 
 $$
 |h-g|<|g|\ \Longrightarrow\ gh>0.
 $$
 
-The product $gh>0$ means that the signs and choices agree. At a teacher tie the distance to zero is zero. Even a tiny negative move can change the choice. On image 717 both errors exceed the safe distance. A smaller average error still leaves the direction of each move unresolved.
+The product $gh>0$ means the gaps have matching signs, hence matching predictions. For a tie in the reference classifier, $g=0$ and even a slightly negative $h$ switches the choice from 0 to 7. Both errors on image 717 exceed $0.138361$ points. Their sizes alone cannot tell us which classifier is right.
 
 ## 2. What does the extra measurement read?
 
@@ -52,9 +52,9 @@ $$
 
 The first column is $(2,3)$ and the second is twice it. Store two lists $u=(2,3)$ and $v=(1,2)$. Put $u_i v_j$ at row $i$, column $j$. This is the outer product $uv^\mathsf{T}$. All columns point along one line, so this nonzero table has rank one. For a real image we use two lists of 28 numbers each.
 
-The teacher scores 0 and 7 with two full templates. Subtract their weights to get $G=W_0-W_7$ and their constants to get $b=b_0-b_7$. Subtraction before scoring gives the same result because $ax-cx=(a-c)x$ in every cell.
+The reference classifier scores 0 and 7 with two full templates. Subtract their weights to get $G=W_0-W_7$ and their constants to get $b=b_0-b_7$. Subtraction before scoring gives the same result because $ax-cx=(a-c)x$ in every cell.
 
-A separate [dense network](network.html) has learned 64 rank-one templates. Read them before negative values are clipped to zero and remove their constants. Multiply each old template by a coefficient, add them up and include one new rank-one template to obtain $H$. Fit each pair separately and retain the teacher’s constant.
+A separate [dense network](network.html) has learned 64 rank-one templates. Read them before negative values are clipped to zero and remove their constants. Multiply each old template by a coefficient, add them up and include one new rank-one template to obtain $H$. Fit each pair separately and retain the reference classifier’s constant.
 
 $$
 \begin{aligned}
@@ -170,7 +170,7 @@ In the new coordinates remove the part the 64 old readings can reproduce. Start 
 
 **Test specified in advance.** Pool all 45 pairs separately for each of three training runs on the original test set. Support the row prediction only if R has strictly smaller gap error than D in every run. Separately test whether C always beats D and whether F always beats both R and C. A tie or reversal fails the corresponding test. Additivity and individual failures are exploratory.
 
-Seeds 0, 1 and 2 set the initial values and the order of images. Within a seed and split, the teacher, the 64 templates and the evaluation images stay fixed. Each pair gets one extra reading. Select Test, seed 0 and pair 0 / 7.
+Seeds 0, 1 and 2 set the initial values and the order of images. Within a seed and split, the reference classifier, the 64 templates and the evaluation images stay fixed. Each pair gets one extra reading. Select Test, seed 0 and pair 0 / 7.
 
 For these 2,008 images the squared differences in gaps sum to 1,323.0741 points² for D and 689.8437 points² for F. Divide by the count to get mean squared error. Take the square root to return to points.
 
@@ -271,7 +271,7 @@ cmp data/probe_axis_cases.csv test-results/axes-replay/probe_axis_cases.csv
 
 [Four fits](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.5.0/experiments/probe_axes.py#L16-L44) · [Pair scoring](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.5.0/experiments/probes.py#L134-L155) · [Case selection](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.5.0/experiments/probe_axes.py#L54-L65) · [270 paired records](data/probe_axes.csv) · [Three sets of gaps](data/probe_axis_cases.csv)
 
-In the records, `sse` sums squared errors, `norm` measures residual length in original coordinates, and `agree` and `correct` count matches to the teacher and the label. D and F reproduce the corresponding methods in all 270 rows of the earlier [test](data/probe_runs.csv) and [validation](data/probe_validation.csv) records. The earlier headline comparison started from an unweighted fit. D already includes intensity weights, so the improvement counts can differ.
+In the records, `sse` sums squared errors, `norm` measures residual length in original coordinates, and `agree` and `correct` count matches to the reference classifier and the label. D and F reproduce the corresponding methods in all 270 rows of the earlier [test](data/probe_runs.csv) and [validation](data/probe_validation.csv) records. The earlier headline comparison started from an unweighted fit. D already includes intensity weights, so the improvement counts can differ.
 
 This is matrix approximation for two-way choices. Ten-way recognition compares ten scores at once, and the original network also clips negative values. [Multi-site tensor geometry](crossing.html) bounds a specified matching layer. [Transformer head width](attention-bound.html) constrains which attention tables one head can express. Each question has its own assumptions.
 

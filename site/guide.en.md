@@ -78,6 +78,18 @@ In $2x+3y$ the coefficients 2 and 3 weight the inputs. Set $x=4,y=1$ to get $8+3
 
 The rows $(1,2)$ and $(2,4)$ need one direction because the second is twice the first. Rank is 1. Add $(0,1)$, which no multiple of the first can make, and rank becomes 2. In general count independent rows that cannot be made from weighted sums of those already chosen. Flattening combines some indices into a row and the rest into a column before computing rank.
 
+We can also count outer products. Stack the row $(1,2)$, twice that row and the row $(0,1)$. We obtain
+
+$$
+\begin{aligned}
+\begin{pmatrix}1&2\cr2&4\cr0&1\end{pmatrix}
+&=(1,2,0)\otimes(1,2)\cr
+&\quad+(0,0,1)\otimes(0,1).
+\end{aligned}
+$$
+
+The first term supplies the top two rows and the second supplies the last. One outer product can only give multiples of one row, so the minimum is two.
+
 ## Bilinear, product channel and tensor rank · 双线性、乘积通道、张量秩
 
 Form $x_0+x_1$ on the left and $y_0-y_1$ on the right. Multiply them to get $p$. Holding either side fixed gives a linear function of the other, hence bilinear. One channel forms one such product. Outputting $(p,2p)$ still uses just one channel. The minimum number of channels needed for all inputs gives the rank of the coefficient tensor.
@@ -92,7 +104,9 @@ The unit circle has radius 1. A full turn covers $2\pi$, a half turn $\pi$, a qu
 
 ## Geometric cost, monotonicity and spectral point · 几何代价、单调性、谱点
 
-With sites fixed, cost tests a conversion. For sides 3, 4 and 5 a shared bit costs $(3+4+5)/2=6$. One independent bit per edge costs 12. Local linear maps cannot raise cost, so 6 cannot yield 12. A spectral point $F$ turns the tensor product of independent resources into multiplication. A log turns that into addition. Cost is a positive multiple of this logarithm.
+Place indices at fixed sites. A local linear map forms weighted sums of inputs at its own site with fixed coefficients. Put three sites on a triangle with sides 3, 4 and 5. Sharing one bit across all three costs $(3+4+5)/2=6$. Giving each edge its own independent bit costs $3+4+5=12$. Local linear maps cannot raise cost, so the first arrangement cannot produce the second.
+
+A spectral point $F$ assigns a nonnegative number to each table. It gives 0 to the zero table and 1 to a single 1. Local linear maps cannot increase it. It multiplies on tensor products and adds on direct sums. For a nonzero table the geometric cost is $\log_2 F$ times the normalized mean width of the sites.
 
 ## Powers, exponents and logarithms · log, ln, e · 幂、指数、对数
 
@@ -112,7 +126,7 @@ Suppose $n$ records cost $3n^2+n$ operations. Doubling $n$ quadruples the square
 
 ## Norm and normalization · 范数、归一化
 
-The Euclidean norm of $v=(3,4)$ is its length $\lVert v\rVert=\sqrt{9+16}=5$. Divide each coordinate by 5 to get $(3/5,4/5)$. Its squared length is $9/25+16/25=1$. This normalization requires a nonzero vector. To normalize nonnegative weights with positive sum into probabilities, divide by their sum instead.
+The Euclidean norm of $v=(3,4)$ is its length $\lVert v\rVert=\sqrt{9+16}=5$. Divide each coordinate by 5 to get $(3/5,4/5)$. Its squared length is $9/25+16/25=1$. This normalization requires a nonzero vector. To turn nonnegative values into probabilities, check that the sum is positive, then divide each entry by that sum.
 
 ## Remainder, modulo, mod and period · 余数、模运算、周期
 
@@ -130,6 +144,8 @@ Pick two items from A, B, C and D without putting the first one back. We have 4 
 
 The scores for three classes are $(-1,3,2)$. The maximum is 3. Its index, the argmax, is 1, so the model picks class 1. If class 1 is correct, the strongest rival scores 2 and the margin is $3-2=1$. A positive margin means a strict win. If class 2 is correct, the margin becomes $2-3=-1$ and the prediction is wrong.
 
+Check the subtraction order in an experiment. The highest score minus the runner-up gives $3-2=1$ without using any label. For class 0 minus class 2 we get $-1-2=-3$. The negative sign means class 0 trails. These gaps answer different questions.
+
 ## Softmax, score, weighted average, β · 分数、权重、加权平均
 
 Turn scores 0 and $-1$ into positive numbers $e^0=1$ and $e^{-1}\approx0.368$. Their sum is about $1.368$. Divide each by that sum to get about $0.731$ and $0.269$. This is softmax. For values 7 and 3 the weighted reading is about $0.731\times7+0.269\times3=5.924$.
@@ -141,6 +157,8 @@ Scaling the scores first by $\beta=2$ gives 0 and $-2$. The first weight rises t
 A query asks a question. A key is what we match. A value holds what we read. In one dimension query 2 times keys 1 and 0 gives 2 and 0. Divide by $\sqrt1=1$. Softmax gives about 0.881 and 0.119. For values 7 and 3 the reading is about $6.167+0.357=6.524$.
 
 A Transformer learns weights that turn inputs into queries, keys and values. One head performs one such read. Multiple heads concatenate their results and mix them with learned weights. A feed-forward network then processes each position separately.
+
+Patch attention scores and final class scores have different jobs. Each of 16 patches scores itself and the other 15 patches, giving $16\times16=256$ scores. The classifier eventually gives each digit from 0 to 9 one score. It chooses the digit by comparing those ten scores.
 
 ## Training, loss and cross-entropy · 训练、损失、交叉熵
 
@@ -161,6 +179,8 @@ Given digit label 1, a lookup can pass a vector such as $(0.2,-0.4)$ to the next
 ## Error and root mean square error, RMSE · 误差、均方根误差
 
 Suppose the true readings are $(3,7)$ and predictions are $(4,4)$. Subtract truth from prediction to obtain $4-3=1$ and $4-7=-3$. Square to get 1 and 9 so signs cannot cancel. Take the mean $(1+9)/2=5$. The square root $\sqrt5\approx2.236$ restores the original units. Perfect predictions give zero error.
+
+Keeping the average of the squares, 5, gives the mean squared error in squared units. When comparing methods, check whether the reported error includes the square root.
 
 ## Mean, sample variance and standard deviation · 均值、方差、样本标准差
 

@@ -1,6 +1,6 @@
-Compare an MNIST digit with itself. Square each pixel intensity and add the results. Now allow the second image to differ. A network layer must compute this score exactly. How many readings does it need if it can combine pixel products in just two prescribed ways?
+Give a network layer two images. At each position multiply the two intensities, then add the products. If both images have a single white pixel of intensity 1 at the top left, the score is 1. Move the second image’s white pixel to the bottom right and the score drops to 0. How many terms does the layer need to compute this matching score exactly for every input?
 
-For one pair of $28\times28$ images, a matrix argument below forces at least 38 terms. For a joint score on five pairs with just two global groupings, Euclidean geometry rules out even 17,210,368 terms per group. The unit we count matters. These bounds concern exact evaluation and say nothing about digit accuracy.
+**Each term must group pixel indices in one of two prescribed ways.** Under this restriction, one pair of $28\times28$ images requires at least 38 terms. For the product of five matching scores, each term must use the same grouping across all five pairs. Euclidean tensor geometry then rules out even 17,210,368 terms per group. We count terms under these restrictions. The bound gives neither the number of machine instructions nor the accuracy of digit recognition.
 
 ## 1. Which two pixels should we multiply?
 
@@ -60,7 +60,7 @@ $$
 T=\sum_{t=1}^r U_t+\sum_{t=1}^s V_t.
 $$
 
-Can agreement on image outer products force this identity? Yes for a fixed linear layer. Light exactly one pixel of $X$ and one of $Y$ at intensity 1. Exactly one cell of their outer product is 1. The output reveals the coefficient in that cell. Vary the two positions to check the full table.
+Does exactness on every image outer product imply this identity? It does for a fixed linear layer. Set just pixel $(i,j)$ of $X$ and pixel $(k,l)$ of $Y$ to 1, leaving all others zero. The table $Z$ now has exactly one nonzero entry, a 1. The layer’s score reads out that entry’s coefficient. Repeating for all positions determines every coefficient.
 
 The [single-pixel test](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/site/crossing.en.md#L68-L81) visits all 16 cells. The second counter checks what goes wrong if we pair $i=l$ and $j=k$ instead.
 
@@ -101,7 +101,7 @@ Thus $T$ lies in the span of these tables. If one reading permits up to $q$ prod
 
 Fix $i=k=0$ and vary $j,l$. The target becomes $\delta_{jl}$, the $d\times d$ identity matrix with ones on the diagonal and zeros elsewhere. Its $d$ columns are independent. A top-bottom term becomes $A(0,j)B(0,l)$. A left-right term becomes $D(j,0)C(0,l)$. Each term has columns proportional to a single vector. It supplies at most one independent direction. Hence $R\ge d$.
 
-Three distinct row labels give another constraint. When $i\ne k$ the whole slice must vanish. The two groups must cancel entry by entry. Combining this with three identity slices gives the three-index bound $3R\ge4d$. At $d=28$, we have $4d=112$ and $3\times37=111$, so at least 38 terms are necessary.
+When $d\ge3$, choose three different row indices and use one more condition. If $i\ne k$, the entire target slice is zero, so the two groups must cancel entry by entry. Combining this constraint with three identity slices yields the three-index bound $3R\ge4d$. For $d=28$ we have $4d=112$ while $3\times37=111$, so at least 38 terms are necessary.
 
 <details><summary>Derive the three-index bound for side lengths of at least 3</summary>
 
@@ -266,7 +266,7 @@ $$
 
 Treat $(i,u)$ as one large row label and $(j,v)$ as one large column label. Each has $28^2$ choices. In general each index becomes an ordered list of $m$ labels, giving side length $d=28^m$. Lighting two chosen pixels per pair still isolates any one coefficient. To be right on all inputs, a fixed linear layer needs the same diagonal conditions.
 
-**Keep the restriction explicit.** A term separates all $i,j$ from all $k,l$, or all $i,l$ from all $j,k$. It cannot choose a different grouping per pair. Computing each score separately and then multiplying can produce mixed groupings outside this model. Repeating the same pair $m$ times also loses independent pixel choices. Vary the pair count and the middle length below to read the mathematical bounds.
+**Keep the grouping restriction.** Each term separates all $i,j$ from all $k,l$, or all $i,l$ from all $j,k$. Letting each image pair pick its own grouping and multiplying the resulting scores can produce mixed terms outside this model. Repeating one pair would also prevent independent pixel choices. The controls vary the number of pairs and the central length to display lower bounds under the two allowed groupings.
 
 <!-- joint -->
 

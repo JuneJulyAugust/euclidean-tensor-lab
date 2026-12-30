@@ -15,8 +15,8 @@ function compare() {
   const images = count(decisions/repeats)
   const correct = count(sum('teacher_correct'))
   panel.querySelector('#axis-total').textContent = zh
-    ? `${images} 张图 × 每张 ${repeats} 次 = ${count(decisions)} 次判断。老师答对 ${correct} 次。`
-    : `${images} images × ${repeats} ${repeats===1?'pair':'pairs'} each = ${count(decisions)} decisions. The teacher got ${correct} right.`
+    ? `${images} 张图 × 每张 ${repeats} 次 = ${count(decisions)} 次判断。参照分类器答对 ${correct} 次。`
+    : `${images} images × ${repeats} ${repeats===1?'pair':'pairs'} each = ${count(decisions)} decisions. The reference classifier got ${correct} right.`
 
   const errors = {}
   const cards = panel.querySelectorAll('[data-arm]')

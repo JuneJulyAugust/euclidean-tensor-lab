@@ -1,6 +1,10 @@
 ## Exercise · Can a row change sides without losing ink?
 
-Look at the third row of the first handwritten zero. The list `gap` contains the seed 0 full linear model's weights for class 0 minus those for class 2, rounded to five decimals. A positive dot product favors 0. The model divides each pixel count by 16. Predict which shift changes the sign. Run the code, then print `terms` inside the loop to track the pixel with count 15.
+This [archived exercise](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/data/optdigits/README.md) uses a different handwritten digit dataset. Each image has $8\times8$ blocks. One block contains $4\times4=16$ pixels, so a count of 15 means 15 of those 16 pixels carry ink.
+
+Take the third row of the first zero. The linear model trained with seed 0 assigns a weight to each block for each class. Subtract the weights for digit 2 from those for digit 0 and round to five decimals to get `gap`. Divide each count by 16, multiply by the matching weight difference and add. That sum is the dot product of the two lists. A positive result favors 0.
+
+Both ends of the row are empty, so shifting one place in either direction preserves all the ink. Which shift changes the sign? Run the code, then add `print(terms)` inside the loop to follow the block with count 15.
 
 ```python
 row = [0, 3, 15, 2, 0, 11, 8, 0]
@@ -16,7 +20,7 @@ for pixels in (row, left, right):
 
 <details><summary>Follow the largest pixel</summary>
 
-All three rows contain 39 marked pixels. The row contributes $+2.092$ to the original score difference, $-0.128$ after a left shift and $+1.272$ after a right shift. Moving left puts the count 15 under weight $-0.11589$ instead of $1.00619$. Its contribution falls from about $+0.943$ to $-0.109$.
+The counts always sum to $3+15+2+11+8=39$. The contributions to the gap between 0 and 2 are $+2.092$, $-0.128$ and $+1.272$ points in order. Shifting left moves the count of 15 from the third position to the second. Its contribution changes from $15\times1.00619/16\approx0.943$ to $15\times(-0.11589)/16\approx-0.109$.
 
 This one row now favors 2 over 0. The final prediction also depends on the other seven rows, the biases and all eight remaining classes.
 

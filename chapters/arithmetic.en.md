@@ -1,4 +1,6 @@
-A table contains 9.25 where we wanted 1. The difference is 8.25. If a memory keeps only the remainder after division by 8, it returns 1.25, just 0.25 above the target. One question in arithmetic tensor geometry is how much of the geometric cost of sharing information survives when both kinds of error are allowed.
+If the target is 1, why might a table contain 9.25? Keeping the remainder on division by 8 gives $9.25-8=1.25$. The readout misses the target by just 0.25.
+
+Now suppose several sites must share one label. Could rounding and removing whole multiples let us use much shorter wires? To understand the bound in the manuscript, first separate the error that can be large from the one that must stay small.
 
 ## 1. Read a number from five bits
 
@@ -41,7 +43,7 @@ $$
 Y=Z+G+L,\quad 1=9.25-8-0.25.
 $$
 
-Allow $b$ fractional bits and $q$ integer bits. Each entry of $Z$ is an integer multiple of $2^{-b}$. One wrap spans $2^{b+q}$ grid steps, so each entry of $G$ is a multiple of $2^{b+q}2^{-b}=2^q$. The paper allows any such correction, however large. The residuals follow a different accounting rule.
+Take integers $b\ge 0$ and $q\ge 1$. Allow $b$ fractional bits and $q$ integer bits. Each entry of $Z$ is an integer multiple of $2^{-b}$. One wrap spans $2^{b+q}$ grid steps, so each entry of $G$ is a multiple of $2^{b+q}2^{-b}=2^q$. The paper allows any such correction, however large. The residuals follow a different accounting rule.
 
 $$
 \varepsilon=\frac{\lVert L\rVert_F}{\lVert Y\rVert_F},\qquad
@@ -60,11 +62,13 @@ $$
 \end{aligned}
 $$
 
-If the same fraction of cells keeps this error, the relative error persists. Now make the target larger while keeping just one wrong cell.
+Both entries are off by one quarter, and the error is a quarter of the target size. What happens if the table grows a hundredfold but just one entry is wrong?
 
 ## 3. Does the cost of copying a bit disappear?
 
-Put a bit at each vertex of an equilateral triangle of side 1. Require all three bits to agree. In the target table only entries $000$ and $111$ are 1. All others are 0. Sharing this bit among the three vertices costs half the perimeter, or $3/2$.
+A bit is either 0 or 1. Put one bit at each vertex of an equilateral triangle of side 1. To test whether the three bits agree, make a table with three indices. Among eight entries, only $000$ and $111$ contain 1. The other six contain 0.
+
+By the [planar rule for shared labels](https://junejulyaugust.github.io/euclidean-tensor-lab/en/chapter-04.html#step-5), the geometric cost of this shared bit is half the perimeter, $(1+1+1)/2=3/2$. This quantity gives a lower bound. Whether one can actually build the table for that cost is a separate question.
 
 Repeat the construction independently $n$ times, written $Y^{\otimes n}$. Each vertex now has an $n$-bit string. The table contains a 1 whenever all three strings agree, giving exactly $2^n$ ones. Its size under our rule is $\sqrt{2^n}$.
 
@@ -83,7 +87,7 @@ for n in (1, 4, 8, 16, 32):
 
 The first two columns give the copy count and the magnitude of the modular correction. The last two give $b_n/q_n$ and the relative error. At $n=16$ the correction has reached 262,144 while the relative error is only $0.0009765625$. The discrepancy at one entry stayed fixed. The denominator grew.
 
-## 4. What the paper establishes
+## 4. Which assumptions does the bound need?
 
 [Theorem 1.1 and Corollary 1.2 in OpenAI's Arithmetic tensor geometry](https://mathcommunity.github.io/oai-math-revised/papers/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=3) concern shared labels at a fixed set of points in a plane. Here is the equilateral triangle case. Write
 
@@ -93,13 +97,13 @@ $$
 
 Keep the grid and divisibility conditions above. Require both $b_n/q_n$ and the relative error to tend to zero. We must also specify how to construct $Z_n$. For each term, place independent wires between pairs of points, then let each point apply a linear map to its own data. Add the resulting terms. If there are $m_n$ terms, require $\log_2(m_n)/n$ to tend to zero. For example, $n^2$ terms qualify, while $2^n$ do not.
 
-Each wire costs its length times the base-two logarithm of the number of possible labels. Add the wire costs within each term, then call the largest of these sums $C_n$. The corollary gives
+Each wire costs its length times $\log_2 d$ for $d$ possible labels. For example, a wire of length 2 carrying one of 8 labels needs 3 bits and costs $2\times3=6$. Add the wire costs within each term. If three terms cost 6, 8 and 5, take their maximum 8 and call it $C_n$. The corollary in the manuscript gives this lower bound on the maximum
 
 $$
 C_n\geq \frac{3n}{2}-o(n).
 $$
 
-Here $o(n)$ is a quantity that tends to zero after division by $n$. Suppose we could keep every term at 1.4 per copy. That would save 0.1 per copy. Over $n$ copies the saving would reach $0.1n$. Dividing $0.1n$ by $n$ leaves 0.1, so the bound rules out this sustained saving. The code checks the error conditions. The cost bound comes from the proof in the paper. The [formalization notes](https://github.com/openai/math/blob/main/lean/docs/382.md#scope) place the general tensor bounds outside the Lean comparison targets for this family.
+Here $o(n)$ is a quantity that tends to zero after division by $n$. Suppose we could keep every term at 1.4 per copy. That would save 0.1 per copy. Over $n$ copies the saving would reach $0.1n$. Dividing $0.1n$ by $n$ leaves 0.1, so the bound rules out this sustained saving. The code shows a few finite cases. The formula shows why the error vanishes. The cost bound comes from the preprint. The [formalization notes](https://github.com/openai/math/blob/main/lean/docs/382.md#scope) place the general tensor bounds outside the Lean comparison targets for this family.
 
 ### Why does the number of summands matter?
 

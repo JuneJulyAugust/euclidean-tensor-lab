@@ -1,8 +1,10 @@
-Four primes occur up to 10, namely 2, 3, 5 and 7. There are 25 up to 100. Given a much larger cutoff, how precisely can we describe the distribution of primes? The Riemann hypothesis turns a question about **the size of the error** into a geometric one. Do certain points in the complex plane all lie on one vertical line?
+Counting primes up to 10 gives four answers, 2, 3, 5 and 7. Another way to count gives a score of 7.832. What does that number measure? Start by asking why 8 earns points and 6 earns none. The Riemann hypothesis connects the error in this score to a vertical line in the complex plane.
 
 ## 1. Count primes together with prime powers
 
 A prime is an integer greater than 1 with just two positive divisors, 1 and itself. Try a different count. Give a prime $p$ a score of $\ln p$. Its square, cube and each higher power get that same score. The natural logarithm $\ln p$ asks which power of $e\approx2.71828$ equals $p$.
+
+Since $8=2^3$ uses the same prime three times, it earns $\ln 2$ points. The product $6=2\times3$ mixes two primes and earns zero. Count each prime itself as its first power.
 
 | Prime | Powers up to 10 | Score |
 |---|---|---|
@@ -21,7 +23,7 @@ $$
 \end{aligned}
 $$
 
-The number 2520 is the least common multiple of 1 through 10. To be divisible by every one of them, it needs the largest listed power of each prime. Those powers also suffice. Check this in code.
+The **least common multiple** of 1 through 10 is the smallest positive integer divisible by every one of them. Divisibility by 8 requires three factors of 2. Divisibility by 9 requires two factors of 3. We also need a 5 and a 7. These already cover all the other numbers. For instance, 6 needs just one 2 and one 3. This explains why multiplying the highest powers in the table gives exactly 2520.
 
 ```python
 from math import lcm, log
@@ -40,7 +42,7 @@ The columns give the cutoff, the factor by which the least common multiple grew 
 
 ## 2. How an infinite sum encodes primes
 
-Multiply two series. The first lists reciprocal squares of powers of 2, the second those of 3.
+Our first count took the highest power of each prime below a fixed cutoff. Can we put **all** powers of **all** primes into a single formula? Adding the powers directly would make the total grow without bound. Try taking reciprocal squares. The first series uses powers of 2 and the second uses powers of 3.
 
 $$
 \begin{aligned}
@@ -72,6 +74,8 @@ The zeta function also has a [unique analytic continuation](https://dlmf.nist.go
 
 **The classical Riemann hypothesis** says each of these other zeros has $a=1/2$. For example, $0.6+10i$ lies inside the strip but to the right of the line. The hypothesis rules it out as a zero. We chose 10 only to illustrate the coordinates.
 
+Why extend the function? Even at the real point $s=1/2$ on the line, term $n$ of the original series is $1/\sqrt n$. Each of the first $N$ terms is at least $1/\sqrt N$, so their sum is at least $\sqrt N$ and grows without bound. A question about zeros here needs the continued function.
+
 
 ## 4. How the real part affects the counting error
 
@@ -97,6 +101,8 @@ $$
 
 Choose $\varepsilon$ first, then $C$. For example, at $\varepsilon=0.01$ the same $C$ must work for every $x$ beyond some threshold. Testing up to 100 cannot decide this.
 
+To read the bound, suppose for illustration that $C=2$, $\varepsilon=0.01$ and $x=10{,}000$ is in range. The allowed error is $2\times10^{2.04}\approx219.3$ points. The statement supplies neither this particular constant nor a promise that this example is in range.
+
 ## 5. Why the two bounds in the contradiction collide
 
 Follow the [manuscript’s argument for the classical case](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L598-L648). We mark three substantial imported results. We can check the logical deductions from them here.
@@ -118,6 +124,8 @@ E\ge cA-r(A)>cA-cA/2=cA/2.
 $$
 
 For $A>2/c$ the right side exceeds 1. The “every family” of step 3 includes the family from step 4. The **same excess** would have to be both below 1 and above 1. The assumption leading to the contradiction was a zero off the line.
+
+Back to 8 and 6. We can now compute the score one integer at a time. The link from score error to zeros uses the equivalence cited in section 4. The contradiction also depends on the prime estimate, arithmetic bound and geometric construction in the manuscript. Comparing the bounds establishes the last step of that argument.
 
 ## 6. Verification scope and exercise
 

@@ -2,6 +2,16 @@
 function findings(t) {
   return [
     {
+      tag:'v0.10.0', date:'2026-12-30', topic:t("Transformer · 复查顺序","Transformer · Review order"),
+      title:t("压缩注意力后，怎样筛出预测发生变化的图片？","Which images change predictions when attention is compressed?"),
+      meaning:t("我们把单头视觉 Transformer 的注意力分数表压缩到秩 4。第一次测试用的是 10,000 张 MNIST 手写数字图，其中 192 张在压缩前后的预测不同。怎样优先选出这些图？我们把压缩前后的注意力输出按不同比例混合，据此估计哪些图片在压缩后最可能被识别成另一个数字。每种方法都选 200 张复查。当压缩后的输出占一半时，192 张中有 172 张入选。占四分之三时，入选的有 <strong>183 张</strong>。","Compressing a single-head vision Transformer’s attention scores to rank four changed its predictions on 192 of 10,000 MNIST images in the first run. We mixed the original and compressed attention outputs to estimate which predictions would change. Each method selected 200 images for review. Raising the share of compressed output from half to three quarters increased the number of changes on the list from <strong>172 to 183 of the 192</strong>."),
+      evidence:t("三次训练都使用同一万张测试图。压缩前后共有 611 次预测不同，涉及 539 张图片。把压缩后输出的占比设为四分之三，三份复查名单合计包含其中的 557 次，涉及 497 张图片。","Across three runs on the same 10,000 images, 611 predictions changed on 539 distinct images. With the three-quarter mix, the lists covered 557 of those changes on 497 distinct images."),
+      limit:t("复查顺序不影响分类准确率。第一次测试时，原模型认对 9,524 张，压缩后认对 9,488 张。计算中间分数也需要处理全部图片，尚未验证能节省时间。","Review order does not affect classification accuracy. In run 1, correct predictions fell from 9,524 to 9,488 after compression. Computing intermediate scores for every image has no demonstrated time saving."),
+      links:[['attention-late.html#comparison',t('动手比较','Compare runs')],
+        ['attention-late.html#step-1',t('从一张图看起','Start with one image')]],
+      data:'attention_late.csv'
+    },
+    {
       tag:'v0.9.0', date:'2026-12-30', topic:t("全连接网络 · 亮度变化","Dense networks · Pixel edits"),
       title:t("每个像素最多变一个灰度级，手写的 7 还会被识别成 7 吗？","Can a one-level change per pixel turn a 7 into a 0?"),
       meaning:t("两种二分类器都用全连接网络的 64 个特征和一个额外特征来区分 0 和 7。它们拟合线性分类器的分差时，对不同行同时亮起的重视程度不同。在 3767 号图上，两者都认出了 7。每个像素最多变一个灰度级，<strong>只有行间权重减半的分类器可能把它误识别成 0</strong>。","Two classifiers use 64 dense network features and one extra feature to distinguish 0 from 7. They weight shared row patterns differently when fitting a linear classifier’s score gap. Both recognized the 7 in image 3767. With up to one gray level of change per pixel, <strong>only the half-weight fit could switch to 0</strong>."),

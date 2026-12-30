@@ -1,4 +1,4 @@
-The equations $1+80=81$ and $3+125=128$ use exactly the same prime numbers. In both equations you encounter only $2$, $3$ and $5$ when you factor all three numbers. If someone handed you just that list, could you put an upper bound on the sum?
+Factor all three numbers in $1+80=81$ into primes. Write down each prime just once. The list is 2, 3 and 5. For $3+125=128$ the list stays the same while the sum rises from 81 to 128. If the two addends share no prime factor, can the sum grow without limit on a fixed list?
 
 ## 1. Delete repeated factors
 
@@ -65,6 +65,8 @@ With $c\le300$, six triples pass the strict test. The first is $1+8=9$. Here $9^
 
 ## 3. Read the quantifiers in the abc conjecture
 
+Our proposed bound was too small. Can a single multiplier repair it? If we could choose a fresh multiplier after seeing each sum, we could just use $c$ itself. The abc conjecture specifies the order of the choices.
+
 First choose **any** positive real $\varepsilon$. Then choose **one** constant $K_\varepsilon$ that works for **every** admissible triple, however large.
 
 $$
@@ -74,6 +76,8 @@ $$
 At $\varepsilon=1/5$, the second opening example alone forces $K_\varepsilon\ge128/30^{1.2}\approx2.161$. No finite sweep tells us that its largest ratio works beyond the search limit. If the prime list is fixed, $R$ is fixed, so the inequality answers the opening question.
 
 [OpenAI's December 2026 manuscript](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L113-L158) gives an explicit threshold beyond which the multiplier one suffices. The stated threshold involves six nested powers of two. [Family 383's Lean documentation](https://github.com/openai/math/blob/main/lean/docs/383.md#scope) reports the integer bound and, for rational $\varepsilon>0$, an algorithm computing the least multiplier to any precision. Computability gives no assurance that the full search will finish on an ordinary computer. The program here only searches up to the chosen limit.
+
+[Andrew Sutherland’s verification log](https://math.mit.edu/~drew/abc/) reports checks on four formal statements, including integer abc. Lean is software that checks formal derivations step by step. These checks passed for the encoded statements at the recorded revision. Matching the definitions to the manuscript remains a separate question.
 
 ### Why keep that tiny positive exponent?
 
@@ -95,7 +99,9 @@ For the last line multiply the strict inequality by $2^{j+1}$ and divide by $3R$
 
 ## 4. Where does tensor geometry enter?
 
-The [direct proof](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L552-L631) asks what would happen if violations persisted at many widely separated sizes. Here is one step, with the arithmetic details suppressed. Put one special block $C$ among copies of a background block $U$. With three positions the possibilities are $CUU$, $UCU$ and $UUC$. Each string denotes a tensor product. Only one site initially records which position is special.
+The [manuscript’s direct argument](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L552-L631) assumes that violations occur at many widely separated scales. It encodes their arithmetic constraints in multidimensional tables. Consider one simplified check.
+
+Let $C$ be the table to identify and $U$ an ordinary table. Three tables can be arranged as $CUU$, $UCU$ or $UUC$. Pick an entry from each and multiply the three values. The larger table indexed by all these choices is a tensor product.
 
 There are two meanings of position here. One is a slot $k$ in the string. The other concerns the sites that possess its label. Initially only one site knows $k$. Two other sites share a guess $j$. The ideal test asks whether $j=k$.
 
@@ -107,7 +113,9 @@ There are two meanings of position here. One is a slot $k$ in the string. The ot
 
 In row two only $j=2$ passes. After that test all three sites carry 2. The difficult part is building this test from arithmetic relations using the allowed linear operations.
 
-Two other sites share a trial position. A carefully constructed linear test ideally keeps only a matching position. Now three sites agree on the same label. After accounting for errors and the cost of supplying the trial label, geometry forces a gain growing like the logarithm of the number of positions. Estimates taken across primes bound the same gain by a constant. The conflict rules out the proposed list. Locating the last possible exception needs an additional [effective argument on the line](https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L329-L346).
+Three possible locations require three distinct labels. Eight locations would require three bits because $2^3=8$. With $m$ locations the information in the label grows like $\log_2 m$.
+
+The manuscript still needs to show that sharing the label with one more site costs this much geometrically after accounting for errors and the guess already shared by two sites. Arithmetic estimates across primes give a constant upper bound on the same increase. The conflict rules out such long sequences of violations. Bounding the size of the last possible violation requires an [effective estimate for a line with three marked points](https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L329-L346).
 
 ## Exercise · What did the program establish?
 

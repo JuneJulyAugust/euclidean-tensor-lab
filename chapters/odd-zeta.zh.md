@@ -1,4 +1,6 @@
-把 $1+1/8+1/27+1/64+\cdots$ 加起来。算到第 15 项时，计算器显示约 $1.199978$。如果一直加下去，结果会不会恰好是 $1.2$？再算一项就能回答。
+计算器把 $1+1/8+1/27+1/64+\cdots$ 的前 15 项加起来，显示约 $1.199978$。一直加下去，会不会恰好等于 $1.2$？再加一项就能排除这个猜测。
+
+还有一个难得多的问题。如果允许把这个和、圆周率以及其他类似的和相乘、相加，能否凑出一个精确的等式？先从计算器能回答的问题开始。
 
 ## 1. 用精确计算排除一个猜测
 
@@ -46,17 +48,17 @@ print("gap =", total - candidate)
 
 ## 2. 为什么会想到圆周率
 
-欧拉公式给出 $\zeta(2)=\pi^2/6$。因此把 $(\pi,\zeta(2))$ 代入多项式 $6y-x^2$，结果恰好是零。更一般地，每个正偶数处的 ζ 函数值，都是 $\pi$ 相应次幂的有理数倍。
+这里引用[欧拉关于偶数点的公式](https://dlmf.nist.gov/25.6#i)。它给出 $\zeta(2)=\pi^2/6$。两边乘 6，再把 $\pi^2$ 移到左边，就有 $6\zeta(2)-\pi^2=0$。也就是说，把 $x=\pi$、$y=\zeta(2)$ 代入多项式 $6y-x^2$，结果恰好是零。每个正偶数处的 ζ 函数值都是 $\pi$ 的相应次幂的有理数倍。
 
-[研究奇数处 ζ 函数值的论文](https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/build/main.tex#L98-L114)对下面这组数给出了不同的结论。
+把 2 换成 3，是否还有类似的公式？[关于奇数点 ζ 值的预印本](https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/build/main.tex#L98-L114)提出的证明涉及下面整个列表。
 
 $$
 \pi,\quad\zeta(3),\quad\zeta(5),\quad\zeta(7),\quad\ldots
 $$
 
-这些数**在代数数域上联合代数无关**。从中任取有限个不同的数，代入任何系数都是代数数的非零多项式，结果都不可能为零。这里的代数数指某个非零整系数多项式的根，例如 $\sqrt2$ 或 $3/5$。
+手稿的结论称为**在代数数上联合代数无关**。代数数就是非零整系数多项式的根。例如 $\sqrt2$ 满足 $x^2-2=0$，而 $3/5$ 满足 $5x-3=0$。现在从列表里任取有限个不同的数，每个数对应一个变量。手稿断言，任何系数为代数数、化简后还剩至少一项的多项式，代入这些数后都不会等于零。
 
-例如，不存在代数数 $c$ 使得 $\zeta(3)=c\pi^3$。这个结论仍然允许使用其他种类的函数或额外常数构成的关系。它也没有给出近似公式的数值误差下界。
+例如，若 $\zeta(3)=c\pi^3$，则多项式 $y-cx^3$ 在 $x=\pi$、$y=\zeta(3)$ 时就等于零。因此这个结论排除了所有代数数 $c$。它没有说明一个近似公式的误差至少有多大。
 
 ## 3. 为什么代码要把和平方
 
@@ -104,7 +106,7 @@ $$
 
 [为什么还要确定整族点的范围？](https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/build/main.tex#L246-L281) 看 $P(x,y)=y-x^2$。点 $(1,1)$ 使它为零，所有 $(t,t^2)$ 也都使它为零。即使知道无穷多个点都满足等式，仍可能只看到一条曲线。若证明要求这个等式对整个平面成立，取 $(0,1)$ 就得到 $1-0=1$，等式立即失败。原文先把数值关系推到算术变换产生的全部点上，再证明这一族点足够大，最后用这些积分的代数结构排除额外关系。这个平面例子说明了第二步的必要性。
 
-**截至 2026 年 12 月 29 日的证明状态。** [OpenAI 目录](https://github.com/openai/math/blob/main/lean/docs/382.md#scope)列出了联合代数无关和多重 ζ 值基定理的 Lean 证明。[形式化命题](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/HoffmanBasis.lean#L47-L62)包含 $\pi$ 和从 3 开始的所有正奇数处的 ζ 函数值。运行有限求和代码只能检查初等的求和分解。
+**怎样核对这一结论？** [OpenAI 第 382 组说明](https://github.com/openai/math/blob/main/lean/docs/382.md#scope)将联合代数无关列入 Lean 形式化结果。[具体命题](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/HoffmanBasis.lean#L47-L62)包含 $\pi$ 和从 3 开始的所有正奇数处的 ζ 值。Lean 按形式化定义检查推导。本页程序只核对了有限和的分解以及它超过 $6/5$ 的那一步，没有运行这份形式化证明。
 
 ## 练习 · 再加一个数会怎样
 

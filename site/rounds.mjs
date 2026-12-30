@@ -32,10 +32,10 @@ export function round(t,slug) {
     title:t('检查 200 张，能覆盖多少次预测变化？','How many changes can 200 checks catch?'),
     description:t('左边是名单内预测发生变化的图片数，右边是所有测试图中预测发生变化的图片数。','Each fraction counts changes found out of all changes in that run. Each list contains 200 images.'),
     labels:[t('起点斜率','From the start'),t('中点斜率','From halfway')],
-    image:digit('attention_path',t('959 号是 4。第三次训练中，压缩前预测为 9，压缩后预测为 4。中点名单把它排在第 176 位。','Image 959 is a 4. In run 3 the model changed from 9 to 4. The midpoint list put it at rank 176.')),
+    image:digit('attention_path',t('959 号是 4。第三次训练中，压缩前预测为 9，压缩后预测为 4。按中点斜率排序，它排在第 176 位。','Image 959 is a 4. In run 3 the model changed from 9 to 4. The midpoint list put it at rank 176.')),
     runs:reviewCounts('attention_midpoint',['start_rank','mid_rank']).map(({values,total})=>{
       const extra = values[1]-values[0], missed = total-values[1]
-      return {values,total,note:t(`中点法多覆盖 ${extra} 次，仍漏掉 ${missed} 次。`,`Starting halfway caught ${extra} more changes and still missed ${missed}.`)}
+      return {values,total,note:t(`中点斜率法比起点斜率法多覆盖 ${extra} 次，仍漏掉 ${missed} 次。`,`Starting halfway caught ${extra} more changes and still missed ${missed}.`)}
     })
   }
   if (slug==='probe-half') return {
@@ -78,6 +78,20 @@ export function round(t,slug) {
       const [full,half] = ['full','half'].map(key=>sum(key+'_correct_can_flip'))
       return {values,note:t(`其中原来识别正确、调整亮度后可能出错的判断，完整权重有 ${full} 次，减半后有 ${half} 次。`,`Of the initially correct decisions, ${full} at full weight and ${half} at half weight could become errors.`)}
     })
+  }
+  if (slug==='attention-late') {
+    const middle = reviewCounts('attention_secant',['secant_rank'])
+    const slope = reviewCounts('attention_midpoint',['mid_rank'])
+    return {
+      title:t('每次检查 200 张图，哪种排序遗漏更少？','Which ranking misses fewer changes in 200 checks?'),
+      description:t('左侧数字是复查名单中预测有变化的图片数。右侧数字是这次测试的全部预测变化数。','The first number counts changes inside each list. The second counts all changes in the run.'),
+      labels:[t('在 50% 处读分','Read at 50%'),t('在 75% 处读分','Read at 75%'),t('使用中点斜率','Midpoint slope')],
+      image:digit('attention_path',t('959 号图写的是 4。第三次训练时，压缩纠正了原模型的错误。75% 处的估计把这张图排在第 213 位，未进入复查名单。','Image 959 is a 4. Compression fixed the original error in run 3. The 75% estimate ranked it 213th, outside the review list.')),
+      runs:reviewCounts('attention_late',['late_rank']).map(({values:[late],total},i)=>{
+        const early = middle[i].values[0], bound = Math.min(total,200)
+        return {values:[early,late,slope[i].values[0]],total,note:t(`受 200 个名额和实际变化数限制，最多可覆盖 ${bound} 张。75% 处的估计比这个上限少 ${bound-late} 张。`,`At most ${bound} changes fit in 200 checks for this run. The 75% reading fell short by ${bound-late}.`)}
+      })
+    }
   }
   throw new Error('Unknown comparison '+slug)
 }

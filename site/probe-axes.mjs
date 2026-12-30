@@ -22,7 +22,7 @@ export function axisPanel(t) {
     </div>
     <p id="axis-total" aria-live="polite"></p>
     <strong>${t('分差的均方根误差（分）','Root mean squared gap error (points)')}</strong>
-    <p>${t('蓝条越短，分差越接近老师。每次从零画到这四组的最大误差。','Shorter bars mean a closer fit to the teacher’s score gap. The scale runs from zero to the largest of these four errors.')}</p>
+    <p>${t('蓝条越短，估计分差越接近参照分类器的分差。每次从零画到这四组的最大误差。','Shorter bars mean a closer fit to the reference classifier’s score gap. The scale runs from zero to the largest of these four errors.')}</p>
     <div class="axis-grid">
       ${arms.map(([method,letter,name])=>`<div data-arm="${method}">
         <strong><span>${letter}</span> ${name}</strong>
@@ -33,7 +33,7 @@ export function axisPanel(t) {
         </dl>
       </div>`).join('')}
     </div>
-    <p>${t('一致数按老师的选择计，答对数按真实标签计。每组都保留对角线。','Agree counts matches to the teacher’s choice. Correct counts matches to the true label. All four fits keep the diagonals.')}</p>
+    <p>${t('“一致”统计与参照分类器预测相同的次数，“答对”统计预测符合真实标签的次数。每组都保留对角线。','Agree counts matches to the reference classifier’s choice. Correct counts matches to the true label. All four fits keep the diagonals.')}</p>
     <fieldset>
       <legend>${t('恢复哪一侧的关系？','Which relationships should we restore?')}</legend>
       <label><input type="radio" name="restore" value="row" checked> ${t('行与行','Rows')}</label>

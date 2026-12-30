@@ -1,10 +1,10 @@
-Which extra reading should a network buy? Choosing templates with row and column statistics from training images reduced test score-gap error in all 135 MNIST comparisons. When we treated all pixel changes equally, the worst direction got worse in every comparison. Start with the pair 0 and 7.
+Can 64 readings from a dense network plus one extra reading reproduce the score gap between 0 and 7 from a full linear classifier? We compared two ways to fit the extra template. One treats all pixel directions equally. The other weights errors using rows and columns that light up together in training images. **Over 45 digit pairs and three runs, weighting reduced gap error in all 135 groups, but 28 groups had more incorrect predictions.**
 
 ## 1. Which part is missing?
 
-The 64 readings cannot distinguish the two synthetic images in the [last lesson](bounds.html). Now add one rank-one template, stored as two lists of 28 numbers. To study the readings, take them before negative values are clipped, subtract each fixed neuron bias and fit a new linear output. The [hidden layer experiment](network.html) reports the original network.
+In the [previous lesson](bounds.html), 64 neurons could not distinguish two synthetic images. Keep their 64 learned templates. Read each neuron before it clips negative values to zero and subtract its fixed bias. Each of these 64 readings sums products of matching template entries and pixels. The new template uses two lists of 28 numbers. Entry $i,j$ multiplies number $i$ of one by number $j$ of the other, so its rank is at most one. A weighted sum of the readings gives a new linear classifier. See the [hidden layer experiment](network.html) for the original nonlinear network.
 
-Compare just 0 and 7. Use the full linear classifier as the teacher. We want the gap $f(X)=\langle G,X\rangle+b$. Subtract the higher digit from the lower one, giving $G=W_0-W_7$. This reverses the previous sign and preserves lengths. Keep the bias difference $b$ unchanged.
+The reference classifier learns a separate full template of 784 weights for each digit. For 0 versus 7, subtract the score for 7 from the score for 0. The target gap is $f(X)=\langle G,X\rangle+b$, where $G=W_0-W_7$ and the angle brackets sum products of matching entries. This reverses the previous sign and preserves lengths. Keep the bias difference $b$ unchanged.
 
 Approximate $G$ as closely as possible with the first 64 templates. Call the residual $R$. Part of a new template $A$ may already be obtainable. Remove that part to get the new direction $N$. If the old reading knows only the top left and the new template has first row $(1,1)$ and zeros below, it reads the sum of the two top entries. Subtract the old reading and all we gain is the top right.
 
@@ -63,9 +63,9 @@ In [lines 58–80 of the experiment](https://github.com/JuneJulyAugust/euclidean
 
 </details>
 
-If geometric distance tracks digit recognition well, shorter residuals should lead to more agreement. For seed 0 the test set contains 2,008 zeros and sevens. Alternating reduces the leading method’s residual length from 4.1992 to 4.1170. Yet agreement falls from 1,985 to 1,984.
+If template distance predicts agreement, reducing that distance by alternating the updates should increase agreement with the reference classifier. Consider the 2,008 zeros and sevens at seed 0. Residual length fell from 4.1992 with the leading term to 4.1170 with alternating updates, yet the number of matching predictions fell from 1,985 to 1,984.
 
-Ten digits give $10×9/2=45$ unordered pairs. We choose a separate extra template for each pair. Match each linear teacher to the hidden network with the same seed. This gives $45×3=135$ comparisons. In the [first round](data/probe_runs.csv), residual lengths fell in all 135. Agreement rose in 68, held in 16 and fell in 51.
+Ten digits give $10×9/2=45$ unordered pairs. We choose a separate extra template for each pair. Match each linear reference classifier to the hidden network with the same seed. This gives $45×3=135$ comparisons. In the [first round](data/probe_runs.csv), residual lengths fell in all 135. Agreement rose in 68, held in 16 and fell in 51.
 
 ## 3. Which changes matter?
 
@@ -90,7 +90,7 @@ L^\mathsf{T}(uv^\mathsf{T})K
 =(L^\mathsf{T}u)(K^\mathsf{T}v)^\mathsf{T}.
 $$
 
-The transform changes each vector separately. Its inverse does the same. Transform the teacher and old templates, recompute the closest point and extra template, then return to the original coordinates. The new reading still takes only two vectors. The original 64 measurements remain usable because linear combinations of old templates retain their coefficients under the transform.
+The transform changes each vector separately. Its inverse does the same. Transform the reference gap template and old templates, recompute the closest point and extra template, then return to the original coordinates. The new reading still takes only two vectors. The original 64 measurements remain usable because linear combinations of old templates retain their coefficients under the transform.
 
 </details>
 
@@ -100,7 +100,7 @@ Two $28×28$ tables summarize pixel relationships. Recording every pair of pixel
 
 After round one we fixed two criteria. Compare five alternating sweeps in both cases, changing only the row and column weighting. Every seed must reduce pooled score-gap error and increase agreement. Each seed uses models trained for five epochs on 60,000 images. Test images do not enter the moments. We had seen the first round of test results when choosing this comparison.
 
-Suppose the teacher scores 7 and 0 at 5 and 2, and the imitator gives 4 and 2. The gap error is $(5-2)-(4-2)=1$. If another error is $-2$, square both, average and take the square root to get $\sqrt{(1+4)/2}\approx1.581$. This is root mean square error in score units.
+Suppose the reference classifier gives 0 and 7 scores of 5 and 2, and the new classifier gives 4 and 2. The gaps are $5-2=3$ and $4-2=2$, so the gap error is $3-2=1$. If another image has error $-2$, square both errors, average them, then take the square root to obtain $\sqrt{(1+4)/2}\approx1.581$. This is root mean squared error in score units.
 
 For seed 0 on 0 versus 7, alternating gives a squared error sum of 46,650.36. Divide by 2,008 and take the square root to get about 4.820. Weighting gives a squared error sum of 689.84. Again divide by 2,008 before taking the square root to obtain about 0.586.
 
@@ -134,19 +134,19 @@ For seed 0, test gap error fell from 2.039 unweighted to 0.993 with only the dia
 
 All three seeds met both criteria again. Four pairs lost agreement and 22 lost correct answers. The holdout images were excluded from this round of training but were used in the original models. They do not constitute new external data.
 
-**Recognize all ten digits at once.** Pairwise agreement cannot measure ten-way accuracy. Build a separate classifier. Subtract the [mean template](research.html) and keep the teacher biases. Share the 64 old readings and give each class one private rank-one reading, making $64+10=74$ total. Each class uses its 65 scores and we take one overall winner.
+**Recognize all ten digits at once.** Pairwise agreement cannot measure ten-way accuracy. Build a separate classifier. Subtract the [mean template](research.html) and keep the reference classifier biases. Share the 64 old readings and give each class one private rank-one reading, making $64+10=74$ total. Each class uses its 65 scores and we take one overall winner.
 
-For seed 0 the weighted model corrected 70 teacher mistakes but lost 107 correct answers. This gives $9245+70-107=9208$ correct. The [ten-way records](data/probe_ten.csv) give these counts.
+For seed 0 the [ten-way records](data/probe_ten.csv) show 9,245 correct predictions out of 10,000 for the reference classifier. The weighted alternating fit corrected 70 errors but also introduced 107, giving $9245+70-107=9208$ correct.
 
 | Of 10,000 | 0 | 1 | 2 |
 |:--|--:|--:|--:|
-| Teacher | 9245 | 9243 | 9257 |
+| Reference | 9245 | 9243 | 9257 |
 | Alternating | 8706 | 8954 | 8985 |
 | Weighted 64 | 9139 | 9145 | 9170 |
 | Weighted lead | 9180 | 9176 | 9189 |
 | Weighted fit | 9208 | 9223 | 9205 |
 
-Weighted alternating beat weighted leading each time and fell short of the teacher each time. The original nonlinear 64-neuron network did better, with 9,622, 9,654 and 9,605 correct. This study concerns preserving an existing scoring function. The evaluation reconstructs full weights for inspection. It does not measure hardware speedups.
+Weighted alternating beat weighted leading each time and fell short of the reference classifier each time. The original nonlinear 64-neuron network did better, with 9,622, 9,654 and 9,605 correct. This study concerns preserving an existing scoring function. The evaluation reconstructs full weights for inspection. It does not measure hardware speedups.
 
 ## 6. What can you reproduce?
 

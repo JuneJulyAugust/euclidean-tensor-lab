@@ -1,8 +1,8 @@
 <h2 id="pixels">1. Why did this seven score 9.166?</h2>
 
-Select the seven in the strip and choose “Full”. This is test image 0. Its label is the answer supplied with the dataset. The model sees only $28\times28=784$ pixels, from black at 0 to white at 255. Dividing each number by 255 puts brightness between 0 and 1.
+Select the handwritten 7 in the strip and choose “Full”. This is image 0 in the MNIST test set. Its label is 7, the digit the writer drew. The full linear classifier receives only the $28\times28=784$ pixels. Each ranges from black at 0 to white at 255. Dividing by 255 puts each intensity between 0 and 1.
 
-Give each candidate digit a **template** of the same shape as the image. Each number in it is a weight that tells us how much the corresponding pixel contributes to this digit. Positive weights add points and negative ones subtract points. Start with the template for 7.
+The linear classifier has a **template** the same size as the image for each digit from 0 to 9. Each entry is a weight. Multiply a pixel’s intensity by its weight to find its contribution to the score. Positive weights add points and negative weights subtract them. Add all 784 contributions and a fixed starting score to get the score for one digit. Start with the template for 7.
 
 Count rows and columns from zero. The first seven rows are black. The first ink appears at row 7, column 6. An orange square marks the selected pixel. Its trained weight is about 0.233001.
 
@@ -154,7 +154,7 @@ Count multiplications for one candidate digit on one image, with brightness alre
 
 Rebuilding all the weights for each image as this page does takes four multiplications per cell, plus one to multiply the combined weight by brightness. That makes $784\times(4+1)=3920$ multiplications. Once training ends, we could expand the template once and reuse it. That brings the count back to 784 per image while storing 784 expanded weights. The parameter count alone cannot tell us the running time.
 
-**Make a prediction.** Adding a pair of zero vectors preserves a template, so more terms can represent every previous choice. Training has a fixed step budget and the test images are new. Must test accuracy increase with the number of terms? Predict the ordering before reading section 5.
+**Make a prediction.** Adding a pair of zero vectors preserves a template, so increasing the term limit can only expand the set of possible templates or leave it unchanged. All classifiers train for five passes and use the same held-out test images. Must greater capacity improve test accuracy? Predict the ordering before reading section 5.
 
 <h2 id="convolution">3. Slide a small window across the image</h2>
 
@@ -232,7 +232,7 @@ In [run 0 of the full template](https://github.com/JuneJulyAugust/euclidean-tens
 
 **Does the convolutional model always do better?** Try the [two disagreements](#try). On test image 33, counting from zero, the label is 4. Full templates say 6, convolution says 4. On image 62 the label is 9. Full templates say 9, convolution says 5. These two examples were selected for disagreement. Use the full test set to estimate accuracy. The convolutional model changes windows, weight sharing, nonlinearities and parameter count together. The comparison cannot isolate their individual effects.
 
-For seed 0, compare [the two predictions on each test image](data/mnist_predictions.csv). Add one for every correction like #33. Subtract one for every new error like #62. The convolutional network corrected 634 mistakes but introduced 49 new errors. That is a net gain of $634-49=585$, bringing the correct count from 9,245 to $9245+585=9830$. The aggregate improvement alone hides the 49 regressions.
+For seed 0, compare [both predictions for each image](data/mnist_predictions.csv) against its label. Of 10,000 test images, only the convolutional network was right on 634, and only the full linear classifier was right on 49. The difference is $634-49=585$. The linear classifier recognized 9,245 images and the convolutional network $9245+585=9830$. Overall accuracy alone hides the 49 new errors.
 
 **Where does the mathematics stop?** Constraining the matrix rank of each template gives a parameter count directly. Euclidean tensor geometry studies feasibility under local linear maps. This experiment sets up no such tensor conversion. The accuracies come from training and cannot be read off a geometric cost formula.
 

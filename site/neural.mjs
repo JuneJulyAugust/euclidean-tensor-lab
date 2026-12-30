@@ -17,11 +17,12 @@ export const studies = [
   ['attention','Transformer 怎样读一张 7？','How does a Transformer read a 7?','attention'],
   ['attention-bound','一个注意力头至少要多宽？','How wide must one attention head be?'],
   ['attention-distance','更接近的注意力，认得更准吗？','Does closer attention improve recognition?','attention-distance'],
-  ['attention-audit','只查一千张，怎样找出改判？','Which 1,000 digits should we check?','attention-audit'],
+  ['attention-audit','压缩前后预测不同的图片，如何优先筛选？','Which 1,000 digits should we check?','attention-audit'],
   ['attention-midpoint',"压缩 Transformer 的注意力后，哪些图片的预测会变？","Which digits will a Transformer classify differently after compression?",'compare'],
   ['probe-half',"降低行间权重后，为什么有些数字反而识别对了？","Why does reducing the weight on row relationships fix some errors?",'compare'],
   ['attention-secant',"只用两组分类分数，能预判哪些图片会受压缩影响吗？","Can two sets of scores tell us which predictions will change?",'compare'],
-  ['probe-pixel',"每个像素最多变一个灰度级，手写的 7 还会被识别成 7 吗？","Can a one-level change per pixel turn a 7 into a 0?",'compare']
+  ['probe-pixel',"每个像素最多变一个灰度级，手写的 7 还会被识别成 7 吗？","Can a one-level change per pixel turn a 7 into a 0?",'compare'],
+  ['attention-late',"压缩注意力后，怎样筛出预测发生变化的图片？","Which images change predictions when attention is compressed?",'compare']
 ]
 
 export function studyNav(t, current) {
@@ -30,11 +31,12 @@ export function studyNav(t, current) {
     ['repair','补一次测量','One more reading'],['probe-axes','行和列','Rows and columns'],
     ['crossing','匹配层','Matching'],
     ['attention','Transformer','Transformer'],['attention-bound','注意力宽度','Head width'],
-    ['attention-distance','改写注意力','Replace attention'],['attention-audit','改判复查','Review'],
+    ['attention-distance','改写注意力','Replace attention'],['attention-audit','检查预测变化','Review'],
     ['attention-midpoint',"只查 200 张","Check 200 images"],
     ['probe-half',"行间联系减半","Half the weight"],
     ['attention-secant',"两次计算分类分数","Two score readings"],
     ['probe-pixel',"一个灰度级的影响","One gray level"],
+    ['attention-late',"比较两个采样位置","When to measure"],
     ['research','训练后压缩','Compression']
   ]
   return `<nav class="study-nav" aria-label="${t('手写数字学习路径','MNIST study path')}">${links.map(([slug,cn,en],i)=>
@@ -82,7 +84,7 @@ function comparison(t) {
     <table class="probe-table"><thead><tr>${[t('方法','Method'),t('分差误差','Gap error'),t('一致','Agree'),t('答对','Right')].map(name=>`<th>${name}</th>`).join('')}</tr></thead>
     <tbody>${[['base','原 64 项','64 only'],['leading','首项','Leading'],['projected','交替','Alternating'],['weighted_base','加权 64 项','Weighted 64'],['weighted_leading','加权首项','Weighted lead'],['weighted_projected','加权交替','Weighted fit'],['diagonal','只留对角线','Diagonal']].map(([key,cn,en])=>
       `<tr data-variant="${key}"><th scope="row">${t(cn,en)}</th><td></td><td></td><td></td></tr>`).join('')}</tbody></table>
-    <p>${t('分差误差越小越好。一致数按原模型的二选一答案计，答对数按图片标签计。','Smaller gap error is better. Agreement counts matches to the original two-way prediction. Right counts matches to the label.')}</p>
+    <p>${t('误差越小，估计的分差越接近参照分类器的分差。“一致”表示两个分类器选了同一个数字。“答对”表示预测与图片标签相符。','Smaller gap error is better. Agreement counts matches to the reference linear classifier’s prediction. Right counts matches to the label.')}</p>
   </section>`
 }
 

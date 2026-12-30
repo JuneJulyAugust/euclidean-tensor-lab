@@ -34,7 +34,7 @@ function workbench(t) {
         </div>
       </div>
       <div class="mnist-results">
-        <p>${t('五个模型各猜几？点一个查看它的分数。','Select a model for scores. Full uses a complete template. Conv uses a convolutional network.')}</p>
+        <p>${t('选择一个分类器，查看它给十个数字分别打了多少分。','Select a model for scores. Full uses a complete template. Conv uses a convolutional network.')}</p>
         <div class="mnist-models" role="group" aria-label="${t('选择模型','Choose a model')}">
           ${models.map((name,i) => `<button data-model="${i}">${name}<b></b></button>`).join('')}
         </div>
@@ -118,7 +118,7 @@ export function mnist(t) {
     <div class="page-top">
       <div class="eyebrow">${t('机器学习实验','Machine learning')} / MNIST</div>
       <h1>${t('一张手写图，十个分数','One digit, ten scores')}</h1>
-      <p>${t('这张 7 在电脑里只是 784 个数。模型怎样从这些数里认出 7？先试试五个模型，再从第一个有墨迹的像素算起。','This seven arrives as just 784 numbers. How does a model recognize it? Try five models, then follow the arithmetic from the first pixel of ink.')}</p>
+      <p>${t('一张 MNIST 图片有 28 行、28 列，共 784 个像素。线性分类器和卷积神经网络怎样利用像素亮度识别出 7？先比较五个模型的预测，再从第一个有笔迹的像素开始手算。','Each MNIST image has 28 rows and 28 columns. How do linear classifiers and convolutional networks recognize a 7 from those 784 intensities? Try five models, then follow the arithmetic from the first pixel of ink.')}</p>
       <div class="mnist-links">${links.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')}</div>
     </div>
     <div id="try">${workbench(t)}</div>

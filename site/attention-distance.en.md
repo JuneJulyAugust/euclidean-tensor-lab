@@ -1,10 +1,10 @@
-Test image 340 is a handwritten 5. The original model predicts 3. After replacing the attention table, two methods give 5 and 3. The closer approximation preserves the original mistake. How do we define “closer” precisely, and how can we test whether it helps?
+MNIST test image 340 is a 5. The single-head Transformer trained with seed 1 predicts 3. We reduce its attention score table to rank 4 in two ways, keeping all other computations fixed. **Subtracting the last entry of each row before compression gives 5. Subtracting the row mean preserves the original attention more closely but keeps the incorrect prediction of 3.**
 
 ## 1. Freeze the network
 
-Take the [first experiment’s model](attention.html) with 32 numbers per query and key. Run it on an original image and record the winning digit. Hold that image and every trained parameter fixed. Replace only the $16×16$ score table that generates the attention weights.
+The [single-head Transformer](attention.html) divides each image into 16 patches. Each patch supplies two lists of 32 numbers, a query and a key. Multiply matching entries of one query and one key, add the products, and divide by $\sqrt{32}$ to obtain an attention score. Comparing 16 queries with 16 keys yields a $16×16$ table. Exponentiate each score and divide by the sum of exponentials in its row. This operation, called softmax, makes the weights in each row sum to one.
 
-Each image gets its own approximation using its complete table. A trained narrow head must use shared projection weights across images. Here we already paid the cost of the wide head, so the experiment cannot establish an inference speedup.
+Hold all trained parameters and the input fixed. Replace only the scores before softmax. Rank 4 means that every row can be built by weighting the same four rows. We compute the complete table before choosing those directions separately for each image. A trained width-4 head would use one set of projections across images. This experiment cannot establish an inference speedup.
 
 Why are there two possible approximations? Start with scores $(3,2,1)$ in one row. Subtract either the last entry, 1, or the mean, 2.
 
@@ -96,13 +96,13 @@ Start with seed 0 and one term. The row mean method keeps the first singular val
 
 <!-- distancePanel -->
 
-Under that setting, the original got 9,524 right. The row mean method changed 1,221 predictions. It fixed 101 errors and introduced 1,011. The remaining $1221-101-1011=109$ changed from one wrong answer to another.
+With seed 0 the single-head Transformer initially recognized 9,524 of 10,000 test digits. After row centering and compression to one term, 1,221 images had different predictions. Of these, 101 became correct, 1,011 became incorrect, and $1221-101-1011=109$ were wrong both ways. The number correct fell to $9524+101-1011=8614$.
 
-## 5. Does changing fewer answers also improve accuracy?
+## 5. Does preserving more predictions improve accuracy?
 
-Switch to seed 1 and keep four terms. The last column method changed 238 answers. The row mean method changed only 220. Yet the number correct fell from 9,421 to 9,419. Look again at the opening image.
+With seed 1 and four terms, 238 of 10,000 predictions differed from the original under the last column method, compared with 220 under the row mean method. Against the labels, the two methods got 9,421 and 9,419 right respectively. Return to the opening image.
 
-| Seed 1, image 340 | Distance | Guess |
+| Seed 1, image 340 | Distance | Prediction |
 |:--|--:|--:|
 | Original | 0 | 3 |
 | Last column | 6.385 | 5 |
@@ -122,6 +122,6 @@ Prepare the environment and data using the [reproduction instructions](https://g
 python experiments/attention_distance.py test-results/mnist-raw/mnist.npz --output test-results/attention-replay
 ```
 
-**Next experiment.** Freeze the three trained models, test images, four retained terms and the row mean method. Change only the diagnostic from attention distance to the distance between outputs after mixing the values. For each measure take the 1,000 largest distances, breaking ties by lower image index. The output distance must catch more actual prediction changes for every seed to support its usefulness. If it fails, check the original gap between the top two classes on the missed images.
+**Next experiment.** Keep the three trained single-head Transformers, test images and rank-4 row mean approximation. Hold all original and compressed predictions fixed. One list takes the 1,000 largest attention distances, the other the 1,000 largest distances between weighted outputs. Smaller image indices break ties. Support the output ranking only if its list includes more images with different predictions in all three runs. Otherwise inspect the original top-two gaps on the missed images.
 
 [See how the test turned out and inspect the counterexample](attention-audit.html)

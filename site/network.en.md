@@ -1,10 +1,10 @@
-Add one rule to a network. Replace negative values with zero. Would that help it read handwritten digits? On the 10,000 MNIST test images, training with this rule gave 426 more correct answers at seed 0. Follow a single 7 through the calculation, then check where the 426 came from.
+We trained two fully connected networks, each with 64 hidden neurons that read the whole image. One passes negative values to the next layer. The other replaces them with zero. Both start from the same weights and train separately. **On the same 10,000 MNIST test images, the first run gave 9,196 correct predictions when negatives passed through and 9,622 when they were set to zero.** Where did the difference of 426 come from?
 
 ## 1. Why compute 64 numbers first?
 
 In the [ten-template classifier](mnist.html#mnist-factors), each template scores one digit. This time, give test image #0 to 64 templates first. Each scans the whole image, adds a learned constant to a weighted sum, then applies a rule to give one number. This unit is a **neuron**. Together the 64 neurons form a **hidden layer**. Training examples tell us the right digit but supply no target for each neuron.
 
-The second layer gives each digit its own set of 64 weights. One neuron can support both 7 and 3 by different amounts. The digit with the highest score wins. We hold the width at 64 throughout this experiment.
+For each digit the second layer has 64 weights. Multiply each of the 64 hidden outputs by its matching weight, add the products and add that digit’s constant. One neuron can support both 7 and 3 by different amounts. The highest of the ten scores determines the prediction.
 
 ## 2. From one pixel to neuron 9
 
@@ -144,7 +144,7 @@ After 234 batches of 256, the last batch holds $60000-234\times256=96$ images. F
 
 Initial second-layer weights match. Across rank limits we match the initial variance of each first-layer weight, the average squared distance from its mean over random draws. Dependencies between weights, parameter counts and learning dynamics can still differ.
 
-Inspect seed 0 in the [per-image predictions](data/hidden_predictions.csv). Test image #610 is a 4. The model passing negatives through guessed 9. The ReLU model got 4 right. Image #158 is a 3. The first was right and the second guessed 2. Across all images we count 496 corrections and 70 new errors. Another $630-496-70=64$ changes went from one wrong answer to another.
+Inspect the [per-image predictions](data/hidden_predictions.csv) for seed 0. Image 610 is a 4. The network passing negatives through predicted 9 and the ReLU network predicted 4. Image 158 is a 3. The first network predicted 3 and the ReLU network predicted 2. Of 10,000 images, the networks disagreed on 630. Only the ReLU network was right on 496, and only the network passing negatives through was right on 70. Both were wrong on the other $630-496-70=64$, predicting different digits.
 
 $$
 \begin{aligned}
@@ -157,7 +157,7 @@ Accuracy went from 91.96% to 96.22%, a gain of 4.26 percentage points. Training 
 
 <!-- runs -->
 
-Seeds 1 and 2 gained 434 and 399 correct answers. All three seeds reuse the same images. Increasing the rank limit also offers no guarantee for an individual image. With ReLU and seed 0, the one-product model reads #8, a 5, as 6. Full templates get it right. On #610 the one-product model is right while full templates guess 2.
+The ReLU network got 434 and 399 more right at seeds 1 and 2 on the same test set. Now compare two networks that both use ReLU. One generates each neuron’s weights from a single outer product. The other learns all 784 weights separately. With seed 0, image 8 is a 5. The first network predicted 6, the second 5. On image 610 the first was right with 4 and the second predicted 2.
 
 [Network and training](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/hidden.py#L18-L57) · [Calculation trace](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/hidden.py#L60-L74) · [15 runs](data/hidden_runs.csv) · [Data setup](https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/main/experiments/mnist.md)
 
