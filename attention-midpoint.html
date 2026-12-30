@@ -25,18 +25,18 @@
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
 <div class="reference-bar"><div class="wrap">
-  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.9.0">最新发布 <b>v0.9.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.10.0">最新发布 <b>v0.10.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
   <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">数学速查</button>
 </div></div>
-<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="手写数字学习路径"><a href="mnist.html" >1 · 分解模板</a><a href="network.html" >2 · 隐藏层</a><a href="bounds.html" >3 · 信息下界</a><a href="repair.html" >4 · 补一次测量</a><a href="probe-axes.html" >5 · 行和列</a><a href="crossing.html" >6 · 匹配层</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · 注意力宽度</a><a href="attention-distance.html" >9 · 改写注意力</a><a href="attention-audit.html" >10 · 改判复查</a><a href="attention-midpoint.html" aria-current="page">11 · 只查 200 张</a><a href="probe-half.html" >12 · 行间联系减半</a><a href="attention-secant.html" >13 · 两次计算分类分数</a><a href="probe-pixel.html" >14 · 一个灰度级的影响</a><a href="research.html" >15 · 训练后压缩</a></nav><article>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="手写数字学习路径"><a href="mnist.html" >1 · 分解模板</a><a href="network.html" >2 · 隐藏层</a><a href="bounds.html" >3 · 信息下界</a><a href="repair.html" >4 · 补一次测量</a><a href="probe-axes.html" >5 · 行和列</a><a href="crossing.html" >6 · 匹配层</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · 注意力宽度</a><a href="attention-distance.html" >9 · 改写注意力</a><a href="attention-audit.html" >10 · 检查预测变化</a><a href="attention-midpoint.html" aria-current="page">11 · 只查 200 张</a><a href="probe-half.html" >12 · 行间联系减半</a><a href="attention-secant.html" >13 · 两次计算分类分数</a><a href="probe-pixel.html" >14 · 一个灰度级的影响</a><a href="attention-late.html" >15 · 比较两个采样位置</a><a href="research.html" >16 · 训练后压缩</a></nav><article>
     <a class="eyebrow" href="mnist.html">MNIST / 从识别到下界</a>
     <h1>压缩 Transformer 的注意力后，哪些图片的预测会变？</h1>
     <p>我们训练了一个单头视觉 Transformer 来识别手写数字。把注意力分数表压缩到秩 4 后，有些图片的预测变了。假如每次只能检查一万张测试图中的 200 张，该优先检查哪些图？三次实验中，根据压缩过程中点的分数变化率挑选图片，名单覆盖了 611 次预测变化中的 552 次。</p><details class="outline" id="outline">
     <summary>本章的 4 个步骤</summary>
-    <div><a href="#step-1">1. 压缩怎么让一张 4 从误识别变成了正确识别？</a><a href="#step-2">2. 怎样计算中点和斜率？</a><a href="#step-3">3. 名单是怎样排出来的？</a><a href="#step-4">4. 自己核对一次</a></div>
+    <div><a href="#step-1">1. 为什么压缩之前认成了 9，压缩之后却认出了 4？</a><a href="#step-2">2. 怎样计算中点和斜率？</a><a href="#step-3">3. 名单是怎样排出来的？</a><a href="#step-4">4. 自己核对一次</a></div>
   </details>
-<h2 id="step-1">1. 压缩怎么让一张 4 从误识别变成了正确识别？</h2>
-<p>看下面的 959 号图。这是 MNIST 手写数字测试集中的一张，编号从 0 开始。模型给 0 到 9 各打一个分，谁分高就选谁。这张图的正确答案是 4。第三次训练后，原模型给 9 打了 5.78 分，给 4 打了 5.45 分。9 多了约 0.33 分，所以它选错了。</p>
+<h2 id="step-1">1. 为什么压缩之前认成了 9，压缩之后却认出了 4？</h2>
+<p>看下面的 959 号图。这是 MNIST 手写数字测试集中的一张，编号从 0 开始。模型给 0 到 9 各打一个分，得分最高的数字就是预测结果。这张图的正确答案是 4。第三次训练后，原模型给 9 打了 5.78 分，给 4 打了 5.45 分。9 多了约 0.33 分，所以它选错了。</p>
 <p>我们让 Transformer 简化一次计算。它把图片切成 16 块，算出每块要向其他块借多少信息。它用一张 16 行、16 列的注意力分数表表示图块之间的关系。这张表与最后输出的十个数字得分是两个不同的量。每行减去自己的平均数，再用四张简单的表相加去近似它。每张简单表的每一行都是同一串数的倍数。训练好的其他部分都保持不变。</p>
 <p>简化后，这张图上 4 反而领先 9 约 0.20 分，选对了。同一张图在压缩前后预测的数字不同，就计一次<strong>预测变化</strong>。这次压缩纠正了错误，也有其他图从识别正确变成识别错误。我们用全部图片核对两份各有 200 张的名单，看哪份包含更多预测发生变化的图片。</p>
 <section id="comparison" aria-labelledby="compare-title">
@@ -45,7 +45,7 @@
     <figure>
       <script type="application/json">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,86,0,0,0,86,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,0,0,0,170,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,198,0,0,114,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,255,198,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,29,0,86,255,170,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,114,0,86,255,198,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,170,255,255,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,255,114,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,141,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,226,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,226,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]</script>
       <canvas width="28" height="28" role="img" aria-labelledby="compare-caption"></canvas>
-      <figcaption id="compare-caption">959 号是 4。第三次训练中，压缩前预测为 9，压缩后预测为 4。中点名单把它排在第 176 位。</figcaption>
+      <figcaption id="compare-caption">959 号是 4。第三次训练中，压缩前预测为 9，压缩后预测为 4。按中点斜率排序，它排在第 176 位。</figcaption>
     </figure>
     <fieldset>
       <legend>选择一次训练</legend>
@@ -67,7 +67,7 @@
           <dd>183 / 192
             <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
         </div></dl>
-        <p>中点法多覆盖 37 次，仍漏掉 9 次。</p>
+        <p>中点斜率法比起点斜率法多覆盖 37 次，仍漏掉 9 次。</p>
       </div><div class="compare-run" hidden>
         <dl><div>
           <dt>起点斜率</dt>
@@ -78,7 +78,7 @@
           <dd>183 / 220
             <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
         </div></dl>
-        <p>中点法多覆盖 32 次，仍漏掉 37 次。</p>
+        <p>中点斜率法比起点斜率法多覆盖 32 次，仍漏掉 37 次。</p>
       </div><div class="compare-run" hidden>
         <dl><div>
           <dt>起点斜率</dt>
@@ -89,7 +89,7 @@
           <dd>186 / 199
             <span class="compare-track" aria-hidden="true"><i style="width:84.54545454545455%"></i></span></dd>
         </div></dl>
-        <p>中点法多覆盖 31 次，仍漏掉 13 次。</p>
+        <p>中点斜率法比起点斜率法多覆盖 31 次，仍漏掉 13 次。</p>
       </div>
     </div>
     <small>所有横条使用相同刻度 · 0 – 220 </small>

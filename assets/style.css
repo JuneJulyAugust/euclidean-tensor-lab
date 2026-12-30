@@ -34,6 +34,8 @@ main,main :where([id],:focus){scroll-margin-top:var(--bar-height)}
 .reference-bar .wrap,#math-guide form{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .reference-bar .wrap{height:var(--bar-height);font-size:13px;color:var(--muted)}
 .reference-bar button,#math-guide button{font-size:14px;line-height:1.4;color:var(--blue);font-weight:620;border-color:#c6d5f3}
+.reference-bar button{flex:none}
+.reference-bar time{white-space:nowrap}
 .reference-bar button:hover,#math-guide button:hover{border-color:currentColor}
 #math-guide{width:min(630px,95vw);height:min(740px,90dvh);border:none;border-radius:16px;padding:clamp(14px,4vw,28px);color:var(--ink)}
 #math-guide[open]{display:flex;flex-direction:column;gap:10px}

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which images change predictions when attention is compressed? · Tensor Lab</title>
+<meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and a hands-on MNIST study.">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="zh-CN" href="../attention-late.html">
+<link rel="stylesheet" href="../assets/katex.min.css">
+<script type="module" src="../assets/guide-en.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+
+
+<link rel="stylesheet" href="../assets/compare.css">
+<script type="module" src="../assets/python.js"></script>
+<script type="module" src="../assets/compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="../assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>Course</span><span>Course</span></a><a href="lab.html" ><span>Geometry</span><span>Labs</span></a><a href="mnist.html" aria-current="page"><span>MNIST</span><span>MNIST</span></a><a href="highlights.html" ><span>Research</span><span>Study</span></a><a href="frontier.html" ><span>Proofs</span><span>Math</span></a><a href="sources.html" ><span>Reading</span><span>Refs</span></a></nav>
+<div class="actions"><a id="language" lang="zh" href="../attention-late.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.10.0">Release <b>v0.10.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
+</div></div>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="MNIST study path"><a href="mnist.html" >1 · Templates</a><a href="network.html" >2 · Hidden layer</a><a href="bounds.html" >3 · Lower bound</a><a href="repair.html" >4 · One more reading</a><a href="probe-axes.html" >5 · Rows and columns</a><a href="crossing.html" >6 · Matching</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · Head width</a><a href="attention-distance.html" >9 · Replace attention</a><a href="attention-audit.html" >10 · Review</a><a href="attention-midpoint.html" >11 · Check 200 images</a><a href="probe-half.html" >12 · Half the weight</a><a href="attention-secant.html" >13 · Two score readings</a><a href="probe-pixel.html" >14 · One gray level</a><a href="attention-late.html" aria-current="page">15 · When to measure</a><a href="research.html" >16 · Compression</a></nav><article>
+    <a class="eyebrow" href="mnist.html">MNIST / From digits to lower bounds</a>
+    <h1>Which images change predictions when attention is compressed?</h1>
+    <p>We used a single-head vision Transformer to recognize MNIST digits. Reducing its attention score table to rank four changed 192 predictions in the first run. Out of 10,000 test images, we selected 200 for review. Our two methods captured 172 and 183 of those 192 changes. <strong>The only difference was where we took the second set of scores.</strong></p><details class="outline" id="outline">
+    <summary>In this lesson · 5 steps</summary>
+    <div><a href="#step-1">1. Did classification improve?</a><a href="#step-2">2. What does measuring at 75% mean?</a><a href="#step-3">3. Estimate a final score from two readings</a><a href="#step-4">4. How many changes can 200 slots cover?</a><a href="#step-5">5. Does better ranking save computation?</a></div>
+  </details>
+<h2 id="step-1">1. Did classification improve?</h2>
+<p>In run 1, the original model correctly recognized image 73 as a 9. Compression changed that prediction to 7. In run 3, image 959 went the other way. Compression corrected a mistaken 9 to a 4. Both kinds of changes matter in an audit.</p>
+<p>Compare each prediction with the handwritten digit label in the <a href="../data/attention_audit.csv">original records</a>. The model saw the same 60,000 training images for five passes. Seeds 0, 1 and 2 determine initial weights and image order. Every row uses the same 10,000 test images.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Run</th>
+<th style="text-align:right">Correct before</th>
+<th style="text-align:right">Correct after</th>
+<th style="text-align:right">Changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:right">9,524</td>
+<td style="text-align:right">9,488</td>
+<td style="text-align:right">192</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:right">9,451</td>
+<td style="text-align:right">9,419</td>
+<td style="text-align:right">220</td>
+</tr>
+<tr>
+<td style="text-align:left">3</td>
+<td style="text-align:right">9,460</td>
+<td style="text-align:right">9,416</td>
+<td style="text-align:right">199</td>
+</tr>
+</tbody>
+</table>
+<p>In row 1 the net loss was <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9524</mn><mo>−</mo><mn>9488</mn><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">9524-9488=36</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9524</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">9488</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">36</span></span></span></span> correct predictions, yet 192 predictions changed. A correction and a new error cancel in the correct count. Two different wrong predictions both score zero. Across three runs, compression fixed 198 errors, introduced 310 and changed one wrong prediction to another 103 times.</p>
+<h2 id="step-2">2. What does measuring at 75% mean?</h2>
+<p>The model splits each digit into 16 patches. A 16 by 16 table of scores determines how much each patch receives from other patches. Subtract the mean of each row, then approximate the table with a sum of four rank-one tables. Each rank-one table has rows proportional to one list. The rest of the model stays fixed.</p>
+<p>Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> be the list of numbers produced by the attention head using the original table. Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> be the corresponding output with the compressed table. Mix matching entries at this layer. The fraction contributed by the compressed output is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span>.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>+</mo><mi>t</mi><mo stretchy="false">(</mo><mi>B</mi><mo>−</mo><mi>A</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">A+t(B-A).
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></p>
+<p>Suppose one entry goes from 2 to 10. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">t=0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span> it becomes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>0.5</mn><mo>×</mo><mn>8</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2+0.5\times8=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">t=0.75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.75</span></span></span></span> it becomes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>0.75</mn><mo>×</mo><mn>8</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2+0.75\times8=8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>. Pass the entire mixed list through the remaining layers to get ten class scores. The percentage refers to this mixture. Image area, training progress and compression ratio stay fixed.</p>
+<h2 id="step-3">3. Estimate a final score from two readings</h2>
+<p>For image 959 in run 3, subtract the score of 9 from the score of 4. The <a href="../data/attention_path.json">recorded path</a> starts near −0.3282 points. At 75%, 4 scores 6.0231 and 9 scores 6.1326. Subtracting before rounding leaves 4 about 0.1096 behind.</p>
+<p>How much ground did the 4 make up over the first 75%?</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>−</mo><mn>0.1096</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.3282</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.2186.</mn></mrow><annotation encoding="application/x-tex">-0.1096-(-0.3282)=0.2186.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.1096</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.3282</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.2186.</span></span></span></span></span></p>
+<p>The remaining 25% is one third of the preceding 75%. Assume the average rate continues. That would close another <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2186</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">0.2186/3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2186/3</span></span></span></span> points.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>−</mo><mn>0.1096</mn><mo>+</mo><mn>0.2186</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>≈</mo><mo>−</mo><mn>0.0367.</mn></mrow><annotation encoding="application/x-tex">-0.1096+0.2186/3\approx -0.0367.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.1096</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2186/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.0367.</span></span></span></span></span></p>
+<p>This predicts a narrow win for 9. In fact 4 won by about 0.1965 points. The full program estimates all ten scores and compares the original winner with its strongest challenger. The exercise below keeps just these two digits to make the arithmetic visible.</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> Reset</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>Run</span></button></div>
+      <textarea aria-label="Editable Python code" spellcheck="false" rows="6" wrap="off">def estimate(start, measured, t):
+    change = measured - start
+    return measured + change * (1 - t) / t
+
+for t, gap in [(0.5, -0.455159), (0.75, -0.109568)]:
+    print(t, round(estimate(-0.328208, gap, t), 4))</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.</small>
+    </section><p><strong>Exercise.</strong> Suppose 4 trails by just 0.06 points at 75%. Replace the second gap with −0.06. The projected increase of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.268208</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">0.268208/3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.268208/3</span></span></span></span> points puts 4 ahead by about 0.0294.</p>
+<h2 id="step-4">4. How many changes can 200 slots cover?</h2>
+<p>Subtract the original winner’s estimated score from the strongest challenger’s estimate. Rank larger differences first, breaking ties by lower image index. Choose the first 200 each time. Use actual compressed predictions only for evaluation. We required 75% to capture more changes than 50% in every run. We also compared the <a href="attention-midpoint.html">midpoint slope</a>.</p>
+<section id="comparison" aria-labelledby="compare-title">
+    <h3 id="compare-title">Which ranking misses fewer changes in 200 checks?</h3>
+    <p>The first number counts changes inside each list. The second counts all changes in the run.</p>
+    <figure>
+      <script type="application/json">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,86,0,0,0,86,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,0,0,0,170,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,198,0,0,114,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,86,255,198,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,0,0,86,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,29,0,86,255,170,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,114,0,86,255,198,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,170,255,255,170,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,255,114,170,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,141,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,170,255,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,255,226,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,198,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,255,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,226,114,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,141,226,29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]</script>
+      <canvas width="28" height="28" role="img" aria-labelledby="compare-caption"></canvas>
+      <figcaption id="compare-caption">Image 959 is a 4. Compression fixed the original error in run 3. The 75% estimate ranked it 213th, outside the review list.</figcaption>
+    </figure>
+    <fieldset>
+      <legend>Choose a training run</legend>
+      <div class="compare-controls">
+        <label><input type="radio" name="compare-run" value="0" checked>
+          Run 1</label><label><input type="radio" name="compare-run" value="1" >
+          Run 2</label><label><input type="radio" name="compare-run" value="2" >
+          Run 3</label>
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="compare-run" >
+        <dl><div>
+          <dt>Read at 50%</dt>
+          <dd>172 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:78.18181818181819%"></i></span></dd>
+        </div><div>
+          <dt>Read at 75%</dt>
+          <dd>183 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div><div>
+          <dt>Midpoint slope</dt>
+          <dd>183 / 192
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div></dl>
+        <p>At most 192 changes fit in 200 checks for this run. The 75% reading fell short by 9.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>Read at 50%</dt>
+          <dd>172 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:78.18181818181819%"></i></span></dd>
+        </div><div>
+          <dt>Read at 75%</dt>
+          <dd>187 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:85%"></i></span></dd>
+        </div><div>
+          <dt>Midpoint slope</dt>
+          <dd>183 / 220
+            <span class="compare-track" aria-hidden="true"><i style="width:83.18181818181819%"></i></span></dd>
+        </div></dl>
+        <p>At most 200 changes fit in 200 checks for this run. The 75% reading fell short by 13.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>Read at 50%</dt>
+          <dd>177 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:80.45454545454545%"></i></span></dd>
+        </div><div>
+          <dt>Read at 75%</dt>
+          <dd>187 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:85%"></i></span></dd>
+        </div><div>
+          <dt>Midpoint slope</dt>
+          <dd>186 / 199
+            <span class="compare-track" aria-hidden="true"><i style="width:84.54545454545455%"></i></span></dd>
+        </div></dl>
+        <p>At most 199 changes fit in 200 checks for this run. The 75% reading fell short by 12.</p>
+      </div>
+    </div>
+    <small>Every bar uses the same scale · 0 – 220 </small>
+  </section>
+<ul>
+<li>In run 1 only 192 predictions changed. Even a perfect list could capture just 192. The methods caught 172, 183 and 183. The last two tied.</li>
+<li>Run 2 had 220 changes, so at least 20 must be missed. Run 3 had 199. The 75% method caught 187 in each, against 172 and 177 at 50%. The main prediction held.</li>
+</ul>
+<p>Take the smaller of the change count and 200 in each run, then sum. That bounds every ranking method.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>192</mn><mo>+</mo><mn>200</mn><mo>+</mo><mn>199</mn><mo>=</mo><mn>591.</mn></mrow><annotation encoding="application/x-tex">192+200+199=591.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">192</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">200</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">199</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">591.</span></span></span></span></span></p>
+<p>The lists captured <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>183</mn><mo>+</mo><mn>187</mn><mo>+</mo><mn>187</mn><mo>=</mo><mn>557</mn></mrow><annotation encoding="application/x-tex">183+187+187=557</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">183</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">187</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">187</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">557</span></span></span></span> changes. Of the 54 missed out of 611, the quota alone makes 20 unavoidable. The other <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>591</mn><mo>−</mo><mn>557</mn><mo>=</mo><mn>34</mn></mrow><annotation encoding="application/x-tex">591-557=34</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">591</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">557</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">34</span></span></span></span> measure the gap from a perfect ranking. This bound comes from list capacity. It gives no lower bound on the cost of neural computation.</p>
+<h2 id="step-5">5. Does better ranking save computation?</h2>
+<p>Relative to 50%, the 75% lists gained 38 changes and lost 2. In run 3 compression misread image 3749, a 6, as a 0. Its rank dropped from 197 to 201. Image 959 rose from 424 to 213 and still missed the list. The 557 changes covered 497 distinct images and included 181 corrections, 281 new errors and 95 switches between wrong digits.</p>
+<p>Both methods compute the compressed attention output for all 10,000 images and run the downstream classifier. Directly evaluating the compressed predictions also requires those steps. The results concern review priorities. We have no evidence of a saving in inference time.</p>
+<p>Join <a href="../data/attention_secant.csv">halfway ranks</a> to the <code>late_rank</code> column below by <code>seed</code> and <code>index</code>. Use seed 2 for image 3749.</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.10.0/README.md#3-reproduce-the-measurements">Environment and dataset</a> · <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.10.0/experiments/attention_late.py#L15-L25">Key calculation</a></p>
+<p>Run from the repository root.</p>
+<pre><code class="language-sh">python experiments/attention_late.py test-results/mnist-raw/mnist.npz --output test-results/attention-late-replay
+cmp data/attention_late.csv test-results/attention-late-replay/attention_late.csv
+</code></pre>
+<p><a href="../data/attention_late.csv">attention_late.csv</a></p>
+<p><a href="https://keras.io/api/datasets/mnist/">MNIST</a> © Yann LeCun &amp; Corinna Cortes · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="highlights.html">All findings</a></p>
+<p>Next, use only stored original scores and last-layer weights to measure Euclidean distance from each image’s features to the nearest decision boundary. Keep the models and 200 slots fixed. Require more changed predictions than ranking by the top-two gap in each run. Otherwise inspect where the lists differ.</p>
+
+    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="research.html">Compression →</a></div>
+  </article></div></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">Math help</h2>
+    <button>Close</button>
+  </form>
+  <label for="guide-query">Find an example by name or symbol</label>
+  <input id="guide-query" type="search" autofocus placeholder="Outer product, gradient, ∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>

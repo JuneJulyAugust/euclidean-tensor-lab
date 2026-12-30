@@ -80,7 +80,7 @@ async function comparison() {
   digits.value='0 / 7'
   function draw() {
     const row=records[split.value].find(r=>r.seed===Number(seed.value) && r.a+' / '+r.b===digits.value)
-    put('pair-total',zh?`${row.images} 张图 · 原模型答对 ${row.teacher_correct} 张`:`${row.images} images · Teacher correct on ${row.teacher_correct}`)
+    put('pair-total',zh?`${row.images} 张图 · 参照分类器答对 ${row.teacher_correct} 张`:`${row.images} images · Reference classifier correct on ${row.teacher_correct}`)
     for(const tr of document.querySelectorAll('[data-variant]')) {
       const key = tr.dataset.variant
       const [error,agree,correct]=tr.querySelectorAll('td')
