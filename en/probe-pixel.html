@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a one-level change per pixel turn a 7 into a 0? · Tensor Lab</title>
+<meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and a hands-on MNIST study.">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="zh-CN" href="../probe-pixel.html">
+<link rel="stylesheet" href="../assets/katex.min.css">
+<script type="module" src="../assets/guide-en.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+
+
+<link rel="stylesheet" href="../assets/compare.css">
+<script type="module" src="../assets/python.js"></script>
+<script type="module" src="../assets/compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head">
+<a href="index.html" class="brand"><img src="../assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
+<nav><a href="index.html#course" ><span>Course</span><span>Course</span></a><a href="lab.html" ><span>Geometry</span><span>Labs</span></a><a href="mnist.html" aria-current="page"><span>MNIST</span><span>MNIST</span></a><a href="highlights.html" ><span>Research</span><span>Study</span></a><a href="frontier.html" ><span>Proofs</span><span>Math</span></a><a href="sources.html" ><span>Reading</span><span>Refs</span></a></nav>
+<div class="actions"><a id="language" lang="zh" href="../probe-pixel.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
+<a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+</div></header>
+<div class="reference-bar"><div class="wrap">
+  <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.9.0">Latest release <b>v0.9.0</b> · <time datetime="2026-12-30">2026-12-30</time></a>
+  <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
+</div></div>
+<main id="main" class="wrap"><div class="essay"><nav class="study-nav" aria-label="MNIST study path"><a href="mnist.html" >1 · Templates</a><a href="network.html" >2 · Hidden layer</a><a href="bounds.html" >3 · Lower bound</a><a href="repair.html" >4 · One more reading</a><a href="probe-axes.html" >5 · Rows and columns</a><a href="crossing.html" >6 · Matching</a><a href="attention.html" >7 · Transformer</a><a href="attention-bound.html" >8 · Head width</a><a href="attention-distance.html" >9 · Replace attention</a><a href="attention-audit.html" >10 · Review</a><a href="attention-midpoint.html" >11 · Check 200 images</a><a href="probe-half.html" >12 · Half the weight</a><a href="attention-secant.html" >13 · Two score readings</a><a href="probe-pixel.html" aria-current="page">14 · One gray level</a><a href="research.html" >15 · Compression</a></nav><article>
+    <a class="eyebrow" href="mnist.html">MNIST / From digits to lower bounds</a>
+    <h1>Can a one-level change per pixel turn a 7 into a 0?</h1>
+    <p>MNIST test image 3767 is a 7. Two classifiers correctly choose 7 over 0. Now each of the 784 pixels may brighten by one level, darken by one or stay unchanged. <strong>We can calculate exactly that one classifier must still pick 7, while the other can pick 0.</strong> This guarantee applies to the specified weights and intensity limits.</p><details class="outline" id="outline">
+    <summary>In this lesson · 4 steps</summary>
+    <div><a href="#step-1">1. How do the classifiers differ?</a><a href="#step-2">2. How can we rule out every allowed error?</a><a href="#step-3">3. Return to the handwritten 7</a><a href="#step-4">4. Why can a steadier fit still change its prediction?</a></div>
+  </details>
+<h2 id="step-1">1. How do the classifiers differ?</h2>
+<p>A reference linear classifier scores the ten digits directly from 784 pixels. We want to estimate the gap between two of those scores. We reuse 64 features from a separate dense network before clipping negative values, subtract their constants and add one feature per pair of digits. Each feature sums weighted pixels, so the resulting two-way classifier remains linear.</p>
+<p>The fits use training images to measure which rows or columns light up together at matching positions. One fit halves the weight on relationships between different rows. Both keep the brightness weights of individual rows and all column relationships. Each refits its own coefficients and extra feature. The <a href="probe-half.html">previous study</a> gives a two-row example.</p>
+<section id="comparison" aria-labelledby="compare-title">
+    <h3 id="compare-title">Which predictions can change under a one-level edit?</h3>
+    <p>For each of 90,000 decisions per run, we check whether any allowed set of pixel edits can change the predicted digit.</p>
+    <figure>
+      <script type="application/json">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,30,98,159,159,159,160,243,219,254,201,159,159,159,205,184,0,0,0,0,0,0,0,0,0,0,0,0,25,185,253,253,253,239,216,215,215,215,215,215,242,253,253,225,0,0,0,0,0,0,0,0,0,0,0,0,28,149,149,59,56,35,0,0,0,0,0,15,209,253,238,39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,237,253,187,44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,238,253,188,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,127,237,249,150,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,125,236,253,174,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,140,252,251,106,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,29,9,0,4,133,254,248,146,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,211,253,207,98,181,253,254,180,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,118,254,254,254,254,254,255,156,39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,31,197,253,253,253,254,253,241,134,31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,98,253,251,163,149,150,199,253,253,242,190,38,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,76,253,253,106,0,0,0,13,88,177,219,253,253,172,81,0,0,0,0,0,0,0,0,0,0,0,0,42,238,253,188,4,0,0,0,0,0,0,28,146,112,202,158,25,0,0,0,0,0,0,0,0,0,0,12,189,253,230,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,134,253,237,59,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,251,208,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,78,239,199,26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,229,204,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]</script>
+      <canvas width="28" height="28" role="img" aria-labelledby="compare-caption"></canvas>
+      <figcaption id="compare-caption">Image 3767 is a 7. Both fits recognize it in run 1. Only the half-weight fit can switch to 0 under the allowed edits.</figcaption>
+    </figure>
+    <fieldset>
+      <legend>Choose a training run</legend>
+      <div class="compare-controls">
+        <label><input type="radio" name="compare-run" value="0" checked>
+          Run 1</label><label><input type="radio" name="compare-run" value="1" >
+          Run 2</label><label><input type="radio" name="compare-run" value="2" >
+          Run 3</label>
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="compare-run" >
+        <dl><div>
+          <dt>Full row weight</dt>
+          <dd>749 decisions
+            <span class="compare-track" aria-hidden="true"><i style="width:100%"></i></span></dd>
+        </div><div>
+          <dt>Half row weight</dt>
+          <dd>723 decisions
+            <span class="compare-track" aria-hidden="true"><i style="width:96.52870493991989%"></i></span></dd>
+        </div></dl>
+        <p>Of the initially correct decisions, 423 at full weight and 436 at half weight could become errors.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>Full row weight</dt>
+          <dd>725 decisions
+            <span class="compare-track" aria-hidden="true"><i style="width:96.79572763684914%"></i></span></dd>
+        </div><div>
+          <dt>Half row weight</dt>
+          <dd>717 decisions
+            <span class="compare-track" aria-hidden="true"><i style="width:95.72763684913218%"></i></span></dd>
+        </div></dl>
+        <p>Of the initially correct decisions, 427 at full weight and 415 at half weight could become errors.</p>
+      </div><div class="compare-run" hidden>
+        <dl><div>
+          <dt>Full row weight</dt>
+          <dd>719 decisions
+            <span class="compare-track" aria-hidden="true"><i style="width:95.99465954606141%"></i></span></dd>
+        </div><div>
+          <dt>Half row weight</dt>
+          <dd>670 decisions
+            <span class="compare-track" aria-hidden="true"><i style="width:89.45260347129506%"></i></span></dd>
+        </div></dl>
+        <p>Of the initially correct decisions, 404 at full weight and 359 at half weight could become errors.</p>
+      </div>
+    </div>
+    <small>Every bar uses the same scale · 0 – 749 decisions</small>
+  </section>
+<ul>
+<li>Of 90,000 two-way decisions in run 1, 749 could change at full weight and 723 at half weight. The bars include possible corrections.</li>
+<li>Among initially correct decisions in run 1, 423 could become errors at full weight and 436 at half. A lower total does not guarantee better protection for correct answers.</li>
+</ul>
+<h2 id="step-2">2. How can we rule out every allowed error?</h2>
+<p>Call the score for 0 minus that for 7 the gap <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span>. Choose 7 when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g&lt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>, otherwise choose 0. To guarantee that a 7 stays a 7, it is enough to show that the largest possible gap remains negative.</p>
+<p>Start with three pixels. Intensities are integers from 0 to 255. Suppose they are 0, 100 and 255, with weights −2, 3 and 4. Each input is divided by 255. How should we edit them to raise the gap as much as possible?</p>
+<ol>
+<li>The first weight is negative, so darker is better. Zero is already black. Leave it alone for a gain of 0.</li>
+<li>The second weight is positive. Moving from 100 to 101 raises the gap by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>255</mn></mrow><annotation encoding="application/x-tex">3/255</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/255</span></span></span></span>.</li>
+<li>The third weight is positive but 255 is already white. Keep it unchanged for a gain of 0.</li>
+</ol>
+<p>These are individual upper bounds and we can realize all three at once. Thus <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>255</mn></mrow><annotation encoding="application/x-tex">3/255</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/255</span></span></span></span> is attainable and cannot be exceeded. For the smallest gap, brighten the first pixel and darken the other two. The total change is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>2</mn><mo>−</mo><mn>3</mn><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>255</mn><mo>=</mo><mo>−</mo><mn>9</mn><mi mathvariant="normal">/</mi><mn>255</mn></mrow><annotation encoding="application/x-tex">(-2-3-4)/255=-9/255</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mclose">)</span><span class="mord">/255</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">9/255</span></span></span></span>.</p>
+<section class="cell">
+      <div class="toolbar"><span>Python 3</span><button data-reset><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg> Reset</button><button data-run><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>Run</span></button></div>
+      <textarea aria-label="Editable Python code" spellcheck="false" rows="9" wrap="off">pixels = [0, 100, 255]
+weights = [-2, 3, 4]
+low = high = 0
+for x, w in zip(pixels, weights):
+    possible = [w*d for d in (-1, 0, 1) if 0 &lt;= x+d &lt;= 255]
+    low += min(possible)
+    high += max(possible)
+print(low, high)
+print(low / 255, high / 255)</textarea>
+      <pre class="output" hidden aria-live="polite"></pre>
+      <small>Ctrl / ⌘ + Enter to run. Editing stops a run and clears its output. First use loads about 12 MB.</small>
+    </section><p><strong>Exercise.</strong> Change the last pixel to 254. It can now brighten by one. The maximum increase rises from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>255</mn></mrow><annotation encoding="application/x-tex">3/255</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/255</span></span></span></span> to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>255</mn></mrow><annotation encoding="application/x-tex">7/255</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/255</span></span></span></span>. The constant term cancels when we subtract the original gap.</p>
+<p>For 784 pixels let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> be the intensity, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> the weight and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">D_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> the set of allowed changes at pixel <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>. Remove choices from −1, 0 and 1 that would move <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> out of bounds. Maximize each contribution separately and add the sum to the original gap.</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>g</mi><mrow><mi>max</mi><mo>⁡</mo></mrow></msub><mo>=</mo><mi>g</mi><mo>+</mo><mfrac><mn>1</mn><mn>255</mn></mfrac><munder><mo>∑</mo><mi>i</mi></munder><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mi>d</mi><mo>∈</mo><msub><mi>D</mi><mi>i</mi></msub></mrow></munder><mo stretchy="false">(</mo><msub><mi>w</mi><mi>i</mi></msub><mi>d</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">g_{\max}=g+\frac{1}{255}\sum_i\max_{d\in D_i}(w_i d).
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.5991em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">255</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.4306em;"><span style="top:-2.3479em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mrel mtight">∈</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0278em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">max</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8522em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></p>
+<p>This formula assumes a linear score plus a constant and independent choices for each pixel. A limit on the total number of edited pixels would couple those choices. Nonlinear networks can also introduce interactions.</p>
+<h2 id="step-3">3. Return to the handwritten 7</h2>
+<p>The second <a href="../data/probe_pixel_cases.csv">case record</a> is image 3767 in run 1. Compute both extremes separately for each fit.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Fit</th>
+<th style="text-align:right">Gap</th>
+<th style="text-align:right">Min</th>
+<th style="text-align:right">Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Full</td>
+<td style="text-align:right">−0.897</td>
+<td style="text-align:right">−1.508</td>
+<td style="text-align:right">−0.322</td>
+</tr>
+<tr>
+<td style="text-align:left">Half</td>
+<td style="text-align:right">−0.384</td>
+<td style="text-align:right">−0.936</td>
+<td style="text-align:right">+0.181</td>
+</tr>
+</tbody>
+</table>
+<p>At full weight the maximum remains negative. No allowed edit can make 0 win. At half weight the rule above produces a lead of about 0.181 points for 0. Many pixels may change together. This calculation cannot tell us whether a single pixel suffices.</p>
+<h2 id="step-4">4. Why can a steadier fit still change its prediction?</h2>
+<p>The reference gap also changes with the pixels. Define <strong>gap error</strong> as the reference gap minus the fitted gap. Subtract the two sets of weights first, then calculate the largest increase and decrease and take the greater magnitude. Both classifiers must see the same edited image.</p>
+<p>On image 3767 the largest possible change in gap error fell from 0.400 to 0.373 points. But the half-weight classifier started just 0.384 points ahead. Allowed edits could reverse that lead. To check the stability of the prediction, inspect the classifier’s own gap.</p>
+<p>The <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.7.0/site/probe-half.en.md">advance test</a> compares the maximum change in gap error. Each of 10,000 images faces nine opponents. Average the maximum over those 90,000 decisions. The mean must fall in every run.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Run</th>
+<th style="text-align:right">Full (points)</th>
+<th style="text-align:right">Half (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:right">0.3406</td>
+<td style="text-align:right">0.3112</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:right">0.3317</td>
+<td style="text-align:right">0.3037</td>
+</tr>
+<tr>
+<td style="text-align:left">3</td>
+<td style="text-align:right">0.3115</td>
+<td style="text-align:right">0.3007</td>
+</tr>
+</tbody>
+</table>
+<p>The prediction held. All three means also fell after retraining on the first 55,000 training images and checking the last 5,000. Across 135 test groups, 107 had a lower mean change. Of those, 33 had more decisions that could switch. These worst cases do not estimate the probability of error under random noise.</p>
+<p><a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.9.0/README.md#3-reproduce-the-measurements">Environment and dataset</a> · <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/blob/v0.9.0/experiments/probe_pixel.py#L18-L61">Key calculation</a></p>
+<p>Run from the repository root.</p>
+<pre><code class="language-sh">python experiments/probe_pixel.py test-results/mnist-raw/mnist.npz --output test-results/probe-pixel-replay
+cmp data/probe_pixel.csv test-results/probe-pixel-replay/probe_pixel.csv
+cmp data/probe_pixel_cases.csv test-results/probe-pixel-replay/probe_pixel_cases.csv
+cmp data/probe_3767.json test-results/probe-pixel-replay/probe_3767.json
+</code></pre>
+<p><a href="../data/probe_pixel.csv">probe_pixel.csv</a> · <a href="../data/probe_pixel_cases.csv">probe_pixel_cases.csv</a> · <a href="../data/probe_3767.json">probe_3767.json</a></p>
+<p><a href="https://keras.io/api/datasets/mnist/">MNIST</a> © Yann LeCun &amp; Corinna Cortes · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="highlights.html">All findings</a></p>
+<p>Next, allow at most 28 pixels to move by one level and include only decisions both fits initially got right. Require fewer possible errors at half weight in every run. Otherwise compare their original winning margins.</p>
+
+    <div class="pager"><a href="mnist.html">← MNIST</a><a class="primary" href="research.html">Compression →</a></div>
+  </article></div></main>
+<footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
+<a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+<dialog id="math-guide" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">Math help</h2>
+    <button>Close</button>
+  </form>
+  <label for="guide-query">Find an example by name or symbol</label>
+  <input id="guide-query" type="search" autofocus placeholder="Outer product, gradient, ∑">
+  <span role="status" id="guide-count"></span>
+  <div class="guide-results"></div>
+</dialog>
+<script>document.getElementById('language').addEventListener('click', function(){this.hash=location.hash})</script>
+</body></html>
