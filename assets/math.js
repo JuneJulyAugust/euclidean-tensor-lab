@@ -7,19 +7,13 @@ export function prices(points, q) {
   return { sides, shared: independent / 2, independent }
 }
 
-// The inner dimension grows like N^a, 0 <= a <= 1.
-export function exponent(a) {
-  return a <= 0.5 ? 2 : 1 + a + 1 / (4 * a)
-}
-
-// The constant common to a query row cancels in the softmax.
-export function retrieve(size, i, j, beta) {
-  const scores = Array.from({ length: size ** 2 }, (_, n) => {
-    const k = Math.floor(n / size), l = n % size
-    return Math.exp(-beta * ((i - k) ** 2 + (j - l) ** 2))
-  })
-  const total = scores.reduce((sum, x) => sum + x, 0)
-  return scores.map(x => x / total)
+// Unit square. Each split has at most 2^bits products, and their sum costs at most two extra units.
+export function crossing(gap, bits) {
+  const outer = 4 * Math.hypot(0.5, (1-gap)/2)
+  const target = 2*Math.SQRT2*bits
+  const budget = (outer + gap)*bits + 2
+  const bound = (target - outer*bits - 2)/(gap*bits)
+  return {target, budget, bound}
 }
 
 // SVG y increases downward, so a mathematical counterclockwise angle uses -sin.

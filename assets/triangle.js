@@ -10,24 +10,6 @@ const angle = panel.querySelector('#angle')
 const lengthUnit = 60
 const handles = [...svg.querySelectorAll('.handle')]
 
-// A decorative family of ruled curves behind the three measured edges.
-// Only the labelled endpoints enter the price calculation.
-function threads() {
-  function blend(p, r, t) {
-    return p.map((x, i) => (1-t)*x + t*r[i])
-  }
-  let layers = ''
-  for (let k = 0; k <= 54; k++) {
-    const t = k/54
-    const layer = points.map((p, i) => {
-      const [x,y] = blend(p, points[(i+1)%3], t*.76)
-      return [x+28*Math.sin(t*Math.PI), y+96*Math.sin(t*Math.PI/2)]
-    })
-    layers += `<polygon points="${layer.join(' ')}" opacity="${.76-.53*t}"/>`
-  }
-  svg.querySelector('.threads').innerHTML = layers
-}
-
 // Unroll the projection line below the triangle, keeping distances to scale.
 function project() {
   const theta = Number(angle.value)*Math.PI/180
@@ -46,8 +28,7 @@ function project() {
 
 function render() {
   const {sides, shared, independent} = prices(points.map(p => p.map(x => x / lengthUnit)), Number(q?.value ?? 2))
-  if (angle) project()
-  else threads()
+  project()
   svg.querySelector('.face').setAttribute('points', points.join(' '))
   handles.forEach((h,i) => {
     const [x,y] = points[i]

@@ -3,22 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Playground · Tensor Lab</title>
-<meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and controlled Transformer experiments.">
+<title>Geometry lab · Tensor Lab</title>
+<meta name="description" content="Learn Euclidean tensor geometry with diagrams, runnable Python exercises and a hands-on MNIST study.">
 <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="zh-CN" href="../lab.html">
 <link rel="stylesheet" href="../assets/katex.min.css">
 <script type="module" src="../assets/guide-en.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
+
 <script type="module" src="../assets/triangle.js"></script>
 <script type="module" src="../assets/lab.js"></script>
-<script type="module" src="../assets/matrix-focus.js"></script>
+<script type="module" src="../assets/network.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap head">
 <a href="index.html" class="brand"><img src="../assets/mark.svg" alt="" width="34" height="34">Tensor Lab</a>
-<nav><a href="index.html#course" ><span>Course</span><span>Course</span></a><a href="lab.html" aria-current="page"><span>Playground</span><span>Labs</span></a><a href="experiments.html" ><span>Benchmarks</span><span>Models</span></a><a href="research.html" ><span>Research</span><span>Study</span></a><a href="frontier.html" ><span>Frontiers</span><span>Math</span></a><a href="sources.html" ><span>Reading</span><span>Refs</span></a></nav>
+<nav><a href="index.html#course" ><span>Course</span><span>Course</span></a><a href="lab.html" aria-current="page"><span>Geometry</span><span>Labs</span></a><a href="mnist.html" ><span>MNIST</span><span>MNIST</span></a><a href="research.html" ><span>Research</span><span>Study</span></a><a href="frontier.html" ><span>Proofs</span><span>Math</span></a><a href="sources.html" ><span>Reading</span><span>Refs</span></a></nav>
 <div class="actions"><a id="language" lang="zh" href="../lab.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> 中文</a>
 <a class="git" href="https://github.com/JuneJulyAugust/euclidean-tensor-lab" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.25.8-.57v-2.2c-3.3.71-4-1.39-4-1.39-.54-1.37-1.31-1.74-1.31-1.74-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.81 2.78 1.29 3.46.98.11-.76.42-1.28.76-1.57-2.64-.3-5.4-1.31-5.4-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.27 1.22a11.4 11.4 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.63.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.19c0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.2v3.22c0 .32.21.69.82.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
@@ -26,11 +27,40 @@
   <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab/releases/tag/v0.1.0">Latest release <b>v0.1.0</b> · <time datetime="2026-12-29">2026-12-29</time></a>
   <button id="open-guide" aria-controls="math-guide" aria-haspopup="dialog">Math help</button>
 </div></div>
-<main id="main" class="wrap"><div class="page-top"><div class="eyebrow">Tensor Lab / 01</div>
-  <h1>Playground</h1></div>
-  <div class="tabbar"><a href="#triangle">Shared labels</a><a href="#matrix">Matrix products</a><a href="#memory">Memory retrieval</a></div>
-  <div class="workbench">
-    <section data-lab="triangle"><div class="geometry ">
+<main id="main" class="wrap"><div class="page-top"><div class="eyebrow">Tensor Lab / Geometry lab</div>
+    <h1>Change the drawing, change the bound</h1></div>
+    <div class="tabbar"><a href="#crossing">Square and bound</a><a href="#triangle">Triangle and projection</a></div>
+    <div class="workbench">
+      <section data-lab="crossing">
+        <p>Each corner holds an n-bit label. Test for equality along each diagonal. A term multiplies two lookups, either top and bottom or left and right. Can we do it with 2ⁿ terms of each kind? Keep n = 32. Stretch the central wire to 1, then shorten it to 0.5.</p>
+        <p>Each wire costs its length times the bits it carries. Price the two diagonals for the target. For a split count four blue wires and one orange wire, then add 2 for combining splits. The exponent is the base-two logarithm of the term limit per split divided by n. A lower bound above 1 rules out this budget.</p>
+        <section class="network" aria-label="Move two auxiliary sites">
+    <div class="network-figure">
+      <svg viewBox="0 0 280 280" role="img" aria-label="Four corners routed through two inner sites">
+        <rect x="40" y="40" width="200" height="200" rx="3" fill="#f4f7ff" stroke="#8ba4df" stroke-width="2" stroke-dasharray="4 5"/>
+        <path class="diagonals" d="M40 40L240 240M240 40L40 240" stroke="#bdccf4" stroke-width="3"/>
+        <g class="junctions">
+          <path class="legs" stroke="#204dde" fill="none" stroke-width="3"/>
+          <line class="middle" x1="140" x2="140" stroke="#b34812" stroke-width="5"/>
+          <g data-point="P"><circle cx="140" r="6" fill="#b34812"/><text x="119" y="14">P</text></g><g data-point="Q"><circle cx="140" r="6" fill="#b34812"/><text x="161" y="-2">Q</text></g>
+        </g>
+        <circle cx="40" cy="40" r="7" fill="#14254c"/><text x="40" y="25">i</text><circle cx="240" cy="40" r="7" fill="#14254c"/><text x="240" y="25">j</text><circle cx="240" cy="240" r="7" fill="#14254c"/><text x="240" y="266">k</text><circle cx="40" cy="240" r="7" fill="#14254c"/><text x="40" y="266">l</text>
+      </svg>
+      <div class="network-key">Blue outer wires and orange middle wire. Pale diagonals show the target.</div>
+    </div>
+    <div class="network-input">
+      <label>Middle length h <output data-read="gap"></output>
+        <input type="range" name="gap" min="0.05" max="1" step="0.05" value="0.50"></label>
+      <label>Bits per corner n
+        <select name="bits"><option>1</option><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option><option>1024</option></select></label>
+      <p>Allow each split up to 2<sup data-read="bits"></sup> terms.</p>
+      <dl><div><dt>Target price</dt><dd data-read="target"></dd></div><div><dt>Price ceiling</dt><dd data-read="budget"></dd></div><div><dt>Exponent bound</dt><dd data-read="bound"></dd></div></dl>
+      <strong data-read="decision" aria-live="polite"></strong>
+    </div>
+  </section>
+        <p>At length 0.5 the diagonals cost about 90.510. The two alternatives together cost at most 89.554. A correct construction must pass every drawing, so one contradiction suffices. <a class="tag" href="chapter-05.html#step-3">Chapter 5 · Derivation →</a></p>
+      </section>
+      <section data-lab="triangle" hidden><div class="geometry ">
   <div class="plot">
   <div class="figure-id">FIG. 01 &nbsp; / &nbsp; Δ₃(q)</div>
   <button data-home aria-label="Reset points" title="Reset"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 6"/></svg></button>
@@ -51,29 +81,9 @@
     <p>The orange segment shows the shadow in this direction. Length <b id="width"></b>. Try 0° and 90°. Which two points set the width?</p>
     <button id="right-triangle">Try a 3–4–5 triangle</button>
     <p>Make the three points collinear. Which distance equals the half-perimeter?</p>
-  </div></div></section>
-    <section data-lab="matrix" hidden><div class="duo">
-      <svg viewBox="0 0 495 290" class="exponents" role="img" aria-label="Arithmetic exponents as the inner dimension grows">
-  <path d="M60 235h400M60 35v200" stroke="#d6e0ec"/><text x="46" text-anchor="end" y="240">2</text><text x="60" y="257" text-anchor="middle">0</text><path d="M60 185h400M160 35v200" stroke="#d6e0ec"/><text x="46" text-anchor="end" y="190">2.25</text><text x="160" y="257" text-anchor="middle">0.25</text><path d="M60 135h400M260 35v200" stroke="#d6e0ec"/><text x="46" text-anchor="end" y="140">2.5</text><text x="260" y="257" text-anchor="middle">0.5</text><path d="M60 85h400M360 35v200" stroke="#d6e0ec"/><text x="46" text-anchor="end" y="90">2.75</text><text x="360" y="257" text-anchor="middle">0.75</text><path d="M60 35h400M460 35v200" stroke="#d6e0ec"/><text x="46" text-anchor="end" y="40">3</text><text x="460" y="257" text-anchor="middle">1</text>
-  <text x="260" y="284" text-anchor="middle">Inner exponent α</text>
-  <text x="60" y="19">Arithmetic exponent</text>
-  <path stroke="#d06821" d="M60 235 460 35" stroke-width="2.5" stroke-dasharray="6 4"/>
-  <polyline points="60,235 64,235 68,235 72,235 76,235 80,235 84,235 88,235 92,235 96,235 100,235 104,235 108,235 112,235 116,235 120,235 124,235 128,235 132,235 136,235 140,235 144,235 148,235 152,235 156,235 160,235 164,235 168,235 172,235 176,235 180,235 184,235 188,235 192,235 196,235 200,235 204,235 208,235 212,235 216,235 220,235 224,235 228,235 232,235 236,235 240,235 244,235 248,235 252,235 256,235 260,235 264,234.96078431372553 268,234.84615384615384 272,234.6603773584906 276,234.40740740740745 280,234.09090909090912 284,233.71428571428567 288,233.280701754386 292,232.79310344827587 296,232.25423728813558 300,231.66666666666669 304,231.03278688524597 308,230.35483870967738 312,229.63492063492066 316,228.87499999999997 320,228.0769230769231 324,227.2424242424242 328,226.37313432835822 332,225.4705882352941 336,224.53623188405794 340,223.5714285714286 344,222.5774647887324 348,221.5555555555556 352,220.50684931506848 356,219.43243243243242 360,218.33333333333331 364,217.21052631578942 368,216.0649350649351 372,214.8974358974359 376,213.7088607594937 380,212.50000000000003 384,211.2716049382716 388,210.0243902439025 392,208.75903614457826 396,207.47619047619054 400,206.1764705882353 404,204.86046511627907 408,203.52873563218384 412,202.1818181818182 416,200.82022471910108 420,199.44444444444449 424,198.05494505494505 428,196.65217391304347 432,195.23655913978487 436,193.80851063829783 440,192.36842105263156 444,190.91666666666669 448,189.45360824742266 452,187.97959183673467 456,186.49494949494954 460,185" stroke="#214ee8" stroke-width="3.2" fill="none"/>
-  <g id="marker"><path d="M0 35v200" stroke="#112650"/><circle id="naive" r="6" fill="#d06821"/><circle id="fast" r="6" fill="#214ee8"/></g></svg>
-      <div class="controls"><div class="tag">N × Nᵅ · Nᵅ × N</div><h2>How much does shape matter?</h2>
-      <label for="power">α <output id="alpha"></output></label><input id="power" type="range" min="0" max="1" step=".01" value=".75">
-      <div class="numbers"><div><small class="orange">Classical</small><output id="basic"></output></div><div><small class="blue">Optimal</small><output id="optimal"></output></div></div>
-      <p>Each point describes matrices growing with N. The inner dimension grows as N to the power α. The classical exponent is 2 + α. The optimum is 2 up to α = 1/2, then 1 + α + 1/(4α).</p>
-      <p>At α = 1 the optimal exponent is 2.25. This asymptotic statement about exact arithmetic does not predict GPU time. <a href="sources.html#rect">Derivation</a></p></div>
-    </div></section>
-    <section data-lab="memory" hidden><div class="duo"><div class="matrix"></div>
-    <div class="controls"><div class="tag">Softmax / 8 × 8</div><h2>Beyond the best match</h2>
-    <label for="beta">β <output id="temp"></output></label><input id="beta" type="range" min=".1" max="10" step=".1" value="1">
-    <div class="numbers"><div><small>Query</small><output id="query"></output></div><div><small>Peak weight</small><output id="mass"></output></div></div>
-    <p>Choose a cell as the query. Multiply negative squared distances by β and normalize with softmax. Color intensity tracks the square root of the weight relative to the peak.</p>
-    <p>Keep β at 1 and move from (2, 3) to a corner. Which neighbors disappear at the boundary? These scores are hand-crafted. <a href="chapter-05.html">See the code</a></p></div>
-    </div></section>
-  </div></main>
+  </div></div>
+        <a class="tag" href="chapter-04.html#step-4">Chapter 4 · From shadows to half-perimeter →</a></section>
+    </div></main>
 <footer class="wrap"><span>Tensor Lab <span class="muted">/</span> An open study and research project</span>
 <a href="https://github.com/JuneJulyAugust/euclidean-tensor-lab">Code and data <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
 <dialog id="math-guide" aria-labelledby="guide-title">
